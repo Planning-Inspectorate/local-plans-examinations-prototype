@@ -563,7 +563,7 @@ Search filter card layout – {{ serviceName }}
             {% endfor %}
           </div>
         {% endif %}
-        <form method="get" action="/projects/back-office/manage/search/v5">
+        <form method="get" action="/projects/back-office/manage/search/filters/v5">
           {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
           {% if showDeletedCases %}<input type="hidden" name="showDeletedCases" value="true">{% endif %}
           <div class="moj-filter__options">
@@ -638,7 +638,7 @@ Search filter card layout – {{ serviceName }}
     </div>
   </div>
   <div>
-<!--<form class="app-search-v5__search" method="get" action="/projects/back-office/manage/search/v5" role="search">
+<!--<form class="app-search-v5__search" method="get" action="/projects/back-office/manage/search/filters/v5" role="search">
   <label class="govuk-label govuk-label--s" for="v5-search-input">Search plans</label>
   <div class="govuk-hint" id="v5-search-hint">Search by reference number, plan title, status, case officer or planning authority.</div>
   {% for status in selectedStatuses %}<input type="hidden" name="status" value="{{ status }}">{% endfor %}
@@ -720,11 +720,11 @@ Search filter card layout – {{ serviceName }}
 {% endblock %}
 {% block footer %}
   {% set footerLinks = [
-    { text: 'Search version 1 - Full cards', href: '/projects/back-office/manage/search/v1' },
-    { text: 'Search version 2 - Top down filters', href: '/projects/back-office/manage/search/v2' },
-    { text: 'Search version 3 - MOJ filter', href: '/projects/back-office/manage/search/v3' },
-    { text: 'Search version 4 - GOV.UK search filter', href: '/projects/back-office/manage/search/v4' },
-    { text: 'Search version 5 - Streamlined card', href: '/projects/back-office/manage/search/v5' }
+    { text: 'Search version 1 - Full cards', href: '/projects/back-office/manage/search/filters/v1' },
+    { text: 'Search version 2 - Top down filters', href: '/projects/back-office/manage/search/filters/v2' },
+    { text: 'Search version 3 - MOJ filter', href: '/projects/back-office/manage/search/filters/v3' },
+    { text: 'Search version 4 - GOV.UK search filter', href: '/projects/back-office/manage/search/filters/v4' },
+    { text: 'Search version 5 - Streamlined card', href: '/projects/back-office/manage/search/filters/v5' }
   ] %}
   {% include "includes/footer.njk" %}
 {% endblock %}

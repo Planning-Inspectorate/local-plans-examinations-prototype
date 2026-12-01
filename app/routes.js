@@ -90,15 +90,6 @@ router.use((req, res, next) => {
 });
 
 
-// Debug middleware - log session data on every request
-router.use((req, res, next) => {
-  console.log('\n--- Session Data ---');
-  console.log('URL:', req.url);
-  console.log('Session data:', req.session.data);
-  console.log('------------------\n');
-  next();
-});
-
 // uploads handling (available if any routes need it)
 const multer = require('multer');
 const upload = multer({ dest: 'uploads/' });
@@ -117,6 +108,11 @@ router.use('/', require('./routes/projects/back-office/manage'));
 router.use('/', require('./routes/reps'));
 router.use('/', require('./views/projects/front-office/gw2/archive/test-1/_routes'));
 router.use('/', require('./views/projects/front-office/gw2/archive/v4/_routes'));
+router.use('/projects/back-office/manage/search/filters/v1', require('./views/projects/back-office/manage/search/filters/v1/_routes'));
+router.use('/projects/back-office/manage/search/filters/v2', require('./views/projects/back-office/manage/search/filters/v2/_routes'));
+router.use('/projects/back-office/manage/search/filters/v3', require('./views/projects/back-office/manage/search/filters/v3/_routes'));
+router.use('/projects/back-office/manage/search/filters/v4', require('./views/projects/back-office/manage/search/filters/v4/_routes'));
+router.use('/projects/back-office/manage/search/filters/v5', require('./views/projects/back-office/manage/search/filters/v5/_routes'));
 
 // Import routes from different prototype folders
 router.use("/:projects/:service/:prototype/:journey/v:version", (req, res, next) => {

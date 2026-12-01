@@ -1,0 +1,54 @@
+{% extends "layouts/back-office.html" %}
+
+{% block pageTitle %}
+Deleted cases – {{ serviceName }}
+{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: "/projects/back-office/create-case/v6/index"
+  }) }}
+{% endblock %}
+
+{% block content %}
+{% set deletedCases = [
+  { caseRef: 'PLAN/900001', planTitle: 'Eastborough Local Plan', planType: 'Local plan', planningAuthority: 'Eastborough Council', caseOfficer: 'Jane Smith' },
+  { caseRef: 'PLAN/900002', planTitle: 'Westborough Local Plan', planType: 'Local plan', planningAuthority: 'Westborough Council', caseOfficer: 'John Doe' },
+  { caseRef: 'PLAN/900003', planTitle: 'Northborough Local Plan', planType: 'Local plan', planningAuthority: 'Northborough Council', caseOfficer: 'Alex Johnson' }
+] %}
+
+
+
+<div class="govuk-grid-row">
+<div class="govuk-grid-column-full">
+        
+   
+<h1 class="govuk-heading-l">Deleted cases ({{ deletedCases.length }})</h1>
+<div class="govuk-grid-column-full-width project">
+  <hr class="govuk-section-break govuk-section-break--l govuk-section-break--invisible">
+  <table class="govuk-table">
+    <caption class="govuk-visually-hidden">Deleted cases</caption>
+    <thead class="govuk-table__head">
+      <tr class="govuk-table__row">
+        <th scope="col" class="govuk-table__header">Reference</th>
+        <th scope="col" class="govuk-table__header">Title</th>
+        <th scope="col" class="govuk-table__header">Type</th>
+        <th scope="col" class="govuk-table__header">Planning authority</th>
+        <th scope="col" class="govuk-table__header">Case officer</th>
+      </tr>
+    </thead>
+    <tbody class="govuk-table__body">
+      {% for case in deletedCases %}
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="#">{{ case.caseRef }}</a></td>
+        <td class="govuk-table__cell">{{ case.planTitle }}</td>
+        <td class="govuk-table__cell">{{ case.planType }}</td>
+        <td class="govuk-table__cell">{{ case.planningAuthority }}</td>
+        <td class="govuk-table__cell">{{ case.caseOfficer }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

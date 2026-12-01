@@ -7,7 +7,7 @@ Filter cases – {{ serviceName }}
 {% block beforeContent %}
   {{ govukBackLink({
     text: "Back",
-    href: "/projects/back-office/manage/search/v2"
+    href: "/projects/back-office/manage/search/filters/v2"
   }) }}
 {% endblock %}
 
@@ -232,7 +232,7 @@ Filter cases – {{ serviceName }}
     <div class="app-search-v4__filter-panel" >
     <details class="app-search-v4__filter-menu govuk-body">
       <summary class="app-search-v4__menu-summary">Filter cases</summary>
-    <form class="app-search-v4__filter-form" method="get" action="/projects/back-office/manage/search/v4">
+    <form class="app-search-v4__filter-form" method="get" action="/projects/back-office/manage/search/filters/v4">
       {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
       {% if showDeletedCases %}<input type="hidden" name="showDeletedCases" value="true">{% endif %}
       {% if pagination.pageSize != 25 %}<input type="hidden" name="pageSize" value="{{ pagination.pageSize }}">{% endif %}
@@ -309,7 +309,7 @@ Filter cases – {{ serviceName }}
     <!--<h2 class="govuk-heading-s app-search-v4__result-count">{{ pagination.totalResults }} results</h2>-->
     </div>
 
-    {% include "projects/back-office/manage/search/_active-filters-and-results.njk" %}
+    {% include "projects/back-office/manage/search/filters/_active-filters-and-results.njk" %}
 
     <table class="govuk-table app-search-v4__table">
       <caption class="govuk-visually-hidden">Plan search results</caption>
@@ -374,11 +374,11 @@ Filter cases – {{ serviceName }}
 
 {% block footer %}
   {% set footerLinks = [
-    { text: 'Search version 1 - Full cards', href: '/projects/back-office/manage/search/v1' },
-    { text: 'Search version 2 - Top down filters', href: '/projects/back-office/manage/search/v2' },
-    { text: 'Search version 3 - MOJ filter', href: '/projects/back-office/manage/search/v3' },
-    { text: 'Search version 4 - GOV.UK search filter', href: '/projects/back-office/manage/search/v4' },
-    { text: 'Search version 5 - Streamlined card', href: '/projects/back-office/manage/search/v5' }
+    { text: 'Search version 1 - Full cards', href: '/projects/back-office/manage/search/filters/v1' },
+    { text: 'Search version 2 - Top down filters', href: '/projects/back-office/manage/search/filters/v2' },
+    { text: 'Search version 3 - MOJ filter', href: '/projects/back-office/manage/search/filters/v3' },
+    { text: 'Search version 4 - GOV.UK search filter', href: '/projects/back-office/manage/search/filters/v4' },
+    { text: 'Search version 5 - Streamlined card', href: '/projects/back-office/manage/search/filters/v5' }
   ] %}
   {% include "includes/footer.njk" %}
 {% endblock %}

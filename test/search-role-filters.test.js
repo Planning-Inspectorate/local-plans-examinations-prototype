@@ -1,8 +1,8 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { getSearchData } = require('../app/views/projects/back-office/manage/search/_search-data');
+const { getSearchData } = require('../app/views/projects/back-office/manage/search/filters/_search-data');
 
-const path = '/projects/back-office/manage/search/v1';
+const path = '/projects/back-office/manage/search/filters/v1';
 
 function search(query = {}, cases = []) {
   return getSearchData({ query, session: { cases } }, path, { roleFilters: true });
@@ -41,21 +41,44 @@ test('pagination and removing one filter retain the other selections', () => {
   const data = search({ assessor: 'Aisha Khan', inspector: 'Alice Bennett', q: 'Plan' });
   assert.ok(data.pagination.totalPages > 1);
   const next = new URL(data.pagination.nextHref, 'http://localhost');
+  assert.equal(next.pathname, path);
   assert.equal(next.searchParams.get('assessor'), 'Aisha Khan');
   assert.equal(next.searchParams.get('inspector'), 'Alice Bennett');
   assert.equal(next.searchParams.get('q'), 'Plan');
   const assessorTag = data.selectedFilterGroups.find(group => group.heading === 'Assessor').items[0];
   const removed = new URL(assessorTag.href, 'http://localhost');
+  assert.equal(removed.pathname, path);
   assert.equal(removed.searchParams.has('assessor'), false);
   assert.equal(removed.searchParams.get('inspector'), 'Alice Bennett');
   const cleared = new URL(data.clearFiltersHref, 'http://localhost');
+  assert.equal(cleared.pathname, path);
   assert.equal(cleared.searchParams.has('assessor'), false);
   assert.equal(cleared.searchParams.has('inspector'), false);
   assert.equal(cleared.searchParams.get('q'), 'Plan');
 });
 
 test('other search versions do not apply role filters', () => {
-  const data = getSearchData({ query: { assessor: 'Nobody' }, session: {} }, '/search/v2');
+  const data = getSearchData({ query: { assessor: 'Nobody' }, session: {} }, '/projects/back-office/manage/search/filters/v2');
   assert.ok(data.pagination.totalResults > 0);
   assert.equal(data.selectedAssessors.length, 0);
+});
+
+test('basic search matches every displayed case attribute, including type', () => {
+  const cases = [{
+    caseRef: 'PLAN/987654',
+    planTitle: 'Unique Borough Plan',
+    planType: 'Minerals and waste plan',
+    lpas: ['Unique Borough Council'],
+    caseOfficer: 'Taylor Unique',
+    status: 'Unique status'
+  }];
+  const path = '/projects/back-office/manage/search/v1';
+  for (const q of ['987654', 'borough plan', 'MINERALS', 'borough council', 'taylor', 'unique status']) {
+    const data = getSearchData({ query: { q }, session: { cases } }, path, { searchPlanType: true });
+    assert.ok(data.plans.some(plan => plan.caseRef === 'PLAN/987654'), q);
+  }
+  const noMatch = getSearchData({ query: { q: 'no-such-case-987654' }, session: { cases } }, path, { searchPlanType: true });
+  assert.equal(noMatch.pagination.totalResults, 0);
+  const existingSearch = getSearchData({ query: { q: 'minerals' }, session: { cases } }, path);
+  assert.equal(existingSearch.pagination.totalResults, 0);
 });

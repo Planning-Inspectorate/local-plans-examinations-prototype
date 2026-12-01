@@ -7,7 +7,7 @@ Filter cases – {{ serviceName }}
 {% block beforeContent %}
   {{ govukBackLink({
     text: "Back",
-    href: "/projects/back-office/manage/search/v1"
+    href: "/projects/back-office/manage/search/filters/v1"
   }) }}
 {% endblock %}
 
@@ -38,11 +38,11 @@ Filter cases – {{ serviceName }}
     display: none;
   }
 
-  .app-search-v2__filter .moj-filter__tag::after {
+  .app-search-v2__selected .moj-filter__tag::after {
     background-image: url('/plugin-assets/%40ministryofjustice%2Ffrontend/moj/assets/images/icon-tag-remove-cross.svg');
   }
 
-  .app-search-v2__filter .moj-filter__tag:hover::after {
+  .app-search-v2__selected .moj-filter__tag:hover::after {
     background-image: url('/plugin-assets/%40ministryofjustice%2Ffrontend/moj/assets/images/icon-tag-remove-cross-white.svg');
   }
 
@@ -135,14 +135,14 @@ Filter cases – {{ serviceName }}
   <div class="govuk-grid-column-full">
     <h1 class="govuk-heading-xl">All cases</h1>
 <!--
-    <form class="app-search-v2__form" method="get" action="/projects/back-office/manage/search/v2">
+    <form class="app-search-v2__form" method="get" action="/projects/back-office/manage/search/filters/v2">
       <div class="govuk-form-group">
         <label class="govuk-label" for="search-query">Search by reference, plan title, status, case officer or planning authority</label>
         <input class="govuk-input govuk-!-width-two-thirds" id="search-query" name="q" type="search" value="{{ query }}">
       </div>
       <button class="govuk-button" type="submit">Search</button>
       {% if query %}
-        <a class="govuk-link govuk-!-margin-left-3" href="/projects/back-office/manage/search/v2">Clear search</a>
+        <a class="govuk-link govuk-!-margin-left-3" href="/projects/back-office/manage/search/filters/v2">Clear search</a>
       {% endif %}
     </form>
   -->
@@ -157,27 +157,7 @@ Filter cases – {{ serviceName }}
         <div class="moj-filter__header-action"></div>
       </div>
       <div class="moj-filter__content">
-        {% if selectedFilterGroups.length %}
-          <div class="moj-filter__selected">
-            <div class="moj-filter__selected-heading">
-              <div class="moj-filter__heading-title">
-                <h2 class="govuk-heading-m">Selected filters</h2>
-              </div>
-              <div class="moj-filter__heading-action">
-                <p><a class="govuk-link govuk-link--no-visited-state" href="{{ clearFiltersHref }}">Clear filters</a></p>
-              </div>
-            </div>
-            {% for group in selectedFilterGroups %}
-              <h3 class="govuk-heading-s govuk-!-margin-bottom-0">{{ group.heading }}</h3>
-              <ul class="moj-filter-tags">
-                {% for item in group.items %}
-                  <li><a class="moj-filter__tag" href="{{ item.href }}"><span class="govuk-visually-hidden">Remove {{ group.heading | lower }} filter</span> {{ item.text }}</a></li>
-                {% endfor %}
-              </ul>
-            {% endfor %}
-          </div>
-        {% endif %}
-        <form method="get" action="/projects/back-office/manage/search/v2">
+        <form method="get" action="/projects/back-office/manage/search/filters/v2">
           {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
           <div class="moj-filter__options">
             <div class="app-search-v2__filter-groups">
@@ -240,6 +220,27 @@ Filter cases – {{ serviceName }}
         </form>
       </div>
     </div>
+
+    {% if selectedFilterGroups.length %}
+      <div class="moj-filter__selected app-search-v2__selected govuk-!-margin-bottom-5">
+        <div class="moj-filter__selected-heading">
+          <div class="moj-filter__heading-title">
+            <h2 class="govuk-heading-m">Selected filters</h2>
+          </div>
+          <div class="moj-filter__heading-action">
+            <p><a class="govuk-link govuk-link--no-visited-state" href="{{ clearFiltersHref }}">Clear filters</a></p>
+          </div>
+        </div>
+        {% for group in selectedFilterGroups %}
+          <h3 class="govuk-heading-s govuk-!-margin-bottom-0">{{ group.heading }}</h3>
+          <ul class="moj-filter-tags">
+            {% for item in group.items %}
+              <li><a class="moj-filter__tag" href="{{ item.href }}"><span class="govuk-visually-hidden">Remove {{ group.heading | lower }} filter</span> {{ item.text }}</a></li>
+            {% endfor %}
+          </ul>
+        {% endfor %}
+      </div>
+    {% endif %}
 
     <H2 class="govuk-heading-m">{{ pagination.totalResults }} results {% if selectedFilterGroups.length %}(filters applied){% endif %}</H2>
 
@@ -312,11 +313,11 @@ Filter cases – {{ serviceName }}
 
 {% block footer %}
   {% set footerLinks = [
-    { text: 'Search version 1 - Full cards', href: '/projects/back-office/manage/search/v1' },
-    { text: 'Search version 2 - Top down filters', href: '/projects/back-office/manage/search/v2' },
-    { text: 'Search version 3 - MOJ filter', href: '/projects/back-office/manage/search/v3' },
-    { text: 'Search version 4 - GOV.UK search filter', href: '/projects/back-office/manage/search/v4' },
-    { text: 'Search version 5 - Streamlined card', href: '/projects/back-office/manage/search/v5' }
+    { text: 'Search version 1 - Full cards', href: '/projects/back-office/manage/search/filters/v1' },
+    { text: 'Search version 2 - Top down filters', href: '/projects/back-office/manage/search/filters/v2' },
+    { text: 'Search version 3 - MOJ filter', href: '/projects/back-office/manage/search/filters/v3' },
+    { text: 'Search version 4 - GOV.UK search filter', href: '/projects/back-office/manage/search/filters/v4' },
+    { text: 'Search version 5 - Streamlined card', href: '/projects/back-office/manage/search/filters/v5' }
   ] %}
   {% include "includes/footer.njk" %}
 {% endblock %}

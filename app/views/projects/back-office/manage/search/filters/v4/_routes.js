@@ -1,5 +1,5 @@
-const govukPrototypeKit = require('govuk-prototype-kit');
-const router = govukPrototypeKit.requests.setupRouter();
+const express = require('express');
+const router = express.Router();
 const { getSearchData, getRequestedPageSize } = require('../_search-data');
 
 function renderSearchPage(req, res) {
@@ -8,8 +8,8 @@ function renderSearchPage(req, res) {
     return res.status(400).send('Results per page must be 25, 50 or 100.');
   }
 
-  res.render('projects/back-office/manage/search/v4/index', {
-    ...getSearchData(req, '/projects/back-office/manage/search/v4', { pageSize })
+  res.render('projects/back-office/manage/search/filters/v4/index', {
+    ...getSearchData(req, '/projects/back-office/manage/search/filters/v4', { pageSize })
   });
 }
 

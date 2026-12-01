@@ -1,5 +1,5 @@
-const { PLAN_STATUS_CLASS_MAP } = require('../../../../../routes/projects/back-office/plan-status-classes');
-const allLpas = require('../../../../../data/lpa-list.json');
+const { PLAN_STATUS_CLASS_MAP } = require('../../../../../../routes/projects/back-office/plan-status-classes');
+const allLpas = require('../../../../../../data/lpa-list.json');
 const pageSizes = [25, 50, 100];
 const statusAliases = {
   'Gateway 2 validation': 'Gateway 2 Validation'
@@ -53,7 +53,7 @@ const samplePlans = allLpas.map((lpa, index) => ({
 const paginationDemoPlans = Array.from({ length: 50 }, (_, index) => {
   const lpa = allLpas[index % allLpas.length];
   return {
-    planTitle: `Demo: ${lpa} Local Plan`,
+    planTitle: `${lpa} Local Plan`,
     planType: 'Local plan',
     caseOfficer: sampleCaseOfficers[index % sampleCaseOfficers.length],
     lpas: [lpa],
@@ -112,7 +112,7 @@ function buildSearchHref(searchPath, query, statuses, lpas, caseOfficers, page =
   return queryString ? `${searchPath}?${queryString}` : searchPath;
 }
 
-function getSearchData(req, searchPath, { pageSize = 25, roleFilters = false } = {}) {
+function getSearchData(req, searchPath, { pageSize = 25, roleFilters = false, searchPlanType = false } = {}) {
   const sessionPlans = Array.isArray(req.session.cases) ? req.session.cases : [];
   const selectedStatuses = getSelectedValues(req.query.status);
   const showDeletedCases = getSelectedValues(req.query.showDeletedCases).includes('true');
@@ -225,6 +225,7 @@ function getSearchData(req, searchPath, { pageSize = 25, roleFilters = false } =
     const matchesQuery = !normalizedQuery || [
       plan.caseRef,
       plan.planTitle,
+      ...(searchPlanType ? [plan.planType] : []),
       plan.status,
       plan.caseOfficer,
       ...(Array.isArray(plan.lpas) ? plan.lpas : [])
