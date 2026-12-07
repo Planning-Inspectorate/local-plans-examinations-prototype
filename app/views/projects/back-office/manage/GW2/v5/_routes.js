@@ -11,7 +11,7 @@ const GW2_V3_UPLOADED_DOCS_KEY = 'gw2v5UploadV3Documents';
 const GW2_V3_RECEIVED_DATE_KEY = 'gw2v5UploadV3ReceivedDate';
 const GW2_V3_REPLACE_DOCUMENT_ID_KEY = 'gw2v5UploadV3ReplaceDocumentId';
 const GW2_CONSULTATION_NOT_PROVIDED_KEY = 'gw2v5ConsultationNotProvided';
-const ISSUE_REPORT_SUCCESS_MESSAGE = 'Gateway 2 report sent';
+const ISSUE_REPORT_SUCCESS_MESSAGE = 'Gateway 2 report has been issued';
 const GW2_DATE_FIELDS = {
   estimated: {
     sessionKey: 'gateway2EstimatedDate',
