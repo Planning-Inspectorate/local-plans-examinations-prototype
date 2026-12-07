@@ -36,23 +36,23 @@
 					items: [
 						{
 							value: "1",
-							text: "1",
+							text: "1: Standard or lower complexity",
 							checked: planBand == "1"
 						},
 						{
 							value: "2",
-							text: "2",
+							text: "2: Medium complexity",
 							checked: planBand == "2"
 						},
 						{
 							value: "3",
-							text: "3",
+							text: "3: High complexity or strategic casework",
 							checked: planBand == "3"
 						}
 					]
 				}) }}
 			<div class="govuk-button-group">
-				<button class="govuk-button" data-module="govuk-button" type="submit">Save and continue</button>
+				<button class="govuk-button" data-module="govuk-button" type="submit">Save and return</button>
 				<a href="{{ returnUrl or '/projects/back-office/manage/overview/v2/index' }}" class="govuk-link">Cancel</a>
 			</div>
 			</form>

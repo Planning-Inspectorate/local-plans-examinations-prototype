@@ -46,7 +46,10 @@
       <a class="govuk-link" href="/projects/back-office/manage/overview/v2/additional-LPA?returnUrl=/projects/back-office/manage/overview/v2/check-lpa">Add a planning authority</a>
     </p>
 
-    <a class="govuk-button" href="{{ returnUrl or '/projects/back-office/manage/overview/v2/index' }}">Save and continue</a>
+    <div class="govuk-button-group">
+      <a class="govuk-button" href="{{ returnUrl or '/projects/back-office/manage/overview/v2/index' }}">Save and return</a>
+      <a class="govuk-link" href="{{ returnUrl or '/projects/back-office/manage/overview/v2/index' }}">Cancel</a>
+    </div>
   </div>
 </div>
 {% endblock %}

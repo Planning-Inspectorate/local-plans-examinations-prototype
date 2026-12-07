@@ -49,14 +49,14 @@ Plan overview – {{ serviceName }}
                 maxlength: 500,
                 rows: 5,
                 label: {
-                  text: "These notes are only visible to PINS staff and should be used to share informal progress updates"
+                  text: "Case notes are only visible to Planning Inspectorate staff. They should be used to share informal progress updates. You cannot delete case notes."
                   
                 }
               }) }}
             </div>
           </div>
           {{ govukButton({
-            text: "Add case note",
+            text: "Save note",
             classes: "govuk-button--secondary govuk-!-margin-bottom-1"
           }) }}
         </form>
@@ -162,7 +162,7 @@ Plan overview – {{ serviceName }}
         {% if lpas and lpas.length > 0 %}
           {% for lpa in lpas %}
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Planning authority{% if lpas.length > 1 %} {{ loop.index }}{% endif %}</dt>
+          <dt class="govuk-summary-list__key">Planning authorities{% if lpas.length > 1 %} {{ loop.index }}{% endif %}</dt>
           <dd class="govuk-summary-list__value">
             {{ lpa }}
           </dd>
@@ -171,7 +171,7 @@ Plan overview – {{ serviceName }}
           </dd>
         </div>
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Region{% if lpas.length > 1 %}{{ loop.index }}{% endif %}</dt>
+          <dt class="govuk-summary-list__key">Region {% if lpas.length > 1 %}{{ loop.index }}{% endif %}</dt>
           <dd class="govuk-summary-list__value">
             {{ lpaRegions[lpa] if lpaRegions[lpa] and lpaRegions[lpa] != '-' else 'Not provided' }}
           </dd>
@@ -182,7 +182,7 @@ Plan overview – {{ serviceName }}
           {% endfor %}
         {% else %}
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Planning authority</dt>
+          <dt class="govuk-summary-list__key">Planning authorities</dt>
           <dd class="govuk-summary-list__value">Not provided</dd>
           <dd class="govuk-summary-list__actions">
             <a class="govuk-link" href="/projects/back-office/manage/overview/v2/check-lpa">Manage<span class="govuk-visually-hidden"> planning authorities</span></a>
@@ -194,6 +194,23 @@ Plan overview – {{ serviceName }}
           <dd class="govuk-summary-list__value">{{ caseOfficer if caseOfficer and caseOfficer != '-' else 'Not provided' }}</dd>
           <dd class="govuk-summary-list__actions">
             <a class="govuk-link" href="/projects/back-office/manage/overview/v2/case-officer-name">{{ 'Change' if caseOfficer and caseOfficer != '-' else 'Add' }}<span class="govuk-visually-hidden"> {{ 'Change' if caseOfficer and caseOfficer != '-' else 'Add' }} the case officer</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Examination website</dt>
+          <dd class="govuk-summary-list__value">
+          {% if examinationWebsite and examinationWebsite != '-' %}
+            {{ examinationWebsite }}
+          {% else %}
+            Not provided
+          {% endif %}
+          </dd>
+          <dd class="govuk-summary-list__actions">
+            <ul class="govuk-summary-list__actions-list">
+              <li class="govuk-summary-list__actions-list-item">
+                <a class="govuk-link" href="#">{{ 'Change' if examinationWebsite and examinationWebsite != '-' and examinationWebsite != 'Not provided' else 'Add' }}<span class="govuk-visually-hidden"> {{ 'Change' if examinationWebsite and examinationWebsite != '-' and examinationWebsite != 'Not provided' else 'Add' }} examination website</span></a>
+              </li>
+            </ul>
           </dd>
         </div>
           </dl>
@@ -267,27 +284,10 @@ Plan overview – {{ serviceName }}
             </ul>
           </dd>
         </div>
-        <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Examination website</dt>
-          <dd class="govuk-summary-list__value">
-          {% if examinationWebsite and examinationWebsite != '-' %}
-            {{ examinationWebsite }}
-          {% else %}
-            Not provided
-          {% endif %}
-          </dd>
-          <dd class="govuk-summary-list__actions">
-            <ul class="govuk-summary-list__actions-list">
-              <li class="govuk-summary-list__actions-list-item">
-                <a class="govuk-link" href="#">{{ 'Change' if examinationWebsite and examinationWebsite != '-' and examinationWebsite != 'Not provided' else 'Add' }}<span class="govuk-visually-hidden"> {{ 'Change' if examinationWebsite and examinationWebsite != '-' and examinationWebsite != 'Not provided' else 'Add' }} examination website</span></a>
-              </li>
-            </ul>
-          </dd>
-        </div>
         </dl>
         <dl class="govuk-summary-list govuk-summary-list-timetable">
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">GW2 assessor</dt>
+          <dt class="govuk-summary-list__key">GW2 assessors</dt>
           <dd class="govuk-summary-list__value">{{ gateway2AssessorName if gateway2AssessorName and gateway2AssessorName != '-' else 'Not provided' }}</dd>
           <dd class="govuk-summary-list__actions">
             <a class="govuk-link" href="#">{{ 'Change' if gateway2AssessorName and gateway2AssessorName != '-' and gateway2AssessorName != 'Not provided' else 'Add' }}<span class="govuk-visually-hidden"> {{ 'Change' if gateway2AssessorName and gateway2AssessorName != '-' and gateway2AssessorName != 'Not provided' else 'Add' }} Gateway 2 assessor name</span></a>
@@ -295,7 +295,7 @@ Plan overview – {{ serviceName }}
       
         </div>
        <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">GW3 assessor</dt>
+          <dt class="govuk-summary-list__key">GW3 assessors</dt>
           <dd class="govuk-summary-list__value">
             {{ gateway3AssessorName if gateway3AssessorName and gateway3AssessorName != '-' else 'Not provided' }}
           </dd>
@@ -310,7 +310,7 @@ Plan overview – {{ serviceName }}
 
 
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Examination inspector</dt>
+          <dt class="govuk-summary-list__key">Examination inspectors</dt>
           <dd class="govuk-summary-list__value">
             {{ examiningInspector1Name if examiningInspector1Name and examiningInspector1Name != '-' else 'Not provided' }}
           </dd>
@@ -319,7 +319,7 @@ Plan overview – {{ serviceName }}
           </dd>
         </div>
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">QA inspector</dt>
+          <dt class="govuk-summary-list__key">QA inspectors</dt>
           <dd class="govuk-summary-list__value">
             {{ qaInspector1Name if qaInspector1Name and qaInspector1Name != '-' else 'Not provided' }}
           </dd>

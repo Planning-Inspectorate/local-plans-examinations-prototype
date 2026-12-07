@@ -134,9 +134,9 @@ function buildCaseNote(now, text, userName) {
     year: 'numeric'
   });
   const tableTime = now
-    .toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' })
+    .toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true })
     .toLowerCase()
-    .replace(' ', '');
+    .replace(/\s/g, '');
 
   return {
     text,
