@@ -20,7 +20,7 @@
           <h2 class="govuk-error-summary__title" id="error-summary-title">There is a problem</h2>
           <div class="govuk-error-summary__body">
             <ul class="govuk-list govuk-error-summary__list">
-              <li><a href="#filesTable">Upload at least one signed SLA document before continuing</a></li>
+              <li><a href="#filesTable">Select a document to upload</a></li>
             </ul>
           </div>
         </div>
@@ -47,7 +47,7 @@
 
         {% if showUploadError %}
           <p class="govuk-error-message">
-            <span class="govuk-visually-hidden">Error:</span> Upload at least one signed SLA document before continuing
+            <span class="govuk-visually-hidden">Error:</span> Select a document to upload
           </p>
         {% endif %}
 
@@ -61,7 +61,7 @@
         {% endif %}
 
         <div class="govuk-button-group">
-          {{ govukButton({ text: "Save and continue" }) }}
+          {{ govukButton({ text: "Continue" }) }}
         </div>
       </form>
     </div>

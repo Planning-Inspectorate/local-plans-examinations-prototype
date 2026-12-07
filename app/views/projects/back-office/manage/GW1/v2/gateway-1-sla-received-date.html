@@ -20,7 +20,7 @@
         {{ govukErrorSummary({ titleText: "There is a problem", errorList: [{ text: dateValidationError, href: "#sla-received-day" }] }) }}
       {% endif %}
       <span class="govuk-caption-l">{{ caseRef or 'PLAN/000001' }}</span>
-      <h1 class="govuk-heading-l">When was the SLA received?</h1>
+      <h1 class="govuk-heading-l">When was the signed SLA received from the planning authority?</h1>
 
       <form method="post" action="/projects/back-office/manage/GW1/v2/gateway-1-sla-received-date">
         <input type="hidden" name="returnUrl" value="{{ returnUrl }}">
@@ -53,7 +53,7 @@
         </div>
 
         <div class="govuk-button-group">
-          {{ govukButton({ text: "Save and continue" }) }}
+          {{ govukButton({ text: "Save and return" }) }}
           <a class="govuk-link" href="{{ returnUrl or '/projects/back-office/manage/GW1/v2/gateway-1-signed-sla-check?returnUrl=/projects/back-office/manage/GW1/v2/gateway-1' }}">Cancel</a>
         </div>
       </form>

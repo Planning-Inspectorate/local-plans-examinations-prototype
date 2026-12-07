@@ -126,7 +126,7 @@ function getDateFromValues(day, month, year) {
 
 function getDateValidationError(day, month, year, fieldLabel) {
 	if (!day && !month && !year) return `Enter a ${fieldLabel}`;
-	if (!day || !month || !year) return `Enter a complete ${fieldLabel}`;
+	if (!day || !month || !year) return `Enter a valid ${fieldLabel}`;
 
 	const parsed = DateTime.fromFormat(`${day}/${month}/${year}`, 'd/M/yyyy', { locale: 'en-GB' });
 	if (!parsed.isValid || parsed.day !== Number(day) || parsed.month !== Number(month) || parsed.year !== Number(year)) {
@@ -289,14 +289,21 @@ router.get('/change-notice-date.html', (req, res) => {
 
 router.post('/change-notice-date', (req, res) => {
 	const returnUrl = req.body.returnUrl || '/projects/back-office/manage/GW1/v2/gateway-1';
-	const dateValue = getDateFromValues(
-		(req.body['notice-of-intention-date-day'] || '').trim(),
-		(req.body['notice-of-intention-date-month'] || '').trim(),
-		(req.body['notice-of-intention-date-year'] || '').trim()
-	);
+	const day = (req.body['notice-of-intention-date-day'] || '').trim();
+	const month = (req.body['notice-of-intention-date-month'] || '').trim();
+	const year = (req.body['notice-of-intention-date-year'] || '').trim();
+	if (getDateValidationError(day, month, year, 'date')) {
+		return res.status(400).render('projects/back-office/manage/GW1/v2/change-notice-date', {
+			caseRef: req.session.currentCaseRef || '',
+			footerLinks: buildFooterLinks(),
+			returnUrl,
+			noticeOfIntentionDate: [day, month, year].join('/'),
+			dateValidationError: 'Enter a valid date'
+		});
+	}
 
-	req.session.noticeOfIntentionDate = dateValue || '-';
-	res.redirect(returnUrl);
+	req.session.noticeOfIntentionDate = getDateFromValues(day, month, year);
+	req.session.save(() => res.redirect(returnUrl));
 });
 
 router.get('/gateway-1-estimated', (req, res) => {
@@ -318,14 +325,14 @@ router.post('/gateway-1-estimated', (req, res) => {
 	const day = (req.body['notice-of-intention-date-day'] || '').trim();
 	const month = (req.body['notice-of-intention-date-month'] || '').trim();
 	const year = (req.body['notice-of-intention-date-year'] || '').trim();
-	const error = getDateValidationError(day, month, year, 'Gateway 1 expected date');
+	const error = getDateValidationError(day, month, year, 'date');
 	if (error) {
 		return res.status(400).render('projects/back-office/manage/GW1/v2/gateway-1-estimated', {
 			caseRef: req.session.currentCaseRef || '',
 			footerLinks: buildFooterLinks(),
 			returnUrl,
 			noticeOfIntentionDate: [day, month, year].join('/'),
-			dateValidationError: error,
+			dateValidationError: 'Enter a valid date',
 			dateErrorFieldId: 'notice-of-intention-date-day'
 		});
 	}
@@ -349,7 +356,7 @@ router.post('/gateway-1-actual', (req, res) => {
 	const day = (req.body['notice-of-intention-date-day'] || '').trim();
 	const month = (req.body['notice-of-intention-date-month'] || '').trim();
 	const year = (req.body['notice-of-intention-date-year'] || '').trim();
-	const error = getDateValidationError(day, month, year, 'Gateway 1 received date');
+	const error = getDateValidationError(day, month, year, 'valid date');
 	if (error) {
 		return res.status(400).render('projects/back-office/manage/GW1/v2/gateway-1-actual', {
 			caseRef: req.session.currentCaseRef || '',
@@ -383,7 +390,7 @@ router.post('/gateway-1-sla-sent', (req, res) => {
 	const day = (req.body['notice-of-intention-date-day'] || '').trim();
 	const month = (req.body['notice-of-intention-date-month'] || '').trim();
 	const year = (req.body['notice-of-intention-date-year'] || '').trim();
-	const error = getDateValidationError(day, month, year, 'SLA sent date');
+	const error = getDateValidationError(day, month, year, 'valid date');
 	if (error) {
 		return res.status(400).render('projects/back-office/manage/GW1/v2/gateway-1-sla-sent', {
 			caseRef: req.session.currentCaseRef || '',
@@ -452,7 +459,7 @@ router.post('/gateway-1-dsa-check', (req, res) => {
 			footerLinks: buildFooterLinks(),
 			returnUrl,
 			gateway1DsaCheck,
-			error: 'Select whether the planning authority has a Data Sharing Agreement (DSA)'
+			error: 'Select an answer'
 		});
 	}
 
@@ -572,7 +579,7 @@ router.post('/gateway-1-sla-received-date', (req, res) => {
 	const day = (req.body['sla-received-day'] || '').trim();
 	const month = (req.body['sla-received-month'] || '').trim();
 	const year = (req.body['sla-received-year'] || '').trim();
-	const error = getDateValidationError(day, month, year, 'SLA received date');
+	const error = getDateValidationError(day, month, year, ' date');
 	if (error) {
 		return res.status(400).render('projects/back-office/manage/GW1/v2/gateway-1-sla-received-date', {
 			caseRef: req.session.currentCaseRef || '',

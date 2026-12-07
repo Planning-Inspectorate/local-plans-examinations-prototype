@@ -2,7 +2,7 @@
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
 {% block pageTitle %}
- GW1 submission expected – {{ serviceName }}
+ GW1 completion expected – {{ serviceName }}
 {% endblock %}
 
 {% block beforeContent %}
@@ -20,7 +20,7 @@
                 {{ govukErrorSummary({ titleText: "There is a problem", errorList: [{ text: dateValidationError, href: "#notice-of-intention-date-day" }] }) }}
             {% endif %}
             {% include "includes/back-office/plan-reference-caption.njk" %}
-            <h1 class="govuk-heading-l">GW1 submission expected</h1>
+            <h1 class="govuk-heading-l">When is the GW1 completion expected?</h1>
             <form class="form" method="post" action="/projects/back-office/manage/GW1/v2/gateway-1-estimated">
                 <input type="hidden" name="isEdit" value="{{ isEdit }}">
                 <input type="hidden" name="returnUrl" value="{{ returnUrl }}">
@@ -50,7 +50,7 @@
                 </fieldset>
                 <div class="govuk-button-group">
                     <button type="submit" class="govuk-button" data-module="govuk-button">
-                      Save and continue
+                      Save and return
                     </button>
                     <a href="{{ returnUrl }}" class="govuk-link">Cancel</a>
                 </div>
