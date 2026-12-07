@@ -33,7 +33,7 @@ Manage {{ document.title }} - {{ serviceName }}
     <span class="govuk-caption-l">{{ caseRef or 'PLAN/000001' }}</span>
     <div class="govuk-grid-row">
         <div class="govuk-grid-column-two-thirds">
-            <h1 class="govuk-heading-l">Manage {{ document.title }} documents</h1>
+            <h1 class="govuk-heading-l">Manage {{ document.title }}</h1>
         </div>
     
             
@@ -55,10 +55,10 @@ Manage {{ document.title }} - {{ serviceName }}
         </colgroup>
         <thead class="govuk-table__head">
           <tr class="govuk-table__row">
-            <th scope="col" class="govuk-table__header">Document</th>
-            <th scope="col" class="govuk-table__header">{% if document.isWorkshop %}Date{% else %}Received{% endif %}</th>
+            <th scope="col" class="govuk-table__header">{% if document.isAgenda %}Agenda{% elif document.isReport %}Report{% else %}Name{% endif %}</th>
+            <th scope="col" class="govuk-table__header">{% if document.isAgenda %}Added{% elif document.isReport %}Issued{% elif document.isWorkshop %}Date{% else %}Added by{% endif %}</th>
             {% if not document.isWorkshop %}<th scope="col" class="govuk-table__header">Uploaded by</th>{% endif %}
-            <th scope="col" class="govuk-table__header app-document-actions">Actions</th>
+            <th scope="col" class="govuk-table__header app-document-actions"><span class="govuk-visually-hidden">Actions</span></th>
           </tr>
         </thead>
         <tbody class="govuk-table__body">
@@ -69,7 +69,7 @@ Manage {{ document.title }} - {{ serviceName }}
             {% if not document.isWorkshop %}<td class="govuk-table__cell">{{ managedDocument.sourceLabel }}</td>{% endif %}
             <td class="govuk-table__cell app-document-actions">
               {% if managedDocument.source == 'backOffice' and managedDocument.removeHref %}
-                <a class="govuk-link" href="{{ managedDocument.removeHref }}">Remove</a>
+                <a class="govuk-link" href="{{ managedDocument.removeHref }}">Delete</a>
               {% endif %}
               
             </td>

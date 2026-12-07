@@ -29,9 +29,7 @@
   <div class="govuk-summary-list__row">
     <dt class="govuk-summary-list__key">Submission received</dt>
     <dd class="govuk-summary-list__value">{{ gateway2ActualDate or 'Not provided' }}</dd>
-    <dd class="govuk-summary-list__actions">
-      <a class="govuk-link" href="/projects/back-office/manage/GW2/v5/gateway-2-date/actual?returnUrl=/projects/back-office/manage/GW2/v5/gateway-2">Change<span class="govuk-visually-hidden"> Gateway 2 Actual Date</span></a>
-    </dd>
+    <dd class="govuk-summary-list__actions"></dd>
     </div>
     <div class="govuk-summary-list__row">
         <dt class="govuk-summary-list__key" style="width: 42%;">
@@ -65,21 +63,22 @@
 </dl>
 <h3 class="govuk-heading-l">Assessors</h3>
 {% if assessorContacts and assessorContacts.length %}
-      <dl class="govuk-summary-list govuk-summary-list-timetable">
         {% for assessor in assessorContacts %}
         {% set assessorName = assessor.fullName or assessor.name or ((assessor.firstName ~ ' ' ~ assessor.lastName) | trim) or 'Not provided' %}
+        <h4 class="govuk-heading-m">Assessor {{ loop.index }}</h4>
+        <dl class="govuk-summary-list govuk-summary-list-timetable">
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Assessor {{ loop.index }}</dt>
+          <dt class="govuk-summary-list__key">Assessor</dt>
           <dd class="govuk-summary-list__value">{{ assessorName }}</dd>
           <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/projects/back-office/manage/GW2/v5/remove-assessor?edit={{ loop.index0 }}">Remove<span class="govuk-visually-hidden"> {{ assessorName }}</span></a></dd>
         </div>
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Assessor {{ loop.index }} appointed</dt>
+          <dt class="govuk-summary-list__key">Appointed</dt>
           <dd class="govuk-summary-list__value">{{ assessor.dateAppointedDisplay or 'Not provided' }}</dd>
         </div>
+        </dl>
         {% endfor %}
-      </dl>
-      {% endif %}
+{% endif %}
 <p>
   <a class="govuk-link" href="/projects/back-office/manage/GW2/v5/additional-contact">Add assessor</a>
 </p>

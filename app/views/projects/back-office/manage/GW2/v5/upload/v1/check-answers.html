@@ -18,12 +18,12 @@
   <div class="govuk-grid-column-two-thirds">
 
     <span class="govuk-caption-l">{{ caseRef or 'PLAN/000001' }}</span>
-    <h1 class="govuk-heading-l">Check workshop documents and notify</h1>
+    <h1 class="govuk-heading-l">Check details and notify</h1>
 
     {% if uploadedDocuments.length > 0 %}
       <dl class="govuk-summary-list">
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">{% if uploadedDocuments.length > 1 %}Documents{% else %}Document{% endif %}</dt>
+          <dt class="govuk-summary-list__key">{% if uploadedDocuments.length > 1 %}Agenda{% else %}Agenda{% endif %}</dt>
           <dd class="govuk-summary-list__value">
             <ul class="govuk-list govuk-list--bullet">
               {% for doc in uploadedDocuments %}
@@ -40,7 +40,7 @@
         </div> 
       </dl>
 
-      <p class="govuk-body">We’ll let the planning authority know the workshop documents are available.</p>
+      <p class="govuk-body">We'll let the planning authority know that the agenda is available.</p>
 
       <form method="post" action="/projects/back-office/manage/GW2/v5/upload/v1/check-answers">
         <input type="hidden" name="returnTo" value="{{ returnTo or 'gateway-2' }}">

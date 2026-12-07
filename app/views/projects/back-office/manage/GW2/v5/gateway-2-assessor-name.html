@@ -20,7 +20,7 @@
 				{{ govukErrorSummary({ titleText: "There is a problem", errorList: [{ text: error, href: "#gateway-2-assessor-name" }] }) }}
 			{% endif %}
 			{% include "includes/back-office/plan-reference-caption.njk" %}
-			<h1 class="govuk-heading-l">Who is the Gateway 2 assessor?</h1>
+			<h1 class="govuk-heading-l">Appoint a GW2 assessor</h1>
 		<form class="form" method="post" action="/projects/back-office/manage/GW2/v5/gateway-2-assessor-name">
 				<input type="hidden" name="isEdit" value="{{ isEdit }}">
 				<input type="hidden" name="returnUrl" value="{{ returnUrl }}">
@@ -29,7 +29,7 @@
 					<input class="govuk-input{% if error %} govuk-input--error{% endif %} govuk-!-width-two-thirds" id="gateway-2-assessor-name" name="gateway-2-assessor-name" type="text" value="{{ gateway2AssessorName }}"{% if error %} aria-describedby="gateway-2-assessor-name-error"{% endif %}>
 				</div>
 			<div class="govuk-button-group">
-				<button class="govuk-button" data-module="govuk-button" type="submit">Save and continue</button>
+				<button class="govuk-button" data-module="govuk-button" type="submit">Continue</button>
 				<a href="{{ returnUrl or '/projects/back-office/manage/GW2/v5/gateway-2' }}" class="govuk-link">Cancel</a>
 			</div>
 			</form>

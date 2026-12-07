@@ -161,8 +161,14 @@ function getEditingWorkshopIndex(req) {
 }
 
 function hydrateAddWorkshopFromRecord(hearingRecord) {
-  const parsedDate = DateTime.fromFormat(hearingRecord?.startDate || '', 'd MMMM yyyy');
-  const parsedEndDate = DateTime.fromFormat(hearingRecord?.endDate || '', 'd MMMM yyyy');
+  const startDate = hearingRecord?.startDate || '';
+  const endDateValue = hearingRecord?.endDate || '';
+  const parsedDate = DateTime.fromFormat(startDate, 'd MMMM yyyy').isValid
+    ? DateTime.fromFormat(startDate, 'd MMMM yyyy')
+    : DateTime.fromFormat(startDate, 'd/M/yyyy');
+  const parsedEndDate = DateTime.fromFormat(endDateValue, 'd MMMM yyyy').isValid
+    ? DateTime.fromFormat(endDateValue, 'd MMMM yyyy')
+    : DateTime.fromFormat(endDateValue, 'd/M/yyyy');
   const date = parsedDate.isValid
     ? {
         day: parsedDate.day.toString(),
@@ -193,7 +199,7 @@ function hydrateAddWorkshopFromRecord(hearingRecord) {
     estimatedDays: hearingRecord?.estimatedDays || '',
     actualDuration: hearingRecord?.actualDuration || '',
     endDate,
-    isVirtual: hearingRecord?.isVirtual || '',
+    isVirtual: hearingRecord?.isVirtual === 'Remote' ? 'Virtual' : (hearingRecord?.isVirtual || ''),
     hasVirtualMeetingLink: hearingRecord?.hasVirtualMeetingLink || 'No',
     virtualMeetingLink: hearingRecord?.virtualMeetingLink || '',
     hasEstimates: hearingRecord?.estimatedDays ? 'Yes' : 'No',
@@ -317,7 +323,7 @@ router.get('/add-workshop/index', function (req, res) {
   console.log('hearing-date-year:', req.session.data['hearing-date-year']);
   
   // Rebuild addWorkshop object from form field data if it exists
-  if (req.session.data['hearing-date-day'] || req.session.data['hearing-date-month'] || req.session.data['hearing-date-year']) {
+  if (getEditingWorkshopIndex(req) === null && (req.session.data['hearing-date-day'] || req.session.data['hearing-date-month'] || req.session.data['hearing-date-year'])) {
     console.log('Rebuilding addWorkshop from form fields...');
     req.session.data.addWorkshop = {
       date: {
@@ -523,7 +529,7 @@ router.get('/add-workshop/has-estimates', function (req, res) {
   ensureEditingWorkshopData(req);
   
   // Always rebuild addWorkshop object from form field data to ensure current values
-  if (req.session.data['hearing-date-day'] || req.session.data.hasEstimates) {
+  if (getEditingWorkshopIndex(req) === null && (req.session.data['hearing-date-day'] || req.session.data.hasEstimates)) {
     console.log('Rebuilding addWorkshop from form fields...');
     if (!req.session.data.addWorkshop) {
       req.session.data.addWorkshop = {};
@@ -706,7 +712,7 @@ router.get('/add-workshop/has-address', function (req, res) {
   ensureEditingWorkshopData(req);
   
   // Always rebuild addWorkshop object from form field data to ensure current values
-  if (req.session.data['hearing-date-day'] || req.session.data.hasAddress) {
+  if (getEditingWorkshopIndex(req) === null && (req.session.data['hearing-date-day'] || req.session.data.hasAddress)) {
     if (!req.session.data.addWorkshop) {
       req.session.data.addWorkshop = {};
     }
@@ -782,7 +788,7 @@ router.get('/add-workshop/address', function (req, res) {
   ensureEditingWorkshopData(req);
   
   // Always rebuild addWorkshop object from form field data to ensure current values
-  if (req.session.data['hearing-date-day'] || req.session.data['hearing-venue']) {
+  if (getEditingWorkshopIndex(req) === null && (req.session.data['hearing-date-day'] || req.session.data['hearing-venue'])) {
     if (!req.session.data.addWorkshop) {
       req.session.data.addWorkshop = {};
     }
@@ -867,7 +873,7 @@ router.get('/add-workshop/check', function (req, res) {
   ensureEditingWorkshopData(req);
   
   // Always rebuild addWorkshop object from form field data to ensure current values
-  if (req.session.data['hearing-date-day']) {
+  if (getEditingWorkshopIndex(req) === null && req.session.data['hearing-date-day']) {
     if (!req.session.data.addWorkshop) {
       req.session.data.addWorkshop = {};
     }

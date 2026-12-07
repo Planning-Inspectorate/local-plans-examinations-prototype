@@ -15,21 +15,22 @@ const ISSUE_REPORT_SUCCESS_MESSAGE = 'Gateway 2 report has been issued';
 const GW2_DATE_FIELDS = {
   estimated: {
     sessionKey: 'gateway2EstimatedDate',
-    title: 'When is the Gateway 2 submission expected?',
-    label: 'expected Gateway 2 submission date',
+    title: 'When is the GW2 submission expected?',
+    label: 'date',
     blankDateArticle: 'an'
   },
   actual: {
     sessionKey: 'gateway2ActualDate',
-    title: 'When was the Gateway 2 submission received?',
+    title: 'When was the GW2 submission received?',
     label: 'Gateway 2 submission received date',
     blankDateArticle: 'the'
   },
   'report-published': {
     sessionKey: 'gateway2ReportPublishedDate',
-    title: 'When was the Gateway 2 report published?',
+    title: 'When was the report published?',
     label: 'Gateway 2 report published date',
-    blankDateArticle: 'the'
+    blankDateArticle: 'the',
+    errorMessage: 'Enter valid date'
   }
 };
 
@@ -88,7 +89,7 @@ function getGateway2DateInputValues(dateString) {
 
 function getGateway2DateValidationError(day, month, year, fieldLabel, blankDateArticle = 'a') {
   if (!day && !month && !year) return `Enter ${blankDateArticle} ${fieldLabel}`;
-  if (!day || !month || !year) return `Enter a complete ${fieldLabel}`;
+  if (!day || !month || !year) return `Enter a valid ${fieldLabel}`;
 
   const date = DateTime.fromFormat(`${day}/${month}/${year}`, 'd/M/yyyy', { locale: 'en-GB' });
   if (!date.isValid || date.day !== Number(day) || date.month !== Number(month) || date.year !== Number(year)) {
@@ -458,8 +459,10 @@ function getV3DocumentTypeLabel(value) {
   return 'Not provided';
 }
 
-function getDocumentSourceLabel(source) {
-  return source === 'backOffice' ? 'PINS upload' : 'Planning authority submission';
+function getDocumentSourceLabel(source, caseOfficer) {
+  if (source !== 'backOffice') return 'GW2 submission';
+  const name = typeof caseOfficer === 'string' ? caseOfficer.trim() : '';
+  return name && name !== '-' ? name : 'Not assigned';
 }
 
 function escapeHtml(value) {
@@ -1195,14 +1198,14 @@ router.post('/gateway-2-date/:dateField', (req, res) => {
       dateLabel: field.label,
       dateParts: { day, month, year },
       returnUrl,
-      error
+      error: field.errorMessage || error
     });
   }
 
   const date = DateTime.fromFormat(`${day}/${month}/${year}`, 'd/M/yyyy', { locale: 'en-GB' });
   req.session[field.sessionKey] = date.toFormat('d/M/yyyy');
   if (req.params.dateField === 'report-published') {
-    req.session.notificationMessage = 'Gateway 2 report publication date updated';
+    req.session.notificationMessage = 'GW2 report publication date saved';
   }
   req.session.save(() => res.redirect(returnUrl));
 });
@@ -1221,7 +1224,7 @@ router.post('/gateway-2-assessor-name', (req, res) => {
     return res.status(400).render('projects/back-office/manage/GW2/v5/gateway-2-assessor-name', {
       gateway2AssessorName,
       returnUrl,
-      error: 'Enter a Gateway 2 assessor name'
+      error: "Select the assessor's name"
     });
   }
 
@@ -1260,7 +1263,7 @@ router.post('/additional-contact', (req, res) => {
       from: from || '',
       cancelUrl,
       backUrl: cancelUrl,
-      error: 'Enter the assessor name'
+      error: "Select the assessor's name"
     });
   }
   const contacts = Array.isArray(req.session.gw2v6AssessorContacts) ? req.session.gw2v6AssessorContacts : [];
@@ -1409,9 +1412,9 @@ router.post('/examination-website', (req, res) => {
   const examinationWebsite = normalizeExaminationWebsite(enteredWebsite);
   const returnUrl = req.body.returnUrl || '/projects/back-office/manage/GW2/v5/gateway-2';
   const error = !enteredWebsite
-    ? 'Enter an examination website address'
+    ? 'Enter a valid link'
     : !examinationWebsite
-      ? 'Enter a valid website address'
+      ? 'Enter a valid link'
       : '';
 
   if (error) {
@@ -1506,14 +1509,14 @@ router.get('/document-type/:documentType', (req, res) => {
     {
       originalname: getLatestGateway2DocumentVersion(document).fileName,
       source: document.source || 'frontOffice',
-      sourceLabel: getDocumentSourceLabel(document.source || 'frontOffice'),
+      sourceLabel: getDocumentSourceLabel(document.source || 'frontOffice', req.session.caseOfficer),
       receivedDate: formatDocumentDateForDisplay(document.receivedDate || getLatestGateway2DocumentVersion(document).uploadedAt),
       fileHref: buildGateway2DocumentForView(document).latestFileHref
     },
     ...uploadedDocuments.map((uploadedDocument) => ({
       ...uploadedDocument,
       source: 'backOffice',
-      sourceLabel: getDocumentSourceLabel('backOffice'),
+      sourceLabel: getDocumentSourceLabel('backOffice', req.session.caseOfficer),
       receivedDate: formatDocumentDateForDisplay(uploadedDocument.receivedDate || uploadedDocument.uploadedAt),
       fileHref: `/projects/back-office/manage/documents/download/${encodeURIComponent(uploadedDocument.filename)}`
     }))
@@ -1554,19 +1557,22 @@ router.get('/workshop-documents', (req, res) => {
   const managedDocuments = getUploadedDocuments(req).map((document) => ({
     ...document,
     source: 'backOffice',
-    sourceLabel: getDocumentSourceLabel('backOffice'),
+    sourceLabel: getDocumentSourceLabel('backOffice', req.session.caseOfficer),
     receivedDate: formatTimestampForDisplay(document.uploadedAt),
     fileHref: `/projects/back-office/manage/documents/download/${encodeURIComponent(document.filename)}`,
     removeHref: `/projects/back-office/manage/GW2/v5/upload/v1/remove-confirm?filename=${encodeURIComponent(document.filename)}&returnTo=workshop-documents`
   }));
+  const notificationMessage = req.session.gateway2DocumentsNotificationMessage || '';
+  delete req.session.gateway2DocumentsNotificationMessage;
 
   res.render('projects/back-office/manage/GW2/v5/document-management', {
     caseRef: req.session.currentCaseRef || '',
     serviceName: 'Manage a local plan',
-    document: { title: 'workshop', isWorkshop: true },
+    document: { title: 'agenda', isWorkshop: true, isAgenda: true },
     managedDocuments,
     addUrl: '/projects/back-office/manage/GW2/v5/upload/v1/upload-bo?returnTo=workshop-documents',
-    backUrl: '/projects/back-office/manage/GW2/v5/gateway-2'
+    backUrl: '/projects/back-office/manage/GW2/v5/gateway-2',
+    notificationMessage
   });
 });
 
@@ -1574,7 +1580,7 @@ router.get('/gateway-2-report', (req, res) => {
   const managedDocuments = getIssueReportDocuments(req).map((document) => ({
     ...document,
     source: 'backOffice',
-    sourceLabel: getDocumentSourceLabel('backOffice'),
+    sourceLabel: getDocumentSourceLabel('backOffice', req.session.caseOfficer),
     receivedDate: formatTimestampForDisplay(document.uploadedAt),
     fileHref: `/projects/back-office/manage/documents/download/${encodeURIComponent(document.filename)}`,
     removeHref: `/projects/back-office/manage/GW2/v5/upload/v2/remove-confirm?filename=${encodeURIComponent(document.filename)}&returnTo=gateway-2-report`
@@ -1586,7 +1592,7 @@ router.get('/gateway-2-report', (req, res) => {
   res.render('projects/back-office/manage/GW2/v5/document-management', {
     caseRef: req.session.data?.currentCaseRef || req.session.currentCaseRef || '',
     serviceName: 'Manage a local plan',
-    document: { title: 'Gateway 2 report', isWorkshop: true },
+    document: { title: 'report', isWorkshop: true, isReport: true },
     managedDocuments,
     addUrl: '/projects/back-office/manage/GW2/v5/upload/v2/upload-bo?returnTo=gateway-2-report',
     backUrl: '/projects/back-office/manage/GW2/v5/gateway-2',
@@ -1675,7 +1681,7 @@ router.get('/upload/v3/check-answers', (req, res) => {
   }));
   const selectedTypeLabel = selectedDocument.title;
   const uploadChangeUrl = '/projects/back-office/manage/GW2/v5/upload/v3/upload-bo';
-  const checkAnswerRows = [{ key: { text: 'Section' }, value: { text: selectedDocument.title } }];
+  const checkAnswerRows = [{ key: { text: 'Document' }, value: { text: selectedDocument.title } }];
 
   const documentListHtml = uploadedDocuments
     .map((doc) => `<li><a class="govuk-link" href="/projects/back-office/manage/documents/download/${encodeURIComponent(doc.filename)}">${escapeHtml(doc.originalname)}</a></li>`)
@@ -1684,7 +1690,7 @@ router.get('/upload/v3/check-answers', (req, res) => {
 
   checkAnswerRows.push(
     {
-      key: { text: 'Documents' },
+      key: { text: 'Name' },
       value: { html: `<ul class="govuk-list${documentListClass}">${documentListHtml}</ul>` },
       actions: {
         items: [
@@ -1848,7 +1854,7 @@ router.post('/upload/v3/document/:documentId/remove-confirm', (req, res) => {
       .consultation.concat(getV3UploadedDocumentsByCategory(req).procedural, getV3UploadedDocumentsByCategory(req).planContent, getV3UploadedDocumentsByCategory(req).planEvidence)
       .find((document) => getV3UploadedDocumentId(document) === req.params.documentId);
     removeV3UploadedDocumentById(req, req.params.documentId);
-    req.session.gateway2DocumentsNotificationMessage = 'Document removed';
+    req.session.gateway2DocumentsNotificationMessage = `${uploadedDocument.originalname} removed`;
 
     return req.session.save(() => {
       res.redirect(uploadedDocument && uploadedDocument.documentType
@@ -1991,7 +1997,11 @@ router.post('/upload/v1/remove-confirm', (req, res) => {
   const action = req.body.action || 'cancel';
 
   if (action === 'remove') {
+    const document = findWorkshopDocumentByFilename(req, filename);
     removeWorkshopDocumentByFilename(req, filename);
+    if (document && returnTo === 'workshop-documents') {
+      req.session.gateway2DocumentsNotificationMessage = `${document.originalname} deleted`;
+    }
   }
 
   req.session.save(() => {
@@ -2020,11 +2030,18 @@ router.post('/upload/v1/check-answers', (req, res) => {
   const returnTo = getReturnTo(req);
   req.session.gw2v5UploadReturnTo = returnTo;
   if (!req.session.data) req.session.data = {};
+  const currentBatchCount = getUploadedDocumentsFromFileData(req).length;
   const uploadedDocuments = mergeWorkshopDocuments(req);
   const uploadedCount = uploadedDocuments.length;
 
   const safeCount = uploadedCount > 0 ? uploadedCount : 0;
-  req.session.notificationMessage = `${safeCount} workshop document${safeCount === 1 ? '' : 's'} uploaded`;
+  if (returnTo === 'workshop-documents') {
+    if (currentBatchCount > 0) {
+      req.session.gateway2DocumentsNotificationMessage = `${currentBatchCount} agenda${currentBatchCount === 1 ? '' : 's'} uploaded`;
+    }
+  } else {
+    req.session.notificationMessage = `${safeCount} agenda${safeCount === 1 ? '' : 's'} uploaded`;
+  }
 
   delete req.session.data.fileData;
   delete req.session.data.fileSizeMap;
@@ -2117,8 +2134,11 @@ router.post('/upload/v2/remove-confirm', (req, res) => {
   const action = req.body.action || 'cancel';
 
   if (action === 'remove') {
-    removeIssueReportDocumentByFilename(req, filename);
-    req.session.gateway2DocumentsNotificationMessage = 'Document removed';
+    const document = findIssueReportDocumentByFilename(req, filename);
+    if (document) {
+      removeIssueReportDocumentByFilename(req, filename);
+      req.session.gateway2DocumentsNotificationMessage = `${document.originalname} deleted`;
+    }
   }
 
   req.session.save(() => {

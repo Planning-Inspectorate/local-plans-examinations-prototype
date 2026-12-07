@@ -2,7 +2,7 @@
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
 {% block pageTitle %}
-  Gateway 2 assessor details – {{ serviceName }}
+  Appoint a GW2 assessor – {{ serviceName }}
 {% endblock %}
 
 {% block beforeContent %}
@@ -31,7 +31,7 @@
         <fieldset class="govuk-fieldset">
           <legend class="govuk-fieldset__legend govuk-fieldset__legend--l">
             {% include "includes/back-office/plan-reference-caption.njk" %}
-            <h1 class="govuk-fieldset__heading">Who is the gateway 2 assessor?</h1>
+            <h1 class="govuk-fieldset__heading">Appoint a GW2 assessor</h1>
           </legend>
           <div class="govuk-form-group {% if error %}govuk-form-group--error{% endif %}">
             <label class="govuk-label govuk-visually-hidden" for="assessor-full-name">Assessor name</label>
@@ -40,7 +40,7 @@
           </div>
         </fieldset>
         <div class="govuk-button-group gw2-v5-button-group">
-          {{ govukButton({ text: "Save and continue" }) }}
+          {{ govukButton({ text: "Continue" }) }}
           <a href="{{ cancelUrl | default('/projects/back-office/manage/GW2/v5/gateway-2') }}" class="govuk-link">Cancel</a>
         </div>
       </form>

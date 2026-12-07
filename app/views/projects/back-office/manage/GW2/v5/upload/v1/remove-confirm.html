@@ -17,9 +17,9 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
     <span class="govuk-caption-l">{{ caseRef or 'PLAN/000001' }}</span>
-    <h1 class="govuk-heading-l">Remove document</h1>
+    <h1 class="govuk-heading-l">Are you sure you want to delete {{ documentName }}?</h1>
 
-    <p class="govuk-body">Are you sure you want to remove {{ documentName }}?</p>
+    <p class="govuk-body">This cannot be undone.</p>
 
     <form method="post" action="/projects/back-office/manage/GW2/v5/upload/v1/remove-confirm">
       <input type="hidden" name="filename" value="{{ filename }}">
@@ -27,7 +27,7 @@
 
       <div class="govuk-button-group">
         {{ govukButton({
-          text: "Remove",
+          text: "Delete document",
           classes: "govuk-button--warning",
           attributes: { name: "action", value: "remove" }
         }) }}

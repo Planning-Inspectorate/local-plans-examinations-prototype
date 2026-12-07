@@ -58,7 +58,7 @@ router.get('/set-status', (req, res) => {
   // Populate workshop-confirmed state fields
   if (state === 'workshop-confirmed') {
     if (!req.session.gateway2ActualDate) {
-      req.session.gateway2ActualDate = '20/5/2026';
+      req.session.gateway2ActualDate = '20/8/2026';
     }
     if (!req.session.gateway2AssessorName) {
       req.session.gateway2AssessorName = 'Sarah Johnson';
@@ -99,7 +99,7 @@ router.get('/set-status', (req, res) => {
   // Populate submission documents for submission-received state
   if (state === 'submission-received') {
     if (!req.session.gateway2ActualDate) {
-      req.session.gateway2ActualDate = '20/5/2026';
+      req.session.gateway2ActualDate = '20/8/2026';
     }
   }
 
@@ -122,7 +122,7 @@ router.get('/set-status', (req, res) => {
 
     // Populate submission date if not already set
     if (!req.session.gateway2ActualDate) {
-      req.session.gateway2ActualDate = '20/5/2026';
+      req.session.gateway2ActualDate = '20/8/2026';
     }
 
     // Populate workshop documents if not already set

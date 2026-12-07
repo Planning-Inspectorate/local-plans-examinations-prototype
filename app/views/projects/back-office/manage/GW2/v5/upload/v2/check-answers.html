@@ -38,7 +38,7 @@
       {% for doc in uploadedDocuments %}
         <dl class="govuk-summary-list gateway2-report-check-table"><div class="govuk-summary-list__row">
             <dt class="govuk-summary-list__key">
-              Document
+              Report
             </dt>
             <dd class="govuk-summary-list__value">
               <a class="govuk-hint" href="/projects/back-office/manage/documents/download/{{ doc.filename }}">{{ doc.originalname }}</a>
@@ -48,7 +48,7 @@
             </dd>
           </div>
           <div class="govuk-summary-list__row">
-            <dt class="govuk-summary-list__key">Date</dt>
+            <dt class="govuk-summary-list__key">Issued</dt>
             <dd class="govuk-summary-list__value">{{ doc.uploadedAtDisplay or '-' }}</dd>
             <dd class="govuk-summary-list__actions"></dd>
           </div>
@@ -57,7 +57,7 @@
 
   
 
-      <p class="govuk-body">We’ll let the planning authority know the report is available.</p>
+      <p class="govuk-body">We'll let the planning authority know that the report is available.</p>
 
       <form method="post" action="/projects/back-office/manage/GW2/v5/upload/v2/check-answers">
         <input type="hidden" name="returnTo" value="{{ returnTo or 'gateway-2' }}">

@@ -1,10 +1,10 @@
 {% extends "layouts/back-office.html" %}
 
 {% block pageTitle %}
-Gateway 2 documents - {{ serviceName }}
+GW2 submission - {{ serviceName }}
 {% endblock %}
 
-{% block beforeContent %}
+{% block beforeContent %}         
   {{ govukBackLink({
     text: "Back",
     href: "/projects/back-office/manage/GW2/v5/gateway-2"
@@ -75,15 +75,15 @@ Gateway 2 documents - {{ serviceName }}
       </div>
     {% endif %}
 
-    <span class="govuk-caption-l">{{ caseRef or 'PLAN/000001' }} - Received {{ submissionDate or 'Not provided' }}</span>
-    <h2 class="govuk-heading-l">Gateway 2 documents </h2>
+    <span class="govuk-caption-l">{{ caseRef or 'PLAN/000001' }} <!--- Received {{ submissionDate or 'Not provided' }} --></span>
+    <h2 class="govuk-heading-l">GW2 submission</h2>
 
     <h3 class="govuk-heading-m">Procedural documents</h3>
     <dl class="govuk-summary-list govuk-summary-list-timetable app-gw2-documents-list">
       <div class="govuk-summary-list__row app-summary-list--document-columns__header">
-        <dt class="govuk-summary-list__key">Category</dt>
+        <dt class="govuk-summary-list__key">Document</dt>
         <dd class="govuk-summary-list__value">Name</dd>
-        <dd class="govuk-summary-list__actions">Actions</dd>
+        <dd class="govuk-summary-list__actions"><span class="govuk-visually-hidden">Actions</span></dd>
       </div>
       {%- for document in proceduralDocumentRows -%}
       <div class="govuk-summary-list__row">
@@ -106,9 +106,9 @@ Gateway 2 documents - {{ serviceName }}
     <h3 class="govuk-heading-m">Consultation documents</h3>
     <dl class="govuk-summary-list govuk-summary-list-timetable app-gw2-documents-list">
       <div class="govuk-summary-list__row app-summary-list--document-columns__header">
-        <dt class="govuk-summary-list__key">Category</dt>
+        <dt class="govuk-summary-list__key">Document</dt>
         <dd class="govuk-summary-list__value">Name</dd>
-        <dd class="govuk-summary-list__actions">Actions</dd>
+        <dd class="govuk-summary-list__actions"><span class="govuk-visually-hidden">Actions</span></dd>
       </div>
       {%- for document in consultationDocumentRows -%}
       <div class="govuk-summary-list__row">
@@ -131,9 +131,9 @@ Gateway 2 documents - {{ serviceName }}
     <h3 class="govuk-heading-m">Plan content, evidence and background</h3>
     <dl class="govuk-summary-list govuk-summary-list-timetable app-gw2-documents-list">
       <div class="govuk-summary-list__row app-summary-list--document-columns__header">
-        <dt class="govuk-summary-list__key">Category</dt>
+        <dt class="govuk-summary-list__key">Document</dt>
         <dd class="govuk-summary-list__value">Name</dd>
-        <dd class="govuk-summary-list__actions">Actions</dd>
+        <dd class="govuk-summary-list__actions"><span class="govuk-visually-hidden">Actions</span></dd>
       </div>
       {%- for document in additionalDocumentRows -%}
       <div class="govuk-summary-list__row">

@@ -1,0 +1,217 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { createRequire } = require('node:module');
+const { test } = require('node:test');
+const express = require('express');
+
+const filename = path.resolve(__dirname, '../app/views/projects/back-office/manage/GW2/v5/_routes.js');
+const localRequire = createRequire(filename);
+const routeModule = { exports: {} };
+vm.runInNewContext(fs.readFileSync(filename, 'utf8'), {
+  require(name) {
+    if (name === 'govuk-prototype-kit') return { requests: { setupRouter: () => express.Router() } };
+    if (['_add-workshop', '_cancel-workshop', '_set-status'].includes(name.replace('./', ''))) return express.Router();
+    return localRequire(name);
+  },
+  module: routeModule,
+  URL
+}, { filename });
+
+function documentLabels(caseOfficer) {
+  let context;
+  routeModule.exports.handle({
+    method: 'GET',
+    url: '/document-type/gateway-2-covering-letter',
+    query: {},
+    session: {
+      data: {},
+      caseOfficer,
+      gw2v5UploadV3Documents: {
+        procedural: [{ documentType: 'gateway-2-covering-letter', filename: 'report.pdf', originalname: 'report.pdf' }]
+      }
+    }
+  }, {
+    locals: {},
+    render(view, values) {
+      assert.equal(view, 'projects/back-office/manage/GW2/v5/document-management');
+      context = values;
+    }
+  }, error => {
+    if (error) throw error;
+    assert.fail('Expected the document management route to handle the request');
+  });
+  assert.ok(context);
+  return context.managedDocuments.map(document => document.sourceLabel);
+}
+
+test('back-office uploads show the case officer while submissions keep their label', () => {
+  assert.deepEqual(Array.from(documentLabels('Alex Morgan')), ['GW2 submission', 'Alex Morgan']);
+});
+
+test('back-office uploads show when no case officer is assigned', () => {
+  assert.deepEqual(Array.from(documentLabels('-')), ['GW2 submission', 'Not assigned']);
+});
+
+test('agenda and report management pages have their own labels', () => {
+  for (const [url, title, isAgenda, isReport] of [
+    ['/workshop-documents', 'agenda', true, false],
+    ['/gateway-2-report', 'report', false, true]
+  ]) {
+    let rendered = false;
+    routeModule.exports.handle({
+      method: 'GET',
+      url,
+      query: {},
+      session: { data: {} }
+    }, {
+      locals: {},
+      render(view, values) {
+        assert.equal(view, 'projects/back-office/manage/GW2/v5/document-management');
+        assert.equal(values.document.title, title);
+        assert.equal(Boolean(values.document.isAgenda), isAgenda);
+        assert.equal(Boolean(values.document.isReport), isReport);
+        rendered = true;
+      }
+    }, error => {
+      if (error) throw error;
+      assert.fail('Expected the document management route to handle the request');
+    });
+    assert.ok(rendered);
+  }
+});
+
+test('removing an agenda shows a one-time confirmation; cancelling does not', () => {
+  const session = {
+    data: {},
+    gw2v3WorkshopDocuments: [{ filename: 'agenda.pdf', originalname: 'Workshop agenda.pdf' }],
+    save(callback) { callback(); }
+  };
+  function remove(action) {
+    let redirected = false;
+    routeModule.exports.handle({
+      method: 'POST',
+      url: '/upload/v1/remove-confirm',
+      body: { filename: 'agenda.pdf', returnTo: 'workshop-documents', action },
+      session
+    }, {
+      locals: {},
+      redirect(url) {
+        assert.equal(url, '/projects/back-office/manage/GW2/v5/workshop-documents');
+        redirected = true;
+      }
+    }, error => {
+      if (error) throw error;
+      assert.fail('Expected the removal route to handle the request');
+    });
+    assert.ok(redirected);
+  }
+  function message() {
+    let result;
+    routeModule.exports.handle({
+      method: 'GET', url: '/workshop-documents', query: {}, session
+    }, {
+      locals: {},
+      render(view, values) { result = values.notificationMessage; }
+    }, error => {
+      if (error) throw error;
+      assert.fail('Expected the management route to handle the request');
+    });
+    return result;
+  }
+
+  remove('cancel');
+  assert.equal(message(), '');
+  assert.equal(session.gw2v3WorkshopDocuments.length, 1);
+  remove('remove');
+  assert.equal(session.gw2v3WorkshopDocuments.length, 0);
+  assert.equal(message(), 'Workshop agenda.pdf deleted');
+  assert.equal(message(), '');
+});
+
+test('adding documents from agenda management shows an upload confirmation there', () => {
+  const session = {
+    data: { fileData: [{ id: 'new.pdf', name: 'New agenda.pdf' }] },
+    gw2v3WorkshopDocuments: [{ filename: 'old.pdf', originalname: 'Old agenda.pdf' }],
+    save(callback) { callback(); }
+  };
+  let redirect;
+  routeModule.exports.handle({
+    method: 'POST',
+    url: '/upload/v1/check-answers',
+    body: { returnTo: 'workshop-documents' },
+    session
+  }, {
+    locals: {},
+    redirect(url) { redirect = url; }
+  }, error => {
+    if (error) throw error;
+    assert.fail('Expected the upload route to handle the request');
+  });
+  assert.equal(redirect, '/projects/back-office/manage/GW2/v5/workshop-documents');
+  assert.equal(session.gw2v3WorkshopDocuments.length, 2);
+
+  let message;
+  routeModule.exports.handle({
+    method: 'GET', url: '/workshop-documents', query: {}, session
+  }, {
+    locals: {},
+    render(view, values) { message = values.notificationMessage; }
+  }, error => {
+    if (error) throw error;
+    assert.fail('Expected the management route to handle the request');
+  });
+  assert.equal(message, '1 agenda uploaded');
+  assert.equal(session.gateway2DocumentsNotificationMessage, undefined);
+});
+
+test('deleting a report confirms its name once and cancelling leaves it intact', () => {
+  const session = {
+    data: {},
+    gw2v5IssueReportDocuments: [{ filename: 'stored.pdf', originalname: 'Gateway report.pdf' }],
+    save(callback) { callback(); }
+  };
+  function submit(action) {
+    let redirected = false;
+    routeModule.exports.handle({
+      method: 'POST',
+      url: '/upload/v2/remove-confirm',
+      body: { filename: 'stored.pdf', returnTo: 'gateway-2-report', action },
+      session
+    }, {
+      locals: {},
+      redirect(url) {
+        assert.equal(url, '/projects/back-office/manage/GW2/v5/gateway-2-report');
+        redirected = true;
+      }
+    }, error => {
+      if (error) throw error;
+      assert.fail('Expected the report removal route to handle the request');
+    });
+    assert.ok(redirected);
+  }
+  function message() {
+    let result;
+    routeModule.exports.handle({
+      method: 'GET', url: '/gateway-2-report', query: {}, session
+    }, {
+      locals: {},
+      render(view, values) { result = values.notificationMessage; }
+    }, error => {
+      if (error) throw error;
+      assert.fail('Expected the report management route to handle the request');
+    });
+    return result;
+  }
+
+  submit('cancel');
+  assert.equal(session.gw2v5IssueReportDocuments.length, 1);
+  assert.equal(message(), '');
+  submit('remove');
+  assert.equal(session.gw2v5IssueReportDocuments.length, 0);
+  assert.equal(message(), 'Gateway report.pdf deleted');
+  assert.equal(message(), '');
+  submit('remove');
+  assert.equal(message(), '');
+});

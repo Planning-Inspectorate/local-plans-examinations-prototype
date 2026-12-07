@@ -10,19 +10,19 @@
         <dt class="govuk-summary-list__key">Start date</dt>
         <dd class="govuk-summary-list__value">{{ hearing.startDate if hearing.startDate and hearing.startDate != '-' else 'Not provided' }}</dd>
         <dd class="govuk-summary-list__actions">
-          <a class="govuk-link" href="add-workshop?edit={{ loop.index0 }}">Change<span class="govuk-visually-hidden"> workshop {{ loop.index }} details</span></a>
+          <a class="govuk-link" href="add-workshop?edit={{ loop.index0 }}&amp;step=index">Change<span class="govuk-visually-hidden"> workshop {{ loop.index }} start date</span></a>
         </dd>
       </div>
       <div class="govuk-summary-list__row">
         <dt class="govuk-summary-list__key">Start time</dt>
         <dd class="govuk-summary-list__value">{{ hearing.time if hearing.time and hearing.time != '-' else 'Not provided' }}</dd>
-        <dd class="govuk-summary-list__actions"></dd>
+        <dd class="govuk-summary-list__actions"><a class="govuk-link" href="add-workshop?edit={{ loop.index0 }}&amp;step=index">Change<span class="govuk-visually-hidden"> workshop {{ loop.index }} start time</span></a></dd>
       </div>
       {% if hearing.endTime %}
         <div class="govuk-summary-list__row">
           <dt class="govuk-summary-list__key">Workshop end time</dt>
           <dd class="govuk-summary-list__value">{{ hearing.endTime }}</dd>
-          <dd class="govuk-summary-list__actions"></dd>
+          <dd class="govuk-summary-list__actions"><a class="govuk-link" href="add-workshop?edit={{ loop.index0 }}&amp;step=index">Change<span class="govuk-visually-hidden"> workshop {{ loop.index }} end time</span></a></dd>
         </div>
       {% endif %}
      <!-- <div class="govuk-summary-list__row">
@@ -38,25 +38,25 @@
       <div class="govuk-summary-list__row">
         <dt class="govuk-summary-list__key">Estimated number of days</dt>
         <dd class="govuk-summary-list__value">{{ hearing.estimatedDays if hearing.estimatedDays and hearing.estimatedDays != '-' else 'Not provided' }}</dd>
-        <dd class="govuk-summary-list__actions"></dd>
+        <dd class="govuk-summary-list__actions"><a class="govuk-link" href="add-workshop?edit={{ loop.index0 }}&amp;step=has-estimates">Change<span class="govuk-visually-hidden"> workshop {{ loop.index }} estimated number of days</span></a></dd>
       </div>
       <div class="govuk-summary-list__row">
         <dt class="govuk-summary-list__key">Format</dt>
         <dd class="govuk-summary-list__value">{{ 'Remote' if hearing.isVirtual == 'Virtual' or hearing.isVirtual == 'Remote' else (hearing.isVirtual if hearing.isVirtual and hearing.isVirtual != '-' else 'Not provided') }}</dd>
-        <dd class="govuk-summary-list__actions"></dd>
+        <dd class="govuk-summary-list__actions"><a class="govuk-link" href="add-workshop?edit={{ loop.index0 }}&amp;step=is-virtual">Change<span class="govuk-visually-hidden"> workshop {{ loop.index }} format</span></a></dd>
       </div>
 
       {% if hearing.isVirtual == 'Virtual' or hearing.isVirtual == 'Remote' or hearing.isVirtual == 'Hybrid' %}
         <div class="govuk-summary-list__row">
           <dt class="govuk-summary-list__key">Do you have a remote meeting link?</dt>
           <dd class="govuk-summary-list__value">{{ hearing.hasVirtualMeetingLink if hearing.hasVirtualMeetingLink and hearing.hasVirtualMeetingLink != '-' else 'Not provided' }}</dd>
-          <dd class="govuk-summary-list__actions"></dd>
+          <dd class="govuk-summary-list__actions"><a class="govuk-link" href="add-workshop?edit={{ loop.index0 }}&amp;step=has-virtual-meeting-link">Change<span class="govuk-visually-hidden"> workshop {{ loop.index }} remote meeting link question</span></a></dd>
         </div>
         {% if hearing.hasVirtualMeetingLink == 'Yes' %}
           <div class="govuk-summary-list__row">
             <dt class="govuk-summary-list__key">Remote meeting link</dt>
             <dd class="govuk-summary-list__value">{{ hearing.virtualMeetingLink if hearing.virtualMeetingLink and hearing.virtualMeetingLink != '-' else 'Not provided' }}</dd>
-            <dd class="govuk-summary-list__actions"></dd>
+            <dd class="govuk-summary-list__actions"><a class="govuk-link" href="add-workshop?edit={{ loop.index0 }}&amp;step=virtual-meeting">Change<span class="govuk-visually-hidden"> workshop {{ loop.index }} remote meeting link</span></a></dd>
           </div>
         {% endif %}
       {% endif %}
@@ -75,7 +75,7 @@
               Not provided
             {% endif %}
           </dd>
-          <dd class="govuk-summary-list__actions"></dd>
+          <dd class="govuk-summary-list__actions"><a class="govuk-link" href="add-workshop?edit={{ loop.index0 }}&amp;step=has-address">Change<span class="govuk-visually-hidden"> workshop {{ loop.index }} location</span></a></dd>
         </div>
       {% endif %}
     </dl>
