@@ -8,6 +8,7 @@ function syncLatestHearingFields(session) {
   if (!latestHearing) {
     delete session.hearingStartDate;
     delete session.hearingTime;
+    delete session.hearingEndTime;
     delete session.hearingEstimatedDays;
     delete session.hearingActualDuration;
     delete session.hearingEndDate;
@@ -22,6 +23,7 @@ function syncLatestHearingFields(session) {
 
   session.hearingStartDate = latestHearing.startDate || '';
   session.hearingTime = latestHearing.time || '';
+  session.hearingEndTime = latestHearing.endTime || '';
   session.hearingEstimatedDays = latestHearing.estimatedDays || '';
   session.hearingActualDuration = latestHearing.actualDuration || '';
   session.hearingEndDate = latestHearing.endDate || '';
@@ -72,13 +74,13 @@ router.get('/cancel-hearing', function (req, res) {
     } else {
       delete req.session.cancelHearingIndex;
       delete req.session.data.cancelHearingIndex;
-      req.session.notificationMessage = 'Unable to cancel hearing';
+      req.session.notificationMessage = 'Unable to delete hearing';
       return req.session.save(() => {
         res.redirect(`${req.baseUrl}/examination`)
       })
     }
 
-    req.session.notificationMessage = 'Hearing cancelled'
+    req.session.notificationMessage = 'Hearing has been deleted'
     req.session.save(() => {
       res.redirect(`${req.baseUrl}/examination`)
     })

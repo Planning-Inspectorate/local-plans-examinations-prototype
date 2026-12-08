@@ -23,7 +23,7 @@ Add hearing – {{ serviceName }}
     <form method="post">
       <fieldset class="govuk-fieldset{% if errors.date %} govuk-form-group--error{% endif %}" aria-describedby="{% if errors.date %}hearing-date-error{% else %}hearing-date-hint{% endif %}">
         <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
-          Date
+          Start date
         </legend>
         <div id="hearing-date-hint" class="govuk-hint">
           For example, 27 3 2024
@@ -53,7 +53,7 @@ Add hearing – {{ serviceName }}
 
       <fieldset class="govuk-fieldset{% if errors.time %} govuk-form-group--error{% endif %}" aria-describedby="{% if errors.time %}hearing-time-error{% else %}hearing-time-hint{% endif %}">
         <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
-          Time
+          Start time
         </legend>
         <div id="hearing-time-hint" class="govuk-hint">
           For example, 14 30
@@ -70,6 +70,25 @@ Add hearing – {{ serviceName }}
             <div class="govuk-form-group">
               <label class="govuk-label govuk-date-input__label" for="hearing-time-minute">Minute</label>
               <input class="govuk-input govuk-date-input__input govuk-input--width-2{% if errors.time %} govuk-input--error{% endif %}" id="hearing-time-minute" name="hearing-time-minute" type="text" inputmode="numeric" value="{{ addHearing.time.minute or '' }}"{% if errors.time %} aria-describedby="hearing-time-error"{% endif %}>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="govuk-fieldset{% if errors.endTime %} govuk-form-group--error{% endif %}"{% if errors.endTime %} aria-describedby="hearing-end-time-error"{% endif %}>
+        <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">End time (optional)</legend>
+        {% if errors.endTime %}<p class="govuk-error-message" id="hearing-end-time-error"><span class="govuk-visually-hidden">Error:</span> {{ errors.endTime }}</p>{% endif %}
+        <div class="govuk-date-input" id="hearing-end-time">
+          <div class="govuk-date-input__item">
+            <div class="govuk-form-group">
+              <label class="govuk-label govuk-date-input__label" for="hearing-end-time-hour">Hour</label>
+              <input class="govuk-input govuk-date-input__input govuk-input--width-2{% if errors.endTime %} govuk-input--error{% endif %}" id="hearing-end-time-hour" name="hearing-end-time-hour" type="text" inputmode="numeric" value="{{ addHearing.endTime.hour or '' }}"{% if errors.endTime %} aria-describedby="hearing-end-time-error"{% endif %}>
+            </div>
+          </div>
+          <div class="govuk-date-input__item">
+            <div class="govuk-form-group">
+              <label class="govuk-label govuk-date-input__label" for="hearing-end-time-minute">Minute</label>
+              <input class="govuk-input govuk-date-input__input govuk-input--width-2{% if errors.endTime %} govuk-input--error{% endif %}" id="hearing-end-time-minute" name="hearing-end-time-minute" type="text" inputmode="numeric" value="{{ addHearing.endTime.minute or '' }}"{% if errors.endTime %} aria-describedby="hearing-end-time-error"{% endif %}>
             </div>
           </div>
         </div>

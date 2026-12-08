@@ -23,7 +23,7 @@
     {% endif %}
 
     {% include "includes/back-office/examination-reference-caption.njk" %}
-    <h1 class="govuk-heading-l">Manage examination report</h1>
+    <h1 class="govuk-heading-l">Manage report and main modifications</h1>
     <p class="govuk-body"><a class="govuk-button govuk-button--secondary" href="upload-bo">Add document</a></p>
 
     {% if managedDocuments.length > 0 %}
@@ -35,8 +35,8 @@
         </colgroup>
         <thead class="govuk-table__head"><tr class="govuk-table__row">
           <th scope="col" class="govuk-table__header">Document</th>
-          <th scope="col" class="govuk-table__header">Received</th>
-                   <th scope="col" class="govuk-table__header app-document-actions">Actions</th>
+          <th scope="col" class="govuk-table__header">Added</th>
+                   <th scope="col" class="govuk-table__header app-document-actions"><span class="govuk-visually-hidden">Actions</span></th>
         </tr></thead>
         <tbody class="govuk-table__body">
           {% for managedDocument in managedDocuments %}

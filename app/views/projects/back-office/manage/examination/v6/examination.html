@@ -120,46 +120,29 @@ Examination overview– {{ serviceName }}
 
       <h2 class="govuk-heading-l">Inspectors</h2>
       {% if examinationInspectors and examinationInspectors.length %}
-      <dl class="govuk-summary-list govuk-summary-list-timetable">
         {% for inspector in examinationInspectors %}
+        <h4 class="govuk-heading-s">Inspector {{ loop.index }}</h4>
+        <dl class="govuk-summary-list govuk-summary-list-timetable">
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Inspector {{ loop.index }}</dt>
+          <dt class="govuk-summary-list__key">Inspector</dt>
           <dd class="govuk-summary-list__value">{{ inspector.name }}</dd>
           <dd class="govuk-summary-list__actions"><a class="govuk-link" href="{{ basePath }}/inspector/{{ loop.index0 }}/remove?returnUrl={{ basePath }}/examination">Remove<span class="govuk-visually-hidden"> {{ inspector.name }}</span></a></dd>
         </div>
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Inspector {{ loop.index }} appointed</dt>
+          <dt class="govuk-summary-list__key">Appointed</dt>
           <dd class="govuk-summary-list__value">{{ inspector.dateAppointed or 'Not provided' }}</dd>
         </div>
+        </dl>
         {% endfor %}
-      </dl>
       {% endif %}
       <p><a class="govuk-link" href="{{ basePath }}/inspector?returnUrl={{ basePath }}/examination">Add inspector</a></p>
       <h2 class="govuk-heading-l">Hearings</h2>
-      <dl class="govuk-summary-list govuk-summary-list-timetable">
-        <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">MIQs</dt>
-          <dd class="govuk-summary-list__value">
-            {% if miqDocumentsSummary and miqDocumentsSummary.hasDocuments %}
-              {{ miqDocumentsSummary.count }} document{{ 's' if miqDocumentsSummary.count != 1 else '' }} added
-            {% else %}
-              Not provided
-            {% endif %}
-          </dd>
-          <dd class="govuk-summary-list__actions">
-            {% if miqDocumentsSummary and miqDocumentsSummary.hasDocuments %}
-              <a class="govuk-link" href="upload/miq/manage">Manage<span class="govuk-visually-hidden"> MIQ documents</span></a>
-            {% else %}
-              <a class="govuk-link" href="upload/miq/upload-bo">Add<span class="govuk-visually-hidden"> MIQ documents</span></a>
-            {% endif %}
-          </dd>
-        </div>
-      </dl>
+    
        {% if hearings and hearings.length %}
         {% for hearing in hearings %}
-          <h3 class="govuk-heading-m">Hearing {{ loop.index }} details</h3>
+          <h3 class="govuk-heading-m">Hearing{% if hearings.length > 1 %} {{ loop.index }}{% endif %} details</h3>
           <p class="govuk-body">
-            <a href="cancel-hearing?index={{ loop.index0 }}" class="govuk-link">Cancel hearing {{ loop.index }}</a>
+            <a href="cancel-hearing?index={{ loop.index0 }}" class="govuk-link">Delete hearing{% if hearings.length > 1 %} {{ loop.index }}{% endif %}</a>
           </p>
           <dl class="govuk-summary-list govuk-summary-list-timetable">
             <div class="govuk-summary-list__row">
@@ -170,14 +153,23 @@ Examination overview– {{ serviceName }}
               </dd>
             </div>
             <div class="govuk-summary-list__row">
-              <dt class="govuk-summary-list__key">Time</dt>
+              <dt class="govuk-summary-list__key">Start time</dt>
               <dd class="govuk-summary-list__value">{{ hearing.time if hearing.time and hearing.time != '-' else 'Not provided' }}</dd>
               <dd class="govuk-summary-list__actions">
-                <a class="govuk-link" href="add-hearing?edit={{ loop.index0 }}&step=index">Change<span class="govuk-visually-hidden"> hearing {{ loop.index }} time</span></a>
+                <a class="govuk-link" href="add-hearing?edit={{ loop.index0 }}&step=index">Change<span class="govuk-visually-hidden"> hearing {{ loop.index }} start time</span></a>
               </dd>
             </div>
+            {% if hearing.endTime %}
             <div class="govuk-summary-list__row">
-              <dt class="govuk-summary-list__key">Number of days</dt>
+              <dt class="govuk-summary-list__key">End time</dt>
+              <dd class="govuk-summary-list__value">{{ hearing.endTime }}</dd>
+              <dd class="govuk-summary-list__actions">
+                <a class="govuk-link" href="add-hearing?edit={{ loop.index0 }}&step=index">Change<span class="govuk-visually-hidden"> hearing {{ loop.index }} end time</span></a>
+              </dd>
+            </div>
+            {% endif %}
+            <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key">Estimated number of days</dt>
               <dd class="govuk-summary-list__value">{{ hearing.estimatedDays if hearing.estimatedDays and hearing.estimatedDays != '-' else 'Not provided' }}</dd>
               <dd class="govuk-summary-list__actions">
                 <a class="govuk-link" href="add-hearing?edit={{ loop.index0 }}&step=has-estimates">Change<span class="govuk-visually-hidden"> hearing {{ loop.index }} estimated number of days</span></a>
@@ -193,7 +185,7 @@ Examination overview– {{ serviceName }}
 
             {% if hearing.isVirtual == 'Remote' or hearing.isVirtual == 'Virtual' or hearing.isVirtual == 'Hybrid' %}
             <div class="govuk-summary-list__row">
-              <dt class="govuk-summary-list__key">Do you have a remote meeting link?</dt>
+              <dt class="govuk-summary-list__key">Do you have an online meeting link?</dt>
               <dd class="govuk-summary-list__value">{{ hearing.hasVirtualMeetingLink if hearing.hasVirtualMeetingLink and hearing.hasVirtualMeetingLink != '-' else 'Not provided' }}</dd>
               <dd class="govuk-summary-list__actions">
                 <a class="govuk-link" href="add-hearing?edit={{ loop.index0 }}&step=has-virtual-meeting-link">Change<span class="govuk-visually-hidden"> hearing {{ loop.index }} virtual meeting link question</span></a>
@@ -201,7 +193,7 @@ Examination overview– {{ serviceName }}
             </div>
             {% if hearing.hasVirtualMeetingLink == 'Yes' %}
             <div class="govuk-summary-list__row">
-              <dt class="govuk-summary-list__key">Remote meeting link</dt>
+              <dt class="govuk-summary-list__key">Online meeting link</dt>
               <dd class="govuk-summary-list__value">{{ hearing.virtualMeetingLink if hearing.virtualMeetingLink and hearing.virtualMeetingLink != '-' else 'Not provided' }}</dd>
               <dd class="govuk-summary-list__actions">
                 <a class="govuk-link" href="add-hearing?edit={{ loop.index0 }}&step=virtual-meeting">Change<span class="govuk-visually-hidden"> hearing {{ loop.index }} virtual meeting link</span></a>
@@ -212,7 +204,7 @@ Examination overview– {{ serviceName }}
 
             {% if hearing.isVirtual == 'In-person' or hearing.isVirtual == 'Hybrid' %}
             <div class="govuk-summary-list__row">
-              <dt class="govuk-summary-list__key">Venue address</dt>
+              <dt class="govuk-summary-list__key">Venue</dt>
               <dd class="govuk-summary-list__value">
                 {% if hearing.hasAddress == 'Yes' and hearing.address %}
                   {{ hearing.venue if hearing.venue and hearing.venue != '-' else 'Not provided' }}<br>
@@ -221,7 +213,7 @@ Examination overview– {{ serviceName }}
                   {{ hearing.address.town }}<br>
                   {{ hearing.address.postcode }}
                 {% else %}
-                  -
+                  Not provided
                 {% endif %}
               </dd>
               <dd class="govuk-summary-list__actions">
@@ -248,11 +240,11 @@ Examination overview– {{ serviceName }}
         {% endfor %}
 
         <p class="govuk-body">
-          <a href="add-hearing">Add another hearing</a>
+          <a href="add-hearing">Set up another hearing</a>
         </p>
       {% else %}
         <p class="govuk-body">
-          <a href="add-hearing">Add hearing</a>
+          <a href="add-hearing">Set up hearing</a>
         </p>
       {% endif %}
 
@@ -286,20 +278,20 @@ Examination overview– {{ serviceName }}
       
          
           {% if qaInspectors and qaInspectors.length %}
-          <dl class="govuk-summary-list govuk-summary-list-timetable">
           {% for inspector in qaInspectors %}
-
+          <h4 class="govuk-heading-s">QA inspector {{ loop.index }}</h4>
+          <dl class="govuk-summary-list govuk-summary-list-timetable">
           <div class="govuk-summary-list__row">
-            <dt class="govuk-summary-list__key">QA inspector {{ loop.index }}</dt>
+            <dt class="govuk-summary-list__key">Inspector</dt>
             <dd class="govuk-summary-list__value">{{ inspector.name }}</dd>
             <dd class="govuk-summary-list__actions"><a class="govuk-link" href="{{ basePath }}/qa-inspector/{{ loop.index0 }}/remove?returnUrl={{ basePath }}/examination">Remove<span class="govuk-visually-hidden"> {{ inspector.name }}</span></a></dd>
           </div>
           <div class="govuk-summary-list__row">
-            <dt class="govuk-summary-list__key">QA inspector {{ loop.index }} appointed</dt>
+            <dt class="govuk-summary-list__key">Appointed</dt>
             <dd class="govuk-summary-list__value">{{ inspector.dateAppointed or 'Not provided' }}</dd>
           </div>
-          {% endfor %}
           </dl>
+          {% endfor %}
         {% endif %}
       
         <p><a class="govuk-link" href="/projects/back-office/manage/examination/v6/qa-inspector?returnUrl=/projects/back-office/manage/examination/v6/examination">Add QA inspector</a></p>
@@ -361,7 +353,7 @@ Examination overview– {{ serviceName }}
       <dl class="govuk-summary-list govuk-summary-list-timetable">
 
          <div class="govuk-summary-list__row">
-      <dt class="govuk-summary-list__key">Examination report</dt>
+      <dt class="govuk-summary-list__key">Report</dt>
       <dd class="govuk-summary-list__value">
       {% if finalReportSummary and finalReportSummary.hasDocuments %}
         {{ finalReportSummary.count }} document{{ 's' if finalReportSummary.count != 1 else '' }} added
@@ -427,7 +419,7 @@ Examination overview– {{ serviceName }}
           <dt class="govuk-summary-list__key">Pause details</dt>
           <dd class="govuk-summary-list__value">{{ pause.reason or 'Not provided' }}</dd>
           <dd class="govuk-summary-list__actions">
-            <a class="govuk-link" href="{{ basePath }}/plan-pause-reason.html?pauseIndex={{ loop.index0 }}&returnUrl={{ basePath }}/examination.html">Change<span class="govuk-visually-hidden"> reason for pause {{ loop.index }}</span></a>
+            <a class="govuk-link" href="{{ basePath }}/plan-pause-reason.html?pauseIndex={{ loop.index0 }}&returnUrl={{ basePath }}/examination.html">Edit<span class="govuk-visually-hidden"> reason for pause {{ loop.index }}</span></a>
           </dd>
         </div>
         <div class="govuk-summary-list__row">
@@ -442,7 +434,7 @@ Examination overview– {{ serviceName }}
           <dt class="govuk-summary-list__key">Restart details</dt>
           <dd class="govuk-summary-list__value">{{ pause.decisionReason or 'Not provided' }}</dd>
           <dd class="govuk-summary-list__actions">
-            <a class="govuk-link" href="{{ basePath }}/plan-pause-decision-reason.html?pauseIndex={{ loop.index0 }}&returnUrl={{ basePath }}/examination.html">Change<span class="govuk-visually-hidden"> restart details for pause {{ loop.index }}</span></a>
+            <a class="govuk-link" href="{{ basePath }}/plan-pause-decision-reason.html?pauseIndex={{ loop.index0 }}&returnUrl={{ basePath }}/examination.html">Edit<span class="govuk-visually-hidden"> restart details for pause {{ loop.index }}</span></a>
           </dd>
         </div>
         {% endif %}

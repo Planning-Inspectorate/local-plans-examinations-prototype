@@ -31,7 +31,7 @@
   errorMessage: { text: error } if error else undefined,
   fieldset: {
     legend: {
-      text: "Plan outcome" if not isEdit else "Plan outcome",
+      text: "What is the examination outcome?",
       isPageHeading: true,
       classes: "govuk-fieldset__legend--l"
     }
@@ -56,7 +56,7 @@
 }) }}
 
 <div class="govuk-button-group">
-        <button type="submit" class="govuk-button" data-module="govuk-button">Save and continue</button>
+        <button type="submit" class="govuk-button" data-module="govuk-button">Continue</button>
         <a href="{{ returnUrl or (basePath + '/sound-unsound') }}" class="govuk-link">Cancel</a>
       </div>
 			

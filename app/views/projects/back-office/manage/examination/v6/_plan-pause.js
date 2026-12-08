@@ -37,13 +37,12 @@ const historicalPauseFields = [
 	{ path: 'plan-pause-decision-reason', field: 'decisionReason', value: 'planPauseDecisionReason', input: 'plan-pause-decision-reason' }
 ];
 
-historicalPauseFields.filter(({ field }) => field === 'date' || field === 'actualEndDate').forEach(({ path, value, input, field }) => {
+historicalPauseFields.filter(({ field }) => field === 'date' || field === 'actualEndDate').forEach(({ path, value, input }) => {
 	router.post([`/${path}`, `/${path}.html`], (req, res, next) => {
 		const day = String(req.body[`${input}-day`] || '').trim();
 		const month = String(req.body[`${input}-month`] || '').trim();
 		const year = String(req.body[`${input}-year`] || '').trim();
-		const label = field === 'date' ? 'examination pause start date' : 'examination restart date';
-		const error = getExaminationDateError(day, month, year, label);
+		const error = getExaminationDateError(day, month, year);
 		if (error) {
 			return res.status(400).render(`projects/back-office/manage/examination/v6/${path}`, {
 				caseRef: getPauseCaseRef(req),
@@ -94,6 +93,7 @@ historicalPauseFields.forEach(({ path, field, value, input }) => {
 		} else {
 			pause[field] = (req.body[input] || '').trim();
 		}
+		if (field === 'reason') req.session.notificationMessage = 'Pause details updated';
 		req.session.save(() => res.redirect(resolveReturnUrl(req, req.body.returnUrl)));
 	});
 });
@@ -193,6 +193,7 @@ router.post('/plan-pause-reason', (req, res) => {
 	if (req.session.data) req.session.data.examinationV3StatusState = 'paused';
 	delete req.session.planPauseDecision;
 	delete req.session.planPauseDecisionReason;
+	req.session.notificationMessage = 'Pause details updated';
 
 	req.session.save(() => {
 		res.redirect(resolveReturnUrl(req, returnUrl));

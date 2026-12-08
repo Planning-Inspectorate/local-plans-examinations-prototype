@@ -12,27 +12,38 @@ Check hearing details – {{ serviceName }}
 {% endblock %}
 
 {% block content %}
+<style>
+  .hearing-check-table .govuk-summary-list__key { width: 55%; }
+  .hearing-check-table .govuk-summary-list__value { width: 25%; }
+  .hearing-check-table .govuk-summary-list__actions { width: 20%; }
+</style>
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
     {% include "includes/back-office/examination-reference-caption.njk" %}
-    <h1 class="govuk-heading-l">Check your answers</h1>
+    <h1 class="govuk-heading-l">Check details and notify</h1>
     
-    <dl class="govuk-summary-list">
+    <dl class="govuk-summary-list hearing-check-table">
       <div class="govuk-summary-list__row">
-        <dt class="govuk-summary-list__key">Hearing date</dt>
+        <dt class="govuk-summary-list__key">Start date</dt>
         <dd class="govuk-summary-list__value">
           {{ addHearing.date.day }}/{{ addHearing.date.month }}/{{ addHearing.date.year }}
         </dd>
         <dd class="govuk-summary-list__actions">
-          <a href="{{ basePath }}/add-hearing">Change<span class="govuk-visually-hidden"> hearing date</span></a>
+          <a href="{{ basePath }}/add-hearing/index">Change<span class="govuk-visually-hidden"> hearing date</span></a>
         </dd>
       </div>
       <div class="govuk-summary-list__row">
-        <dt class="govuk-summary-list__key">Hearing time</dt>
+        <dt class="govuk-summary-list__key">Start time</dt>
         <dd class="govuk-summary-list__value">
           {{ addHearing.time.hour }}:{{ addHearing.time.minute }}
         </dd>
       </div>
+      {% if addHearing.endTime and addHearing.endTime.hour and addHearing.endTime.minute %}
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">End time</dt>
+        <dd class="govuk-summary-list__value">{{ addHearing.endTime.hour }}:{{ addHearing.endTime.minute }}</dd>
+      </div>
+      {% endif %}
       <div class="govuk-summary-list__row">
         <dt class="govuk-summary-list__key">Do you know the expected number of days?</dt>
         <dd class="govuk-summary-list__value">
@@ -43,7 +54,7 @@ Check hearing details – {{ serviceName }}
         </dd>
       </div>
       <div class="govuk-summary-list__row">
-        <dt class="govuk-summary-list__key">Estimated number of days</dt>
+        <dt class="govuk-summary-list__key">Days</dt>
         <dd class="govuk-summary-list__value">
           {% if addHearing.hasEstimates == 'Yes' %}
             {{ addHearing.estimatedDays }}
@@ -53,7 +64,7 @@ Check hearing details – {{ serviceName }}
         </dd>
       </div>
       <div class="govuk-summary-list__row">
-        <dt class="govuk-summary-list__key">Is the hearing in-person, hybrid or remote?</dt>
+        <dt class="govuk-summary-list__key">Format</dt>
         <dd class="govuk-summary-list__value">
           {{ addHearing.isVirtual or 'Not answered' }}
         </dd>
@@ -62,7 +73,7 @@ Check hearing details – {{ serviceName }}
         </dd>
       </div>
       <div class="govuk-summary-list__row{% if addHearing.isVirtual != 'Remote' and addHearing.isVirtual != 'Virtual' and addHearing.isVirtual != 'Hybrid' %} govuk-!-display-none{% endif %}">
-        <dt class="govuk-summary-list__key">Do you have a remote meeting link?</dt>
+        <dt class="govuk-summary-list__key">Do you have an online meeting link?</dt>
         <dd class="govuk-summary-list__value">
           {{ addHearing.hasVirtualMeetingLink or 'Not answered' }}
         </dd>
@@ -71,7 +82,7 @@ Check hearing details – {{ serviceName }}
         </dd>
       </div>
       <div class="govuk-summary-list__row{% if (addHearing.isVirtual != 'Remote' and addHearing.isVirtual != 'Virtual' and addHearing.isVirtual != 'Hybrid') or addHearing.hasVirtualMeetingLink != 'Yes' %} govuk-!-display-none{% endif %}">
-        <dt class="govuk-summary-list__key">Remote meeting link</dt>
+        <dt class="govuk-summary-list__key">Online meeting link</dt>
         <dd class="govuk-summary-list__value">
           {{ addHearing.virtualMeetingLink or 'Not provided' }}
         </dd>
@@ -80,7 +91,7 @@ Check hearing details – {{ serviceName }}
         </dd>
       </div>
       <div class="govuk-summary-list__row{% if addHearing.isVirtual != 'In-person' and addHearing.isVirtual != 'Hybrid' %} govuk-!-display-none{% endif %}">
-        <dt class="govuk-summary-list__key">Do you know the venue address?</dt>
+        <dt class="govuk-summary-list__key">Do you know where the hearing will take place?</dt>
         <dd class="govuk-summary-list__value">
           {{ addHearing.hasAddress or 'Not answered' }}
         </dd>
@@ -89,7 +100,7 @@ Check hearing details – {{ serviceName }}
         </dd>
       </div>
       <div class="govuk-summary-list__row{% if addHearing.isVirtual != 'In-person' and addHearing.isVirtual != 'Hybrid' %} govuk-!-display-none{% endif %}">
-        <dt class="govuk-summary-list__key">Venue address</dt>
+        <dt class="govuk-summary-list__key">Venue</dt>
         <dd class="govuk-summary-list__value">
           {% if addHearing.hasAddress == 'Yes' %}
             {{ addHearing.venue }}<br>
@@ -107,10 +118,12 @@ Check hearing details – {{ serviceName }}
       </div>
     </dl>
 
+    <p class="govuk-body">We'll let the planning authority and the inspector know that the hearing has been scheduled.</p>
+
     <form method="post" action="{{ basePath }}/add-hearing/check">
       <div class="govuk-button-group">
-        <button type="submit" class="govuk-button">Confirm and save</button>
-        <a href="{{ basePath }}/examination" class="govuk-link">Cancel</a>
+        <button type="submit" class="govuk-button">Confirm and notify</button>
+        <a href="{{ basePath }}/add-hearing/cancel" class="govuk-link">Cancel</a>
       </div>
     </form>
   </div>

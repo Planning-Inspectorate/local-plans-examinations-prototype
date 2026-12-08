@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { DateTime } = require("luxon")
+const { getExaminationDateError } = require('./_date-validation');
 
 function getAddHearingView(req, page) {
   const baseViewPath = (req.baseUrl || '').replace(/^\//, '');
@@ -11,27 +12,14 @@ function getHearingCaseRef(req) {
   return req.session?.data?.currentCaseRef || req.session?.currentCaseRef || '';
 }
 
-function getHearingDateError(day, month, year, label = 'hearing date') {
-  const values = [day, month, year].map((value) => String(value || '').trim());
-  if (values.every((value) => !value)) return `Enter a ${label}`;
-  if (values.some((value) => !value)) return `Enter a complete ${label}`;
-  if (!/^\d{1,2}$/.test(values[0]) || !/^\d{1,2}$/.test(values[1]) || !/^\d{4}$/.test(values[2])) {
-    return `Enter a valid ${label}`;
-  }
-
-  const date = DateTime.fromObject({ day: Number(values[0]), month: Number(values[1]), year: Number(values[2]) });
-  return date.isValid && date.day === Number(values[0]) && date.month === Number(values[1]) && date.year === Number(values[2])
-    ? ''
-    : `Enter a valid ${label}`;
-}
-
-function getHearingTimeError(hour, minute) {
+function getHearingTimeError(hour, minute, label = 'hearing time', optional = false) {
   const hourValue = String(hour || '').trim();
   const minuteValue = String(minute || '').trim();
-  if (!hourValue && !minuteValue) return 'Enter a hearing time';
-  if (!hourValue || !minuteValue) return 'Enter a complete hearing time';
-  if (!/^\d{1,2}$/.test(hourValue) || !/^\d{1,2}$/.test(minuteValue)) return 'Enter a valid hearing time';
-  return Number(hourValue) <= 23 && Number(minuteValue) <= 59 ? '' : 'Enter a valid hearing time';
+  if (optional && !hourValue && !minuteValue) return '';
+  if (!hourValue && !minuteValue) return `Enter a ${label}`;
+  if (!hourValue || !minuteValue) return `Enter a complete ${label}`;
+  if (!/^\d{1,2}$/.test(hourValue) || !/^\d{1,2}$/.test(minuteValue)) return `Enter a valid ${label}`;
+  return Number(hourValue) <= 23 && Number(minuteValue) <= 59 ? '' : `Enter a valid ${label}`;
 }
 
 function getHearingChoiceError(value, label, options) {
@@ -45,16 +33,16 @@ function getHearingPositiveDaysError(value) {
 
 function getHearingUrlError(value) {
   const enteredUrl = String(value || '').trim();
-  if (!enteredUrl) return 'Enter a remote meeting link';
+  if (!enteredUrl) return 'Enter an online meeting link';
 
   const urlValue = /^https?:\/\//i.test(enteredUrl) ? enteredUrl : `https://${enteredUrl}`;
   try {
     const url = new URL(urlValue);
     return ['http:', 'https:'].includes(url.protocol) && url.hostname.includes('.')
       ? ''
-      : 'Enter a valid remote meeting link';
+      : 'Enter a valid online meeting link';
   } catch (error) {
-    return 'Enter a valid remote meeting link';
+    return 'Enter a valid online meeting link';
   }
 }
 
@@ -62,6 +50,7 @@ function renderHearingErrors(req, res, page, errors) {
   const errorTargets = {
     date: 'hearing-date-day',
     time: 'hearing-time-hour',
+    endTime: 'hearing-end-time-hour',
     actualDuration: 'actual-duration',
     endDate: 'hearing-end-date-day',
     hasEstimates: 'hasEstimates',
@@ -102,9 +91,11 @@ function renderHearingErrors(req, res, page, errors) {
 function getHearingSubmissionError(hearing = {}) {
   const date = hearing.date || {};
   const time = hearing.time || {};
+  const endTime = hearing.endTime || {};
   let errors = {
-    date: getHearingDateError(date.day, date.month, date.year),
-    time: getHearingTimeError(time.hour, time.minute)
+    date: getExaminationDateError(date.day, date.month, date.year),
+    time: getHearingTimeError(time.hour, time.minute),
+    endTime: getHearingTimeError(endTime.hour, endTime.minute, 'hearing end time', true)
   };
   if (Object.values(errors).some(Boolean)) return { page: 'index', errors };
 
@@ -159,8 +150,12 @@ function getEditingHearingIndex(req) {
 }
 
 function hydrateAddHearingFromRecord(hearingRecord) {
-  const parsedDate = DateTime.fromFormat(hearingRecord?.startDate || '', 'd MMMM yyyy');
-  const parsedEndDate = DateTime.fromFormat(hearingRecord?.endDate || '', 'd MMMM yyyy');
+  const parseDate = (value) => {
+    const longDate = DateTime.fromFormat(value || '', 'd MMMM yyyy');
+    return longDate.isValid ? longDate : DateTime.fromFormat(value || '', 'd/M/yyyy');
+  };
+  const parsedDate = parseDate(hearingRecord?.startDate);
+  const parsedEndDate = parseDate(hearingRecord?.endDate);
   const date = parsedDate.isValid
     ? {
         day: parsedDate.day.toString(),
@@ -176,6 +171,7 @@ function hydrateAddHearingFromRecord(hearingRecord) {
       }
     : { day: '', month: '', year: '' };
   const timeParts = (hearingRecord?.time || '').split(':');
+  const endTimeParts = (hearingRecord?.endTime || '').split(':');
   const isVirtual = hearingRecord?.isVirtual === 'Virtual'
     ? 'Remote'
     : hearingRecord?.isVirtual || '';
@@ -185,6 +181,10 @@ function hydrateAddHearingFromRecord(hearingRecord) {
     time: {
       hour: timeParts[0] || '',
       minute: timeParts[1] || ''
+    },
+    endTime: {
+      hour: endTimeParts[0] || '',
+      minute: endTimeParts[1] || ''
     },
     estimatedDays: hearingRecord?.estimatedDays || '',
     actualDuration: hearingRecord?.actualDuration || '',
@@ -206,6 +206,8 @@ function clearWorkingHearingData(sessionData) {
   delete sessionData['hearing-date-year'];
   delete sessionData['hearing-time-hour'];
   delete sessionData['hearing-time-minute'];
+  delete sessionData['hearing-end-time-hour'];
+  delete sessionData['hearing-end-time-minute'];
   delete sessionData.hearingEstimationDays;
   delete sessionData.actualDuration;
   delete sessionData['hearing-end-date-day'];
@@ -230,7 +232,10 @@ function syncLatestHearingFields(session) {
   if (!latestHearing) {
     delete session.hearingStartDate;
     delete session.hearingTime;
+    delete session.hearingEndTime;
     delete session.hearingEstimatedDays;
+    delete session.hearingActualDuration;
+    delete session.hearingEndDate;
     delete session.hearingIsVirtual;
     delete session.hearingHasVirtualMeetingLink;
     delete session.hearingVirtualMeetingLink;
@@ -242,6 +247,7 @@ function syncLatestHearingFields(session) {
 
   session.hearingStartDate = latestHearing.startDate || '';
   session.hearingTime = latestHearing.time || '';
+  session.hearingEndTime = latestHearing.endTime || '';
   session.hearingEstimatedDays = latestHearing.estimatedDays || '';
   session.hearingActualDuration = latestHearing.actualDuration || '';
   session.hearingEndDate = latestHearing.endDate || '';
@@ -305,7 +311,7 @@ router.get('/add-hearing/index', function (req, res) {
   console.log('hearing-date-year:', req.session.data['hearing-date-year']);
   
   // Rebuild addHearing object from form field data if it exists
-  if (req.session.data['hearing-date-day'] || req.session.data['hearing-date-month'] || req.session.data['hearing-date-year']) {
+  if (getEditingHearingIndex(req) === null && (req.session.data['hearing-date-day'] || req.session.data['hearing-date-month'] || req.session.data['hearing-date-year'])) {
     console.log('Rebuilding addHearing from form fields...');
     req.session.data.addHearing = {
       date: {
@@ -316,6 +322,10 @@ router.get('/add-hearing/index', function (req, res) {
       time: {
         hour: req.session.data['hearing-time-hour'] || '',
         minute: req.session.data['hearing-time-minute'] || ''
+      },
+      endTime: {
+        hour: req.session.data['hearing-end-time-hour'] || '',
+        minute: req.session.data['hearing-end-time-minute'] || ''
       },
       estimatedDays: req.session.data.hearingEstimationDays || '',
       hasEstimates: req.session.data.hasEstimates || '',
@@ -440,7 +450,7 @@ router.post('/add-hearing/end-date', function (req, res) {
   const day = String(req.session.data['hearing-end-date-day'] || '').trim();
   const month = String(req.session.data['hearing-end-date-month'] || '').trim();
   const year = String(req.session.data['hearing-end-date-year'] || '').trim();
-  const error = getHearingDateError(day, month, year, 'hearing end date');
+  const error = getExaminationDateError(day, month, year);
   if (error) {
     if (!req.session.data.addHearing) req.session.data.addHearing = {};
     req.session.data.addHearing.endDate = { day, month, year };
@@ -485,12 +495,16 @@ router.post('/add-hearing/index', function (req, res) {
   const year = String(req.session.data['hearing-date-year'] || '').trim();
   const hour = String(req.session.data['hearing-time-hour'] || '').trim();
   const minute = String(req.session.data['hearing-time-minute'] || '').trim();
+  const endHour = String(req.session.data['hearing-end-time-hour'] || '').trim();
+  const endMinute = String(req.session.data['hearing-end-time-minute'] || '').trim();
   req.session.data.addHearing.date = { day, month, year };
   req.session.data.addHearing.time = { hour, minute };
+  req.session.data.addHearing.endTime = { hour: endHour, minute: endMinute };
 
   const errors = {
-    date: getHearingDateError(day, month, year),
-    time: getHearingTimeError(hour, minute)
+    date: getExaminationDateError(day, month, year),
+    time: getHearingTimeError(hour, minute),
+    endTime: getHearingTimeError(endHour, endMinute, 'hearing end time', true)
   };
   if (Object.values(errors).some(Boolean)) return renderHearingErrors(req, res, 'index', errors);
   
@@ -534,7 +548,7 @@ router.get('/add-hearing/has-estimates', function (req, res) {
   }
   
   // Always rebuild addHearing object from form field data to ensure current values
-  if (req.session.data['hearing-date-day'] || req.session.data.hasEstimates) {
+  if (getEditingHearingIndex(req) === null && (req.session.data['hearing-date-day'] || req.session.data.hasEstimates)) {
     console.log('Rebuilding addHearing from form fields...');
     if (!req.session.data.addHearing) {
       req.session.data.addHearing = {};
@@ -547,6 +561,10 @@ router.get('/add-hearing/has-estimates', function (req, res) {
     req.session.data.addHearing.time = {
       hour: req.session.data['hearing-time-hour'] || '',
       minute: req.session.data['hearing-time-minute'] || ''
+    };
+    req.session.data.addHearing.endTime = {
+      hour: req.session.data['hearing-end-time-hour'] || '',
+      minute: req.session.data['hearing-end-time-minute'] || ''
     };
     req.session.data.addHearing.estimatedDays = req.session.data.hearingEstimationDays || '';
     req.session.data.addHearing.hasEstimates = req.session.data.hasEstimates || req.session.data.addHearing.hasEstimates || '';
@@ -653,7 +671,9 @@ router.post('/add-hearing/has-virtual-meeting-link', function (req, res) {
   req.session.data.addHearing.isVirtual = req.session.data.addHearing.isVirtual || req.session.data.isVirtual || ''
   const hasVirtualMeetingLink = String(req.session.data.hasVirtualMeetingLink || '').trim();
   req.session.data.addHearing.hasVirtualMeetingLink = hasVirtualMeetingLink;
-  req.session.data.addHearing.virtualMeetingLink = String(req.session.data.virtualMeetingLink || '').trim();
+  if (hasVirtualMeetingLink === 'No') {
+    req.session.data.addHearing.virtualMeetingLink = '';
+  }
   const errors = {
     hasVirtualMeetingLink: getHearingChoiceError(hasVirtualMeetingLink, 'an answer', ['Yes', 'No'])
   };
@@ -722,7 +742,7 @@ router.get('/add-hearing/has-address', function (req, res) {
   }
   
   // Always rebuild addHearing object from form field data to ensure current values
-  if (req.session.data['hearing-date-day'] || req.session.data.hasAddress) {
+  if (getEditingHearingIndex(req) === null && (req.session.data['hearing-date-day'] || req.session.data.hasAddress)) {
     if (!req.session.data.addHearing) {
       req.session.data.addHearing = {};
     }
@@ -734,6 +754,10 @@ router.get('/add-hearing/has-address', function (req, res) {
     req.session.data.addHearing.time = {
       hour: req.session.data['hearing-time-hour'] || '',
       minute: req.session.data['hearing-time-minute'] || ''
+    };
+    req.session.data.addHearing.endTime = {
+      hour: req.session.data['hearing-end-time-hour'] || '',
+      minute: req.session.data['hearing-end-time-minute'] || ''
     };
     req.session.data.addHearing.estimatedDays = req.session.data.hearingEstimationDays || '';
     req.session.data.addHearing.hasEstimates = req.session.data.hasEstimates || req.session.data.addHearing.hasEstimates || '';
@@ -811,7 +835,7 @@ router.get('/add-hearing/address', function (req, res) {
   }
   
   // Always rebuild addHearing object from form field data to ensure current values
-  if (req.session.data['hearing-date-day'] || req.session.data['hearing-venue']) {
+  if (getEditingHearingIndex(req) === null && (req.session.data['hearing-date-day'] || req.session.data['hearing-venue'])) {
     if (!req.session.data.addHearing) {
       req.session.data.addHearing = {};
     }
@@ -823,6 +847,10 @@ router.get('/add-hearing/address', function (req, res) {
     req.session.data.addHearing.time = {
       hour: req.session.data['hearing-time-hour'] || '',
       minute: req.session.data['hearing-time-minute'] || ''
+    };
+    req.session.data.addHearing.endTime = {
+      hour: req.session.data['hearing-end-time-hour'] || '',
+      minute: req.session.data['hearing-end-time-minute'] || ''
     };
     req.session.data.addHearing.estimatedDays = req.session.data.hearingEstimationDays || '';
     req.session.data.addHearing.hasEstimates = req.session.data.hasEstimates || req.session.data.addHearing.hasEstimates || '';
@@ -913,7 +941,7 @@ router.get('/add-hearing/check', function (req, res) {
   }
   
   // Always rebuild addHearing object from form field data to ensure current values
-  if (req.session.data['hearing-date-day']) {
+  if (getEditingHearingIndex(req) === null && req.session.data['hearing-date-day']) {
     if (!req.session.data.addHearing) {
       req.session.data.addHearing = {};
     }
@@ -925,6 +953,10 @@ router.get('/add-hearing/check', function (req, res) {
     req.session.data.addHearing.time = {
       hour: req.session.data['hearing-time-hour'] || '',
       minute: req.session.data['hearing-time-minute'] || ''
+    };
+    req.session.data.addHearing.endTime = {
+      hour: req.session.data['hearing-end-time-hour'] || '',
+      minute: req.session.data['hearing-end-time-minute'] || ''
     };
     req.session.data.addHearing.estimatedDays = req.session.data.hearingEstimationDays || '';
     req.session.data.addHearing.isVirtual = req.session.data.isVirtual || req.session.data.addHearing.isVirtual || '';
@@ -956,6 +988,7 @@ router.post('/add-hearing/check', function (req, res) {
   if (submissionError) return renderHearingErrors(req, res, submissionError.page, submissionError.errors);
   
   const { date, time, venue } = req.session.data.addHearing
+  const endTime = req.session.data.addHearing.endTime || {};
   console.log('Extracted - date:', date, 'time:', time, 'venue:', venue);
 
   const day = parseInt(date.day);
@@ -991,6 +1024,7 @@ router.post('/add-hearing/check', function (req, res) {
   const hearingRecord = {
     startDate: hearingDate.toFormat('d MMMM yyyy'),
     time: `${time.hour}:${time.minute}`,
+    endTime: endTime.hour && endTime.minute ? `${endTime.hour}:${endTime.minute}` : '',
     estimatedDays: req.session.data.addHearing.estimatedDays || '',
     actualDuration: req.session.data.addHearing.actualDuration || '',
     endDate: endDateValue,
@@ -1005,7 +1039,7 @@ router.post('/add-hearing/check', function (req, res) {
   const editingHearingIndex = getEditingHearingIndex(req);
 
   if (editingHearingIndex !== null) {
-    req.session.hearings[editingHearingIndex] = hearingRecord;
+    req.session.hearings[editingHearingIndex] = { ...req.session.hearings[editingHearingIndex], ...hearingRecord };
   } else {
     if (!Array.isArray(req.session.hearings)) {
       req.session.hearings = [];
@@ -1016,7 +1050,7 @@ router.post('/add-hearing/check', function (req, res) {
   syncLatestHearingFields(req.session);
   clearWorkingHearingData(req.session.data);
   delete req.session.data.editHearingIndex;
-  req.session.notificationMessage = editingHearingIndex !== null ? 'Hearing updated' : 'Hearing created';
+  req.session.notificationMessage = editingHearingIndex !== null ? 'Hearing updated' : 'Hearing set up';
   req.session.save(() => {
     res.redirect(`${req.baseUrl}/examination`)
   })

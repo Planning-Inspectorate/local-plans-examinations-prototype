@@ -77,6 +77,17 @@ for (const route of routes) {
   });
 }
 
+test('issuing the final report sets the examination report success message', () => {
+  const router = routes.find(route => route.storedKey === 'finalReportDocuments').router;
+  const uploaded = session();
+  uploaded.data.fileData = JSON.stringify([{ id: 'report.pdf', name: 'report.pdf' }]);
+  uploaded.planSoundness = 'Sound';
+  assert.equal(request(router, 'POST', '/upload/final-report/check-answers', uploaded).location, '/examination/v6/examination');
+  assert.equal(uploaded.notificationMessage, 'Examination report has been issued');
+  assert.equal(uploaded.examinationV3StatusState, 'report-issued');
+  assert.equal(uploaded.finalReportDocuments[0].originalname, 'report.pdf');
+});
+
 test('upload errors link to the file input and use the requested message', () => {
   const include = fs.readFileSync(path.resolve(__dirname, '../app/views/includes/back-office/multiple-document-upload.html'), 'utf8');
   const gw1 = fs.readFileSync(path.resolve(__dirname, '../app/views/projects/back-office/manage/GW1/v2/gateway-1-signed-sla-upload.html'), 'utf8');

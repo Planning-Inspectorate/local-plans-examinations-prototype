@@ -130,6 +130,7 @@ function hasLegacyHearingData(session) {
 	const fields = [
 		session.hearingStartDate,
 		session.hearingTime,
+		session.hearingEndTime,
 		session.hearingEstimatedDays,
 		session.hearingActualDuration,
 		session.hearingEndDate,
@@ -158,6 +159,7 @@ function ensureHearings(session) {
 	const legacyHearing = {
 		startDate: session.hearingStartDate || '',
 		time: session.hearingTime || '',
+		endTime: session.hearingEndTime || '',
 		estimatedDays: session.hearingEstimatedDays || '',
 		actualDuration: session.hearingActualDuration || '',
 		endDate: session.hearingEndDate || '',
@@ -221,10 +223,6 @@ router.get('/examination', (req, res) => {
 		endDate: formatDateForDisplay(hearing.endDate) || '-'
 	}));
 	const headerStatusText = getExaminationStatusText(req.session);
-	const headerOutcomeText = req.session.examinationV3StatusState === 'report-issued'
-		&& ['Sound', 'Sound with modifications', 'Unsound'].includes(req.session.planSoundness)
-		? req.session.planSoundness
-		: '';
 
 	res.render('projects/back-office/manage/examination/v6/examination', {
 		caseRef: req.session.data?.currentCaseRef || req.session.currentCaseRef || '',
@@ -238,8 +236,7 @@ router.get('/examination', (req, res) => {
 		notificationMessage: notificationMessage,
 		headerStatusText: headerStatusText,
 		headerStatusClasses: getPlanStatusClasses(headerStatusText),
-		headerOutcomeText,
-		headerOutcomeClasses: ['Sound', 'Sound with modifications'].includes(headerOutcomeText) ? 'govuk-tag--green' : 'govuk-tag--red',
+		headerOutcomeText: '',
 		examinationEstimatedDate: formatDateForDisplay(req.session.examinationEstimatedDate) || '-',
 		examinationActualDate: formatDateForDisplay(req.session.examinationActualDate) || '-',
 		examiningInspector1Name: req.session.examiningInspector1Name || '-',
@@ -367,7 +364,7 @@ router.post(['/adoption-date', '/adoption-date.html'], (req, res) => {
 	const dayValue = String(day || '').trim();
 	const monthValue = String(month || '').trim();
 	const yearValue = String(year || '').trim();
-	const error = getExaminationDateError(dayValue, monthValue, yearValue, 'plan adoption date');
+	const error = getExaminationDateError(dayValue, monthValue, yearValue);
 	const destination = returnUrl || `${req.baseUrl}/examination`;
 	if (error) {
 		return res.status(400).render('projects/back-office/manage/examination/v6/adoption-date', {
@@ -393,21 +390,21 @@ function getQaInspectors(req) {
 }
 
 const examinationDateFields = [
-	{ path: 'qa-date', template: 'QA-date', sessionKey: 'qaDate', input: 'qa-date', value: 'qaDate', label: 'QA date' },
-	{ path: 'qa-sent-to-panel-date', template: 'QA-sent-to-panel-date', sessionKey: 'qaReportSentDate', input: 'inspector-report-sent-to-qa-panel-date', value: 'inspectorReportSentToQAPanelDate', label: 'date the report was sent to the QA panel' },
-	{ path: 'qa-panel-response-sent-date', template: 'QA-panel-response-sent-date', sessionKey: 'qaPanelResponseDate', input: 'qa-panel-response-sent-date', value: 'qaPanelResponseSentDate', label: 'QA panel response date' },
-	{ path: 'examination-estimated', sessionKey: 'examinationEstimatedDate', input: 'examination-estimated-date', value: 'examinationEstimatedDate', label: 'estimated examination date' },
-	{ path: 'examination-actual', sessionKey: 'examinationActualDate', input: 'examination-actual-date', value: 'examinationActualDate', label: 'date the examination was received' },
-	{ path: 'fact-check-received-from-inspector', sessionKey: 'factCheckReceivedDate', input: 'fact-check-received-back-from-inspector-date', value: 'factCheckReceivedFromInspectorDate', label: 'date the fact check was received from the inspector', errorId: 'fact-check-received-from-inspector-date-day' },
-	{ path: 'fact-check-due-date', sessionKey: 'factCheckDueDate', input: 'fact-check-due-date', value: 'factCheckDueDate', label: 'fact check due date' },
-	{ path: 'fact-check-actual-date', sessionKey: 'factCheckActualDate', input: 'fact-check-actual-date', value: 'factCheckActualDate', label: 'fact check completion date' },
-	{ path: 'fact-check-received-back-from-lpa', sessionKey: 'factCheckReceivedFromLpaDate', input: 'fact-check-received-back-from-lpa-date', value: 'factCheckReceivedBackFromLpaDate', label: 'date the fact check was received from the LPA' },
-	{ path: 'sound-unsound-date', sessionKey: 'soundUnsoundDate', input: 'sound-unsound-date', value: 'noticeOfIntentionDate', label: 'soundness decision date' },
-	{ path: 'approved-for-CIL-date', sessionKey: 'approvedForCilDate', input: 'approved-for-cil-date', value: 'noticeOfIntentionDate', label: 'CIL approval date' },
-	{ path: 'final-report-issue-date', sessionKey: 'finalReportIssueDate', input: 'final-report-issue-date', value: 'finalReportIssueDate', label: 'final report issue date' }
+	{ path: 'qa-date', template: 'QA-date', sessionKey: 'qaDate', input: 'qa-date', value: 'qaDate' },
+	{ path: 'qa-sent-to-panel-date', template: 'QA-sent-to-panel-date', sessionKey: 'qaReportSentDate', input: 'inspector-report-sent-to-qa-panel-date', value: 'inspectorReportSentToQAPanelDate' },
+	{ path: 'qa-panel-response-sent-date', template: 'QA-panel-response-sent-date', sessionKey: 'qaPanelResponseDate', input: 'qa-panel-response-sent-date', value: 'qaPanelResponseSentDate' },
+	{ path: 'examination-estimated', sessionKey: 'examinationEstimatedDate', input: 'examination-estimated-date', value: 'examinationEstimatedDate' },
+	{ path: 'examination-actual', sessionKey: 'examinationActualDate', input: 'examination-actual-date', value: 'examinationActualDate' },
+	{ path: 'fact-check-received-from-inspector', sessionKey: 'factCheckReceivedDate', input: 'fact-check-received-back-from-inspector-date', value: 'factCheckReceivedFromInspectorDate', errorId: 'fact-check-received-from-inspector-date-day' },
+	{ path: 'fact-check-due-date', sessionKey: 'factCheckDueDate', input: 'fact-check-due-date', value: 'factCheckDueDate' },
+	{ path: 'fact-check-actual-date', sessionKey: 'factCheckActualDate', input: 'fact-check-actual-date', value: 'factCheckActualDate' },
+	{ path: 'fact-check-received-back-from-lpa', sessionKey: 'factCheckReceivedFromLpaDate', input: 'fact-check-received-back-from-lpa-date', value: 'factCheckReceivedBackFromLpaDate' },
+	{ path: 'sound-unsound-date', sessionKey: 'soundUnsoundDate', input: 'sound-unsound-date', value: 'noticeOfIntentionDate' },
+	{ path: 'approved-for-CIL-date', sessionKey: 'approvedForCilDate', input: 'approved-for-cil-date', value: 'noticeOfIntentionDate' },
+	{ path: 'final-report-issue-date', sessionKey: 'finalReportIssueDate', input: 'final-report-issue-date', value: 'finalReportIssueDate' }
 ];
 
-examinationDateFields.forEach(({ path, template = path, sessionKey, input, value, label, errorId }) => {
+examinationDateFields.forEach(({ path, template = path, sessionKey, input, value, errorId }) => {
 	router.get([`/${path}`, `/${path}.html`, `/${template}`, `/${template}.html`], (req, res) => {
 		const savedDate = req.session[sessionKey] || '';
 		const numericDate = DateTime.fromFormat(savedDate, 'd/M/yyyy');
@@ -421,15 +418,10 @@ examinationDateFields.forEach(({ path, template = path, sessionKey, input, value
 	});
 
 	router.post([`/${path}`, `/${template}`], (req, res) => {
-		const date = DateTime.fromObject({
-			day: Number(req.body[`${input}-day`]),
-			month: Number(req.body[`${input}-month`]),
-			year: Number(req.body[`${input}-year`])
-		});
 		const day = String(req.body[`${input}-day`] || '').trim();
 		const month = String(req.body[`${input}-month`] || '').trim();
 		const year = String(req.body[`${input}-year`] || '').trim();
-		const error = getExaminationDateError(day, month, year, label);
+		const error = getExaminationDateError(day, month, year);
 		const returnUrl = req.body.returnUrl || `${req.baseUrl}/examination`;
 		if (error) {
 			return res.status(400).render(`projects/back-office/manage/examination/v6/${template}`, {
@@ -440,6 +432,7 @@ examinationDateFields.forEach(({ path, template = path, sessionKey, input, value
 				dateErrorId: errorId || `${input}-day`
 			});
 		}
+		const date = DateTime.fromObject({ day: Number(day), month: Number(month), year: Number(year) });
 		if (date.isValid) {
 			req.session[sessionKey] = date.toFormat('d/M/yyyy');
 			if (sessionKey === 'examinationActualDate') {
@@ -535,10 +528,13 @@ function addInspectorRoutes(prefix, sessionKey, pagePrefix, checkTemplate, dateT
 router.get('/qa-inspector', (req, res) => {
 	const editIndex = req.query.edit;
 	const inspectors = getQaInspectors(req);
+	const returnUrl = req.query.returnUrl || `${req.baseUrl}/examination`;
 	res.render('projects/back-office/manage/examination/v6/qa-inspector', {
 		inspector: editIndex !== undefined ? inspectors[Number(editIndex)] || {} : {},
 		editIndex: editIndex !== undefined ? editIndex : '',
-		returnUrl: req.query.returnUrl || `${req.baseUrl}/examination`
+		returnUrl,
+		from: req.query.from || '',
+		cancelUrl: req.query.from === 'notification' ? `${req.baseUrl}/qa-inspectors/check-answers?returnUrl=${encodeURIComponent(returnUrl)}` : returnUrl
 	});
 });
 
@@ -552,13 +548,19 @@ router.post('/qa-inspector', (req, res) => {
 			inspector: { name },
 			editIndex: editIndex || '',
 			returnUrl,
-			error: 'Enter a QA inspector name'
+			from: req.body.from || '',
+			cancelUrl: req.body.from === 'notification' ? `${req.baseUrl}/qa-inspectors/check-answers?returnUrl=${encodeURIComponent(returnUrl)}` : returnUrl,
+			error: "Select the QA inspector's name"
 		});
 	}
-	if (editIndex !== undefined && editIndex !== '') inspectors[Number(editIndex)] = { ...inspectors[Number(editIndex)], name };
-	else inspectors.push({ name, dateAppointed: DateTime.now().toFormat('d MMMM yyyy') });
+	let index = inspectors.length;
+	if (editIndex !== undefined && editIndex !== '') {
+		index = Number(editIndex);
+		if (!Number.isInteger(index) || index < 0 || !inspectors[index]) return res.status(400).send('Invalid QA inspector');
+		inspectors[index] = { ...inspectors[index], name };
+	} else inspectors.push({ name, dateAppointed: DateTime.now().toFormat('d MMMM yyyy') });
 	req.session.qaInspectors = inspectors;
-	req.session.notificationMessage = 'QA inspector added';
+	req.session.pendingQaInspectorIndex = index;
 	const checkAnswersUrl = `${req.baseUrl}/qa-inspectors/check-answers?returnUrl=${encodeURIComponent(req.body.returnUrl || `${req.baseUrl}/examination`)}`;
 	req.session.save((error) => {
 		if (error) return res.status(500).send('Unable to save QA inspector');
@@ -568,14 +570,20 @@ router.post('/qa-inspector', (req, res) => {
 
 router.get('/qa-inspectors/check-answers', (req, res) => {
 	const inspectors = getQaInspectors(req);
+	const index = req.session.pendingQaInspectorIndex;
+	if (!Number.isInteger(index) || !inspectors[index]) return res.redirect(req.query.returnUrl || `${req.baseUrl}/examination`);
 	res.render('projects/back-office/manage/examination/v6/qa-inspectors-check-answers', {
-		inspector: inspectors[inspectors.length - 1] || {},
-		index: inspectors.length - 1,
+		inspector: { ...inspectors[index], dateAppointed: formatDateForDisplay(inspectors[index].dateAppointed) },
+		index,
 		returnUrl: req.query.returnUrl || `${req.baseUrl}/examination`
 	});
 });
 
 router.post('/qa-inspectors/check-answers', (req, res) => {
+	if (Number.isInteger(req.session.pendingQaInspectorIndex) && getQaInspectors(req)[req.session.pendingQaInspectorIndex]) {
+		req.session.notificationMessage = 'QA inspector added';
+		delete req.session.pendingQaInspectorIndex;
+	}
 	res.redirect(req.body.returnUrl || `${req.baseUrl}/examination`);
 });
 
@@ -595,7 +603,7 @@ router.post('/qa-inspector/:index/appointed-date', (req, res) => {
 	const day = String(req.body.day || '').trim();
 	const month = String(req.body.month || '').trim();
 	const year = String(req.body.year || '').trim();
-	const error = getExaminationDateError(day, month, year, 'QA inspector appointment date');
+	const error = getExaminationDateError(day, month, year);
 	const returnUrl = req.body.returnUrl || `${req.baseUrl}/qa-inspectors/check-answers`;
 	if (error) {
 		return res.status(400).render('projects/back-office/manage/examination/v6/qa-inspector-appointed-date', {
@@ -634,6 +642,9 @@ router.post('/qa-inspector/:index/remove', (req, res) => {
 
 	inspectors.splice(index, 1);
 	req.session.qaInspectors = inspectors;
+	if (req.session.pendingQaInspectorIndex === index) delete req.session.pendingQaInspectorIndex;
+	else if (req.session.pendingQaInspectorIndex > index) req.session.pendingQaInspectorIndex--;
+	req.session.notificationMessage = 'QA inspector removed';
 	req.session.save(() => res.redirect(returnUrl));
 });
 
@@ -652,24 +663,33 @@ function getExaminingInspectors(req) {
 
 router.get('/inspectors/check-answers', (req, res) => {
 	const inspectors = getExaminingInspectors(req);
+	const index = req.session.pendingExamInspectorIndex;
+	if (!Number.isInteger(index) || !inspectors[index]) return res.redirect(req.query.returnUrl || `${req.baseUrl}/examination`);
 	res.render('projects/back-office/manage/examination/v6/inspectors-check-answers', {
-		inspector: inspectors[inspectors.length - 1] || {},
-		index: inspectors.length - 1,
+		inspector: { ...inspectors[index], dateAppointed: formatDateForDisplay(inspectors[index].dateAppointed) },
+		index,
 		returnUrl: req.query.returnUrl || `${req.baseUrl}/examination`
 	});
 });
 
 router.post('/inspectors/check-answers', (req, res) => {
+	if (Number.isInteger(req.session.pendingExamInspectorIndex) && getExaminingInspectors(req)[req.session.pendingExamInspectorIndex]) {
+		req.session.notificationMessage = 'Inspector added';
+		delete req.session.pendingExamInspectorIndex;
+	}
 	res.redirect(req.body.returnUrl || `${req.baseUrl}/examination`);
 });
 
 router.get('/inspector', (req, res) => {
 	const editIndex = req.query.edit;
 	const inspectors = getExaminingInspectors(req);
+	const returnUrl = req.query.returnUrl || `${req.baseUrl}/examination`;
 	res.render('projects/back-office/manage/examination/v6/inspector', {
 		inspector: editIndex !== undefined ? inspectors[Number(editIndex)] || {} : {},
 		editIndex: editIndex !== undefined ? editIndex : '',
-		returnUrl: req.query.returnUrl || `${req.baseUrl}/examination`
+		returnUrl,
+		from: req.query.from || '',
+		cancelUrl: req.query.from === 'notification' ? `${req.baseUrl}/inspectors/check-answers?returnUrl=${encodeURIComponent(returnUrl)}` : returnUrl
 	});
 });
 
@@ -683,18 +703,27 @@ router.post('/inspector', (req, res) => {
 			inspector: { name },
 			editIndex: editIndex || '',
 			returnUrl,
-			error: 'Enter an inspector name'
+			from: req.body.from || '',
+			cancelUrl: req.body.from === 'notification' ? `${req.baseUrl}/inspectors/check-answers?returnUrl=${encodeURIComponent(returnUrl)}` : returnUrl,
+			error: "Select the inspector's name"
 		});
 	}
-	if (editIndex !== '') inspectors[Number(editIndex)] = { ...inspectors[Number(editIndex)], name };
-	else inspectors.push({ name, dateAppointed: DateTime.now().toFormat('d MMMM yyyy') });
+	let index = inspectors.length;
+	if (editIndex !== undefined && editIndex !== '') {
+		index = Number(editIndex);
+		if (!Number.isInteger(index) || index < 0 || !inspectors[index]) return res.status(400).send('Invalid inspector');
+		inspectors[index] = { ...inspectors[index], name };
+	} else inspectors.push({ name, dateAppointed: DateTime.now().toFormat('d MMMM yyyy') });
 	req.session.examinationInspectors = inspectors;
+	req.session.pendingExamInspectorIndex = index;
 	if (inspectors.some((inspector) => inspector.dateAppointed)) {
 		req.session.examinationV3StatusState = 'exam-in-progress';
 		if (req.session.data) req.session.data.examinationV3StatusState = 'exam-in-progress';
 	}
-	req.session.notificationMessage = 'Inspector added';
-	req.session.save(() => res.redirect(`${req.baseUrl}/inspectors/check-answers?returnUrl=${encodeURIComponent(req.body.returnUrl || `${req.baseUrl}/examination`)}`));
+	req.session.save((error) => {
+		if (error) return res.status(500).send('Unable to save inspector');
+		res.redirect(`${req.baseUrl}/inspectors/check-answers?returnUrl=${encodeURIComponent(returnUrl)}`);
+	});
 });
 
 router.get('/inspector/:index/appointed-date', (req, res) => {
@@ -713,7 +742,7 @@ router.post('/inspector/:index/appointed-date', (req, res) => {
 	const day = String(req.body.day || '').trim();
 	const month = String(req.body.month || '').trim();
 	const year = String(req.body.year || '').trim();
-	const error = getExaminationDateError(day, month, year, 'inspector appointment date');
+	const error = getExaminationDateError(day, month, year);
 	const returnUrl = req.body.returnUrl || `${req.baseUrl}/inspectors/check-answers`;
 	if (error) {
 		return res.status(400).render('projects/back-office/manage/examination/v6/inspector-appointed-date', {
@@ -746,7 +775,7 @@ router.get('/inspector/:index/remove', (req, res) => {
 	res.render('projects/back-office/manage/examination/v6/inspector-remove-confirm', {
 		caseRef: req.session.data?.currentCaseRef || req.session.currentCaseRef || '',
 		inspectorName: inspector.name,
-		inspectorType: 'examining inspector',
+		inspectorType: 'inspector',
 		formAction: `${req.baseUrl}/inspector/${index}/remove`,
 		returnUrl
 	});
@@ -760,6 +789,9 @@ router.post('/inspector/:index/remove', (req, res) => {
 
 	inspectors.splice(index, 1);
 	req.session.examinationInspectors = inspectors;
+	if (req.session.pendingExamInspectorIndex === index) delete req.session.pendingExamInspectorIndex;
+	else if (req.session.pendingExamInspectorIndex > index) req.session.pendingExamInspectorIndex--;
+	req.session.notificationMessage = 'Inspector removed';
 	req.session.save(() => res.redirect(returnUrl));
 });
 
@@ -779,7 +811,7 @@ router.post('/sound-unsound', (req, res) => {
 			caseRef: req.session.data?.currentCaseRef || req.session.currentCaseRef || '',
 			planType: '',
 			returnUrl,
-			error: 'Select a plan outcome'
+			error: 'Select an answer'
 		});
 	}
 	req.session.planSoundness = planOutcome;
@@ -806,7 +838,7 @@ router.post('/final-report/sound-unsound', (req, res) => {
 			planType: '',
 			finalReport: true,
 			returnUrl,
-			error: 'Select a plan outcome'
+			error: 'Select an answer'
 		});
 	}
 	req.session.planSoundness = planOutcome;

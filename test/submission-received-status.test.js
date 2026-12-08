@@ -61,3 +61,16 @@ test('examination received and later states populate the simulated submission da
   setStatus(router, session, 'exam-in-progress');
   assert.equal(session.examinationActualDate, '20/9/2026');
 });
+
+test('examination submission received dates have no manual change link', () => {
+  for (const relativePath of [
+    '../app/views/projects/back-office/manage/examination/v6/examination.html',
+    '../app/views/projects/back-office/manage/examination/v6/examination-hearings-flat.html',
+    '../app/views/projects/back-office/manage/timetable/v2/timetable.html'
+  ]) {
+    const template = fs.readFileSync(path.resolve(__dirname, relativePath), 'utf8');
+    const row = template.match(/<div class="govuk-summary-list__row">(?:(?!<\/div>)[\s\S])*?examinationActualDate(?:(?!<\/div>)[\s\S])*?<\/div>/);
+    assert.ok(row, relativePath);
+    assert.doesNotMatch(row[0], /<a\b/);
+  }
+});

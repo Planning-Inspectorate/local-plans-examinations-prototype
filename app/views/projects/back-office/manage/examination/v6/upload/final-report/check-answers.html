@@ -7,21 +7,21 @@
 {% block content %}
   <div class="govuk-grid-row"><div class="govuk-grid-column-two-thirds">
     {% include "includes/back-office/examination-reference-caption.njk" %}
-    <h1 class="govuk-heading-l">Check details and send notification</h1>
+    <h1 class="govuk-heading-l">Check details and notify</h1>
     <dl class="govuk-summary-list"><div class="govuk-summary-list__row">
       <dt class="govuk-summary-list__key">Outcome</dt>
       <dd class="govuk-summary-list__value">{{ planSoundness }}</dd>
       <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/projects/back-office/manage/examination/v6/final-report/sound-unsound?returnUrl=/projects/back-office/manage/examination/v6/examination">Change</a></dd>
     </div><div class="govuk-summary-list__row">
-      <dt class="govuk-summary-list__key">Date</dt>
+      <dt class="govuk-summary-list__key">Issued</dt>
       <dd class="govuk-summary-list__value">{{ soundUnsoundDate }}</dd>
       <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/projects/back-office/manage/examination/v6/sound-unsound-date.html?returnUrl=/projects/back-office/manage/examination/v6/upload/final-report/check-answers">Change</a></dd>
     </div><div class="govuk-summary-list__row">
-      <dt class="govuk-summary-list__key">Examination report</dt>
+      <dt class="govuk-summary-list__key">Report</dt>
       <dd class="govuk-summary-list__value">{% if uploadedDocuments and uploadedDocuments.length %}<ul class="govuk-list govuk-list--bullet">{% for document in uploadedDocuments %}<li><a class="govuk-link" href="{{ '#' if document.isDummy else '/projects/back-office/manage/documents/download/' + (document.filename or document.id) }}">{{ document.name or document.originalname }}</a></li>{% endfor %}</ul>{% else %}No documents uploaded{% endif %}</dd>
       <dd class="govuk-summary-list__actions"><a class="govuk-link" href="upload-bo">Change</a></dd>
     </div></dl>
-    <p class="govuk-body">We'll notify the planning authority and MHCLG that the report is ready.</p>
+    <p class="govuk-body">We'll let the planning authority and MHCLG know the outcome and that the report is available.</p>
     <form method="post" action="check-answers"><input type="hidden" name="returnUrl" value="{{ returnUrl }}"><button type="submit" class="govuk-button">Confirm and notify</button></form>
   </div></div>
 {% endblock %}
