@@ -14,15 +14,17 @@ const REVIEW_DRAFT_SESSION_KEY = 'gw3v4DocumentReviewDraft';
 const GW3_EDIT_DATE_FIELDS = {
   estimated: {
     sessionKey: 'gateway3EstimatedDate',
-    title: 'When is the Gateway 3 submission expected?',
+    title: 'When is the GW3 submission expected?',
     label: 'estimated Gateway 3 date',
-    blankDateArticle: 'an'
+    blankDateArticle: 'an',
+    errorMessage: 'Enter a valid date'
   },
   actual: {
     sessionKey: 'gateway3ActualDate',
-    title: 'When was the Gateway 3 submission received?',
+    title: 'When was the GW3 submission received?',
     label: 'submission received date',
-    blankDateArticle: 'a'
+    blankDateArticle: 'a',
+    errorMessage: 'Enter a valid date'
   }
 };
 
@@ -75,9 +77,13 @@ function normalizeGateway3Website(value) {
   const urlValue = /^https?:\/\//i.test(trimmedValue) ? trimmedValue : `https://${trimmedValue}`;
   try {
     const url = new URL(urlValue);
-    return ['http:', 'https:'].includes(url.protocol) && url.hostname.includes('.')
-      ? url.toString()
-      : null;
+    const hostname = url.hostname.replace(/\.$/, '');
+    const hostnameParts = hostname.split('.');
+    const validDomain = hostnameParts.length >= 2
+      && hostnameParts[hostnameParts.length - 1].length >= 2
+      && hostnameParts.every((part) => part.length > 0 && part.length <= 63 && /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(part));
+    const validIpv4Address = hostnameParts.length === 4 && hostnameParts.every((part) => /^\d{1,3}$/.test(part));
+    return ['http:', 'https:'].includes(url.protocol) && (validDomain || validIpv4Address) ? url.toString() : null;
   } catch (error) {
     return null;
   }
@@ -537,7 +543,7 @@ router.post('/gateway-3-date/:dateField', (req, res) => {
       dateLabel: field.label,
       dateParts: { day, month, year },
       returnUrl,
-      error
+      error: field.errorMessage || error
     });
   }
 
@@ -604,11 +610,7 @@ router.post('/examination-website', (req, res) => {
   const enteredWebsite = String(req.body['examination-website'] || '').trim();
   const examinationWebsite = normalizeGateway3Website(enteredWebsite);
   const returnUrl = req.body.returnUrl || '/projects/back-office/manage/GW3/v5/gateway-3';
-  const error = !enteredWebsite
-    ? 'Enter an examination website address'
-    : !examinationWebsite
-      ? 'Enter a valid website address'
-      : '';
+  const error = !examinationWebsite ? 'Enter a valid link' : '';
 
   if (error) {
     return res.status(400).render('projects/back-office/manage/GW3/v5/examination-website', {
@@ -619,7 +621,6 @@ router.post('/examination-website', (req, res) => {
   }
 
   req.session.examinationWebsite = examinationWebsite;
-  req.session.notificationMessage = 'Examination website updated';
   req.session.save(() => res.redirect(returnUrl));
 });
 
@@ -642,7 +643,7 @@ router.post('/additional-contact', (req, res) => {
     return res.render('projects/back-office/manage/GW3/v5/additional-contact', {
       contact: { fullName }, from,
       cancelUrl: from === 'notification' ? assessorNotification : assessorOverview,
-      error: 'Enter the assessor name'
+      error: "Select the assessor's name"
     });
   }
 
@@ -893,7 +894,7 @@ router.post('/gateway-3-report/remove-confirm', (req, res) => {
         .map((document) => ({ name: document.originalname, id: document.filename })));
       if (req.session.data.fileSizeMap) delete req.session.data.fileSizeMap[reportFilename];
     }
-    req.session.notificationMessage = 'Report removed';
+    req.session.notificationMessage = `${reportFilename} deleted`;
   }
   req.session.save(() => {
     res.redirect(`/projects/back-office/manage/GW3/v5/gateway-3-report/manage?submissionVersion=${submissionVersion}`);
@@ -1103,9 +1104,7 @@ router.post('/gateway-3-decision-check-answers', (req, res) => {
     }
   };
 
-  req.session.notificationMessage = normalizedDecisionOutcome === 'not ready'
-    ? "Outcome confirmed: resubmission required. We've notified the planning authority."
-    : "Outcome confirmed: ready to proceed to examination. We've notified the planning authority.";
+  req.session.notificationMessage = `Outcome confirmed as ${getDecisionOutcomeDisplay(decisionOutcome).toLowerCase()}.`;
 
   req.session.save(() => {
     res.redirect(withGateway3OverviewState(GW3_V4_OVERVIEW_URL, nextOverviewState));

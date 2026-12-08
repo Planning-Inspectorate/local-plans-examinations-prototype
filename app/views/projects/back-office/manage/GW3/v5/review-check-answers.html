@@ -44,25 +44,7 @@
       </tbody>
     </table>
 
-    <details class="govuk-details" data-module="govuk-details">
-      <summary class="govuk-details__summary">
-        <span class="govuk-details__summary-text">Preview notification to LPA</span>
-      </summary>
-      <div class="govuk-details__text">
-        <div class="pins-notify-preview-border">
-          <h3 class="govuk-heading-s">What the LPA will see</h3>
-          <p class="govuk-body">Plan reference {{ caseRef or 'PLAN/000001' }}</p>
-          <p class="govuk-body"><strong>{{ document.title }}</strong> has been reviewed.</p>
-          <p class="govuk-body">Outcome selected by reviewer: {{ review.outcomeLabel }}.</p>
-          <p class="govuk-body">Document status in system: Validated.</p>
-          {% if review.reason %}
-          <p class="govuk-body">Reason: {{ review.reason }}</p>
-          {% endif %}
-          <p class="govuk-body">Sign in to view the latest document version and next steps.</p>
-          <p class="govuk-body govuk-!-margin-bottom-0">The Planning Inspectorate</p>
-        </div>
-      </div>
-    </details>
+    
 
     <form method="post" action="/projects/back-office/manage/GW3/v5/document/{{ document.id }}/review/check-answers">
       {{ govukButton({

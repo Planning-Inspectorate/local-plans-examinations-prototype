@@ -1655,13 +1655,18 @@ router.get('/upload/v3/upload-bo', (req, res) => {
     selectedType,
     selectedTypeLabel: selectedDocument.title,
     selectedDocument,
-    uploadedDocuments: getUploadedDocumentsFromFileData(req)
+    uploadedDocuments: getUploadedDocumentsFromFileData(req),
+    uploadMissingError: req.query.uploadError === '1'
   });
 });
 
 router.post('/upload/v3/upload-bo', (req, res) => {
   const selectedType = normalizeV3DocumentType(req.session[GW2_V3_SELECTED_TYPE_KEY]);
   if (!selectedType || !req.session[GW2_V3_SELECTED_DOCUMENT_KEY]) return res.redirect('/projects/back-office/manage/GW2/v5/gateway-2-documents');
+
+  if (!getUploadedDocumentsFromFileData(req).length) {
+    return res.redirect('/projects/back-office/manage/GW2/v5/upload/v3/upload-bo?uploadError=1');
+  }
 
   req.session.save(() => {
     res.redirect('/projects/back-office/manage/GW2/v5/upload/v3/check-answers');
@@ -1931,6 +1936,7 @@ router.get('/upload/v1/upload-bo', (req, res) => {
     caseRef: req.session.currentCaseRef || '',
     serviceName: 'Manage a local plan',
     uploadedDocuments: getUploadedDocuments(req),
+    uploadMissingError: req.query.uploadError === '1',
     returnTo,
     returnPath: getReturnPath(returnTo)
   });
@@ -1943,9 +1949,12 @@ router.get('/upload/v1/upload-bo.html', (req, res) => {
 router.post('/upload/v1/upload-bo', (req, res) => {
   const returnTo = getReturnTo(req);
   req.session.gw2v5UploadReturnTo = returnTo;
+  const hasDocuments = getUploadedDocumentsFromFileData(req).length || getUploadedDocuments(req).length;
 
   req.session.save(() => {
-    res.redirect(withReturnTo('/projects/back-office/manage/GW2/v5/upload/v1/check-answers', returnTo));
+    res.redirect(hasDocuments
+      ? withReturnTo('/projects/back-office/manage/GW2/v5/upload/v1/check-answers', returnTo)
+      : `${withReturnTo('/projects/back-office/manage/GW2/v5/upload/v1/upload-bo', returnTo)}&uploadError=1`);
   });
 });
 
@@ -2059,6 +2068,7 @@ router.get('/upload/v2/upload-bo', (req, res) => {
     caseRef: req.session.currentCaseRef || '',
     serviceName: 'Manage a local plan',
     uploadedDocuments: getIssueReportDocuments(req),
+    uploadMissingError: req.query.uploadError === '1',
     returnTo,
     returnPath: getReturnPath(returnTo)
   });
@@ -2071,9 +2081,12 @@ router.get('/upload/v2/upload-bo.html', (req, res) => {
 router.post('/upload/v2/upload-bo', (req, res) => {
   const returnTo = getReturnTo(req);
   req.session.gw2v5UploadReturnTo = returnTo;
+  const hasDocuments = getUploadedDocumentsFromFileData(req).length || getIssueReportDocuments(req).length;
 
   req.session.save(() => {
-    res.redirect(withReturnTo('/projects/back-office/manage/GW2/v5/upload/v2/check-answers', returnTo));
+    res.redirect(hasDocuments
+      ? withReturnTo('/projects/back-office/manage/GW2/v5/upload/v2/check-answers', returnTo)
+      : `${withReturnTo('/projects/back-office/manage/GW2/v5/upload/v2/upload-bo', returnTo)}&uploadError=1`);
   });
 });
 

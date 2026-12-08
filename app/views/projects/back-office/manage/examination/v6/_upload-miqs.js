@@ -135,7 +135,8 @@ router.get('/upload/miq/upload-bo', (req, res) => {
 	res.render('projects/back-office/manage/examination/v6/upload/miq/upload-bo', {
 		caseRef: req.session.currentCaseRef || '',
 		serviceName: 'Manage a development plan',
-		uploadedDocuments: getMiqDocuments(req)
+		uploadedDocuments: getMiqDocuments(req),
+		uploadMissingError: req.query.uploadError === '1'
 	});
 });
 
@@ -144,8 +145,9 @@ router.get('/upload/miq/upload-bo.html', (req, res) => {
 });
 
 router.post('/upload/miq/upload-bo', (req, res) => {
+	const hasDocuments = getUploadedMiqDocumentsFromFileData(req).length || getMiqDocuments(req).length;
 	req.session.save(() => {
-		res.redirect(miqPath(req, 'check-answers'));
+		res.redirect(hasDocuments ? miqPath(req, 'check-answers') : `${miqPath(req, 'upload-bo')}?uploadError=1`);
 	});
 });
 

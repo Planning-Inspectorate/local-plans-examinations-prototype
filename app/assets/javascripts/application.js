@@ -18,14 +18,23 @@ const initMultiDocumentUploadV5 = () => {
 
   const uploadedFiles = []
 
+  const clearMissingError = () => {
+    const summary = document.getElementById('upload-missing-summary')
+    const error = document.getElementById('upload-missing-error')
+    if (summary) summary.remove()
+    if (error) error.remove()
+    fileInput.removeAttribute('aria-describedby')
+    fileInput.removeAttribute('aria-invalid')
+  }
+
   const showUploadingError = () => {
-    const existingError = document.querySelector('.govuk-error-summary')
+    const existingError = document.querySelector('.upload-progress-error-summary')
     if (existingError) {
       return
     }
 
     const errorSummary = document.createElement('div')
-    errorSummary.className = 'govuk-error-summary'
+    errorSummary.className = 'govuk-error-summary upload-progress-error-summary'
     errorSummary.setAttribute('data-module', 'govuk-error-summary')
     errorSummary.setAttribute('role', 'alert')
     errorSummary.setAttribute('aria-labelledby', 'error-summary-title')
@@ -52,7 +61,7 @@ const initMultiDocumentUploadV5 = () => {
   }
 
   const hideUploadingError = () => {
-    const existingError = document.querySelector('.govuk-error-summary')
+    const existingError = document.querySelector('.upload-progress-error-summary')
     if (existingError) {
       existingError.remove()
     }
@@ -116,6 +125,7 @@ const initMultiDocumentUploadV5 = () => {
       return
     }
 
+    clearMissingError()
     const fixedNames = files.map(f => f.name)
     tableBody.innerHTML = ''
     uploadedFiles.length = 0
@@ -171,6 +181,7 @@ const initMultiDocumentUploadV5 = () => {
       return
     }
 
+    clearMissingError()
     const fixedNames = files.map(f => f.name)
     tableBody.innerHTML = ''
     uploadedFiles.length = 0
@@ -209,11 +220,10 @@ const initMultiDocumentUploadV5 = () => {
     const text = link.textContent.trim()
 
     if (text === 'Cancel' || text === 'Remove') {
-      e.preventDefault()
-
       const row = link.closest('.govuk-table__row')
 
       if (row) {
+        e.preventDefault()
         const fileId = row.dataset.fileId
         const index = uploadedFiles.findIndex(f => f.id === fileId)
         if (index > -1) {

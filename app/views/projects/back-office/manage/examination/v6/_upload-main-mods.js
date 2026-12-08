@@ -131,7 +131,8 @@ router.get('/upload/main-mods/upload-bo', (req, res) => {
 	res.render('projects/back-office/manage/examination/v6/upload/main-mods/upload-bo', {
 		caseRef: req.session.currentCaseRef || '',
 		serviceName: 'Manage a local plan',
-		uploadedDocuments: getMainModsDocuments(req)
+		uploadedDocuments: getMainModsDocuments(req),
+		uploadMissingError: req.query.uploadError === '1'
 	});
 });
 
@@ -140,8 +141,9 @@ router.get('/upload/main-mods/upload-bo.html', (req, res) => {
 });
 
 router.post('/upload/main-mods/upload-bo', (req, res) => {
+	const hasDocuments = getUploadedMainModsDocumentsFromFileData(req).length || getMainModsDocuments(req).length;
 	req.session.save(() => {
-		res.redirect(`${req.baseUrl}/upload/main-mods/check-answers`);
+		res.redirect(hasDocuments ? `${req.baseUrl}/upload/main-mods/check-answers` : `${req.baseUrl}/upload/main-mods/upload-bo?uploadError=1`);
 	});
 });
 

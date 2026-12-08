@@ -47,9 +47,7 @@ Gateway 3 overview {{ serviceName }}
       <div class="govuk-summary-list__row">
         <dt class="govuk-summary-list__key">Submission received</dt>
         <dd class="govuk-summary-list__value">{{ gateway3ActualDate }}</dd>
-        <dd class="govuk-summary-list__actions">
-          <a class="govuk-link" href="/projects/back-office/manage/GW3/v5/gateway-3-date/actual?returnUrl=/projects/back-office/manage/GW3/v5/gateway-3">Change<span class="govuk-visually-hidden"> Gateway 3 actual date</span></a>
-        </dd>
+        <dd class="govuk-summary-list__actions"></dd>
       </div>
        <div class="govuk-summary-list__row">
         <dt class="govuk-summary-list__key">Programme officer</dt>
@@ -70,38 +68,40 @@ Gateway 3 overview {{ serviceName }}
         <dt class="govuk-summary-list__key">Examination website</dt>
         <dd class="govuk-summary-list__value">
           {% if examinationWebsite and examinationWebsite != 'Not provided' %}
-            <a class="govuk-link" href="{{ examinationWebsiteHref }}" target="_blank" rel="noopener">{{ examinationWebsite }}<span class="govuk-visually-hidden"> (opens in a new tab)</span></a>
+            <a class="govuk-link" href="{{ examinationWebsiteHref }}" target="_blank" rel="noopener noreferrer">{{ examinationWebsite }}<span class="govuk-visually-hidden"> (opens in a new tab)</span></a>
           {% else %}
             Not provided
           {% endif %}
         </dd>
         <dd class="govuk-summary-list__actions">
-          <a class="govuk-link" href="/projects/back-office/manage/GW3/v5/examination-website?returnUrl=/projects/back-office/manage/GW3/v5/gateway-3">{{ 'Change' if examinationWebsite and examinationWebsite != 'Not provided' else 'Add' }}<span class="govuk-visually-hidden"> {{ 'Change' if examinationWebsite and examinationWebsite != 'Not provided' else 'Add' }} examination website</span></a>
+          <a class="govuk-link" href="/projects/back-office/manage/GW3/v5/examination-website?returnUrl=/projects/back-office/manage/GW3/v5/gateway-3">Change<span class="govuk-visually-hidden"> examination website</span></a>
         </dd>
       </div>
 </dl>
       <h3 class="govuk-heading-l">Assessors</h3>
 {% if assessorContacts and assessorContacts.length %}
-      <dl class="govuk-summary-list govuk-summary-list-timetable">
         {% for assessor in assessorContacts %}
         {% set assessorName = assessor.fullName or assessor.name or ((assessor.firstName ~ ' ' ~ assessor.lastName) | trim) or 'Not provided' %}
+        <h4 class="govuk-heading-m">Assessor {{ loop.index }}</h4>
+        <dl class="govuk-summary-list govuk-summary-list-timetable">
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Assessor {{ loop.index }}</dt>
+          <dt class="govuk-summary-list__key">Assessor</dt>
           <dd class="govuk-summary-list__value">{{ assessorName }}</dd>
           <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/projects/back-office/manage/GW3/v5/remove-assessor?edit={{ loop.index0 }}">Remove<span class="govuk-visually-hidden"> {{ assessorName }}</span></a></dd>
         </div>
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Assessor {{ loop.index }} appointed</dt>
+          <dt class="govuk-summary-list__key">Appointed</dt>
           <dd class="govuk-summary-list__value">{{ assessor.dateAppointedDisplay or 'Not provided' }}</dd>
         </div>
+        </dl>
         {% endfor %}
-      </dl>
-      {% endif %}
+{% endif %}
 <p>
   <a class="govuk-link" href="/projects/back-office/manage/GW3/v5/additional-contact">Add assessor</a>
 </p>
 
-<h2 class="govuk-heading-l">Submission{% if isResubmissionRequired %} 1{% endif %}</h2>
+<h2 class="govuk-heading-l">Submissions</h2>
+{% if submission1DocumentsCount > 0 %}<h4 class="govuk-heading-m">Submission 1</h4>{% endif %}
     <div class="govuk-summary-list govuk-summary-list-timetable">
       <div class="govuk-summary-list__row">
         <div class="govuk-summary-list__key">Documents</div>
@@ -116,7 +116,7 @@ Gateway 3 overview {{ serviceName }}
           {% if gateway3OverviewState == 'initial' %}
             
           {% else %}
-            <a class="govuk-link" href="/projects/back-office/manage/GW3/v5/gateway-3-submission-1-documents">{{ 'View' if submission1Decision and submission1Decision != '-' else 'Review' }}</a>
+            <a class="govuk-link" href="/projects/back-office/manage/GW3/v5/gateway-3-submission-1-documents">{{ 'View' if submission1Decision and submission1Decision != '-' else 'View' }}</a>
           {% endif %}
         </div>
       </div>
@@ -132,11 +132,11 @@ Gateway 3 overview {{ serviceName }}
       {% if submission1DecisionIssued %}
       <div class="govuk-summary-list__row">
         <div class="govuk-summary-list__key">Report</div>
-        <div class="govuk-summary-list__value">{% if submission1ReportStoredFilename %}<a class="govuk-link" href="{{ submission1ReportHref }}">View report</a>{% else %}Not provided{% endif %}</div>
+        <div class="govuk-summary-list__value">{% if submission1ReportStoredFilename %}<a class="govuk-link" href="{{ submission1ReportHref }}">{{ 'View submission 1 report' if isResubmissionRequired else 'View report' }}</a>{% else %}Not provided{% endif %}</div>
         <div class="govuk-summary-list__actions"><a class="govuk-link" href="/projects/back-office/manage/GW3/v5/gateway-3-report/manage?submissionVersion=1">Manage<span class="govuk-visually-hidden"> submission 1 report</span></a></div>
       </div>
       <div class="govuk-summary-list__row">
-        <div class="govuk-summary-list__key">{{ 'Issued on' if (submission1Decision | lower) == 'ready' else 'Issued on' }}</div>
+        <div class="govuk-summary-list__key">{{ 'Issued on' if (submission1Decision | lower) == 'ready' else 'Issued' }}</div>
         <div class="govuk-summary-list__value">{{ submission1DecisionDate }}</div>
       </div>
       {% endif %}
@@ -144,7 +144,7 @@ Gateway 3 overview {{ serviceName }}
     
 
     {% if isResubmissionRequired %}
-    <h2 class="govuk-heading-l">Submission 2</h2>
+    <h4 class="govuk-heading-m">Submission 2</h4>
     <div class="govuk-summary-list govuk-summary-list-timetable">
       <div class="govuk-summary-list__row">
         <div class="govuk-summary-list__key">Documents</div>
@@ -157,7 +157,7 @@ Gateway 3 overview {{ serviceName }}
         </div>
         <div class="govuk-summary-list__actions">
           {% if not isResubmissionNoDocs %}
-            <a class="govuk-link" href="/projects/back-office/manage/GW3/v5/gateway-3-submission-2-documents">{{ 'View' if submission2Decision and submission2Decision != '-' else 'Review' }}</a>
+            <a class="govuk-link" href="/projects/back-office/manage/GW3/v5/gateway-3-submission-2-documents">{{ 'View' if submission2Decision and submission2Decision != '-' else 'View' }}</a>
           {% endif %}
         </div>
       </div>
@@ -173,7 +173,7 @@ Gateway 3 overview {{ serviceName }}
       {% if submission2DecisionIssued %}
       <div class="govuk-summary-list__row">
         <div class="govuk-summary-list__key">Report</div>
-        <div class="govuk-summary-list__value">{% if submission2ReportStoredFilename %}<a class="govuk-link" href="{{ submission2ReportHref }}">View report</a>{% else %}Not provided{% endif %}</div>
+        <div class="govuk-summary-list__value">{% if submission2ReportStoredFilename %}<a class="govuk-link" href="{{ submission2ReportHref }}">View submission 2 report</a>{% else %}Not provided{% endif %}</div>
         <div class="govuk-summary-list__actions"><a class="govuk-link" href="/projects/back-office/manage/GW3/v5/gateway-3-report/manage?submissionVersion=2">Manage<span class="govuk-visually-hidden"> submission 2 report</span></a></div>
       </div>
       <div class="govuk-summary-list__row">
@@ -185,7 +185,7 @@ Gateway 3 overview {{ serviceName }}
     {% endif %}
 
     {% if isSubmission3Required %}
-    <h2 class="govuk-heading-l">Submission 3</h2>
+    {% if submission3DocumentsCount > 0 %}<h4 class="govuk-heading-m">Submission 3</h4>{% endif %}
     <div class="govuk-summary-list govuk-summary-list-timetable">
       <div class="govuk-summary-list__row">
         <div class="govuk-summary-list__key">Documents</div>
@@ -202,11 +202,11 @@ Gateway 3 overview {{ serviceName }}
       {% if submission3DecisionIssued %}
       <div class="govuk-summary-list__row">
         <div class="govuk-summary-list__key">Report</div>
-        <div class="govuk-summary-list__value">{% if submission3ReportStoredFilename %}<a class="govuk-link" href="{{ submission3ReportHref }}">View report</a>{% else %}Not provided{% endif %}</div>
+        <div class="govuk-summary-list__value">{% if submission3ReportStoredFilename %}<a class="govuk-link" href="{{ submission3ReportHref }}">View submission 3 report</a>{% else %}Not provided{% endif %}</div>
         <div class="govuk-summary-list__actions"><a class="govuk-link" href="/projects/back-office/manage/GW3/v5/gateway-3-report/manage?submissionVersion=3">Manage<span class="govuk-visually-hidden"> submission 3 report</span></a></div>
       </div>
       <div class="govuk-summary-list__row">
-        <div class="govuk-summary-list__key">Issued on</div>
+        <div class="govuk-summary-list__key">Issued</div>
         <div class="govuk-summary-list__value">{{ submission3DecisionDate }}</div>
       </div>
       {% endif %}

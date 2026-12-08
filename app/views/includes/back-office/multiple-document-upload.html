@@ -1,3 +1,13 @@
+{% if uploadMissingError %}
+<div class="govuk-error-summary" id="upload-missing-summary" data-module="govuk-error-summary" role="alert" aria-labelledby="upload-error-summary-title" tabindex="-1">
+  <h2 class="govuk-error-summary__title" id="upload-error-summary-title">There is a problem</h2>
+  <div class="govuk-error-summary__body">
+    <ul class="govuk-list govuk-error-summary__list">
+      <li><a href="#documents">Select a document to upload</a></li>
+    </ul>
+  </div>
+</div>
+{% endif %}
 <!-- Dashed box upload area -->
 <div class="moj-multi-file-upload__upload"
   style="border: 2px dashed #b1b4b6;padding-left: 16px; padding-top: 60px; padding-bottom: 60px; align-items: center; background-color: #ffffff; margin-bottom: 30px; display: flex;">
@@ -11,12 +21,16 @@
       id="documents"
       type="file"
       multiple
+      {% if uploadMissingError or showUploadError %}aria-describedby="upload-missing-error" aria-invalid="true"{% endif %}
       style="position: absolute; left: -9999px;">
   </div>
 </div>
 <!-- End dashed box upload area -->
 
 <div class="govuk-form-group" id="filesTableGroup">
+  {% if uploadMissingError %}
+  <p class="govuk-error-message" id="upload-missing-error"><span class="govuk-visually-hidden">Error:</span> Select a document to upload</p>
+  {% endif %}
   <p class="govuk-error-message" id="filesTableError" style="display: none;">
     <span class="govuk-visually-hidden">Error:</span> Wait for all files to finish uploading
   </p>

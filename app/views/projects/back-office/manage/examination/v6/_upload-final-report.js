@@ -32,12 +32,14 @@ function saveDocuments(req, documents) {
 router.get('/upload/final-report/upload-bo', (req, res) => {
   res.render('projects/back-office/manage/examination/v6/upload/final-report/upload-bo', {
     caseRef: req.session.currentCaseRef || '',
-    uploadedDocuments: getDocuments(req)
+    uploadedDocuments: getDocuments(req),
+    uploadMissingError: req.query.uploadError === '1'
   });
 });
 
 router.post('/upload/final-report/upload-bo', (req, res) => {
-  req.session.save(() => res.redirect(`${req.baseUrl}/upload/final-report/check-answers`));
+  const hasDocuments = getFileData(req).length || getDocuments(req).length;
+  req.session.save(() => res.redirect(hasDocuments ? `${req.baseUrl}/upload/final-report/check-answers` : `${req.baseUrl}/upload/final-report/upload-bo?uploadError=1`));
 });
 
 router.get('/upload/final-report/check-answers', (req, res) => {

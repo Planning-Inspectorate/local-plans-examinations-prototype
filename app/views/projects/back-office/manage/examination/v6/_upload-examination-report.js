@@ -34,13 +34,15 @@ function saveDocuments(req, documents) {
 router.get('/upload/examination-report/upload-bo', (req, res) => {
   res.render('projects/back-office/manage/examination/v6/upload/examination-report/upload-bo', {
     caseRef: req.session.data?.currentCaseRef || req.session.currentCaseRef || '',
-    uploadedDocuments: getDocuments(req)
+    uploadedDocuments: getDocuments(req),
+    uploadMissingError: req.query.uploadError === '1'
   });
 });
 
 router.post('/upload/examination-report/upload-bo', (req, res) => {
+  const hasDocuments = getFileData(req).length || getDocuments(req).length;
   req.session.save(() => {
-    res.redirect(`${req.baseUrl}/upload/examination-report/check-answers`);
+    res.redirect(hasDocuments ? `${req.baseUrl}/upload/examination-report/check-answers` : `${req.baseUrl}/upload/examination-report/upload-bo?uploadError=1`);
   });
 });
 
