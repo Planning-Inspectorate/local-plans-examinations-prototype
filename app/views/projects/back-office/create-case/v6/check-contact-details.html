@@ -1,4 +1,5 @@
 {% extends "layouts/back-office.html" %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
 {% block pageTitle %}
   Check contact details – {{ serviceName }}
@@ -13,26 +14,28 @@
 
 {% block content %}
 {% set summaryRowsHtml %}
+  {% set contactNumber = 0 %}
   {%- if mainContact -%}
+    {% set contactNumber = 1 %}
     {% set mainContactLabel = (mainContact.firstName ~ ' ' ~ mainContact.lastName) | trim %}
     {% if not mainContactLabel %}
       {% set mainContactLabel = mainContact.email or 'main contact' %}
     {% endif %}
     <div class="govuk-summary-list__row">
-      <div class="govuk-summary-list__key">Main contact</div>
+      <div class="govuk-summary-list__key">Contact 1<br><br><strong class="govuk-tag govuk-tag--grey">Main contact</strong></div>
       <div class="govuk-summary-list__value">
         {{ mainContact.firstName }} {{ mainContact.lastName }}<br>
         {{ mainContact.email }}<br>
         {% if mainContact.phone %}{{ mainContact.phone }}<br>{% endif %}
         {{ mainContact.organisation }}
       </div>
-      <div class="govuk-summary-list__actions app-contact-actions">
+      <div class="govuk-summary-list__actions app-contact-actions app-contact-actions--right">
         <ul class="govuk-summary-list__actions-list">
           <li class="govuk-summary-list__actions-list-item">
-              <a class="govuk-link" href="/projects/back-office/create-case/v6/remove-contact-details-page?type=main">Remove<span class="govuk-visually-hidden">&nbsp;{{ mainContactLabel }}&nbsp;from the list</span></a>
+              <a class="govuk-link" href="/projects/back-office/create-case/v6/remove-contact-details-page?type=main{% if fromCheckAnswers %}&amp;returnTo=check-answers{% endif %}">Remove<span class="govuk-visually-hidden">&nbsp;{{ mainContactLabel }}&nbsp;from the list</span></a>
           </li>
           <li class="govuk-summary-list__actions-list-item">
-            <a class="govuk-link" href="/projects/back-office/create-case/v6/main-contact?edit=true&from=check-contact-details">Change<span class="govuk-visually-hidden">{{ mainContactLabel }}</span></a>
+            <a class="govuk-link" href="/projects/back-office/create-case/v6/main-contact?edit=true&amp;from=check-contact-details{% if fromCheckAnswers %}&amp;returnTo=check-answers{% endif %}">Change<span class="govuk-visually-hidden">{{ mainContactLabel }}</span></a>
           </li>
         </ul>
       </div>
@@ -41,25 +44,26 @@
   {%- if contacts -%}
     {%- for contact in contacts -%}
       {%- if contact.firstName or contact.lastName or contact.email -%}
+        {% set contactNumber = contactNumber + 1 %}
         {% set contactLabel = (contact.firstName ~ ' ' ~ contact.lastName) | trim %}
         {% if not contactLabel %}
           {% set contactLabel = contact.email or ('contact ' ~ loop.index) %}
         {% endif %}
         <div class="govuk-summary-list__row">
-          <div class="govuk-summary-list__key" ><span class="govuk-visually-hidden">Contact</span></div>
+          <div class="govuk-summary-list__key">Contact {{ contactNumber }}{% if contactNumber == 1 %}<br><strong class="govuk-tag govuk-tag--grey">Main</strong>{% endif %}</div>
           <div class="govuk-summary-list__value">
             {{ contact.firstName }} {{ contact.lastName }}<br>
             {{ contact.email }}<br>
             {% if contact.phone %}{{ contact.phone }}<br>{% endif %}
             {{ contact.organisation or 'Not provided' }}
           </div>
-          <div class="govuk-summary-list__actions app-contact-actions">
+          <div class="govuk-summary-list__actions app-contact-actions app-contact-actions--right">
             <ul class="govuk-summary-list__actions-list">
               <li class="govuk-summary-list__actions-list-item">
-                <a class="govuk-link" href="/projects/back-office/create-case/v6/remove-contact-details-page?edit={{ loop.index0 }}">Remove<span class="govuk-visually-hidden"> {{ contactLabel }} from the list</span></a>
+                <a class="govuk-link" href="/projects/back-office/create-case/v6/remove-contact-details-page?edit={{ loop.index0 }}{% if fromCheckAnswers %}&amp;returnTo=check-answers{% endif %}">Remove<span class="govuk-visually-hidden"> {{ contactLabel }} from the list</span></a>
               </li>
               <li class="govuk-summary-list__actions-list-item">
-                <a class="govuk-link" href="/projects/back-office/create-case/v6/additional-contact?edit={{ loop.index0 }}&from=check-contact-details">Change<span class="govuk-visually-hidden"> {{ contactLabel }}</span></a>
+                <a class="govuk-link" href="/projects/back-office/create-case/v6/additional-contact?edit={{ loop.index0 }}&amp;from=check-contact-details{% if fromCheckAnswers %}&amp;returnTo=check-answers{% endif %}">Change<span class="govuk-visually-hidden"> {{ contactLabel }}</span></a>
               </li>
             </ul>
           </div>
@@ -69,21 +73,39 @@
   {%- endif -%}
 {% endset %}
 
-<h1 class="govuk-heading-l">Check contact details</h1>
+{% if error %}
+  {{ govukErrorSummary({
+    titleText: "There is a problem",
+    errorList: [{ text: error, href: "#add-contact" }]
+  }) }}
+{% endif %}
 
-<div class="govuk-summary-list">{{ summaryRowsHtml | safe }}</div>
+<h1 class="govuk-heading-l">Contacts</h1>
+
+{% if contactCount %}
+  <div class="govuk-summary-list">{{ summaryRowsHtml | safe }}</div>
+{% else %}
+  <p class="govuk-body">No contacts added</p>
+{% endif %}
 
 {% if contactCount > 1 %}
   <p class="govuk-!-margin-bottom-2">
-    <a href="/projects/back-office/create-case/v6/change-main-contact" class="govuk-link">Change main contact</a>
+    <a href="/projects/back-office/create-case/v6/change-main-contact{% if fromCheckAnswers %}?returnTo=check-answers{% endif %}" class="govuk-link">Change main contact</a>
   </p>
 {% endif %}
 
-<p>
-  <a href="/projects/back-office/create-case/v6/additional-contact?from=check-contact-details" class="govuk-link">Add a contact</a>
-</p>
+<div class="govuk-form-group{% if error %} govuk-form-group--error{% endif %}">
+  {% if error %}<p class="govuk-error-message" id="contact-error"><span class="govuk-visually-hidden">Error:</span> {{ error }}</p>{% endif %}
+  <a id="add-contact" href="/projects/back-office/create-case/v6/additional-contact?from=check-contact-details{% if fromCheckAnswers %}&amp;returnTo=check-answers{% endif %}" class="govuk-link govuk-!-font-size-19"{% if error %} aria-describedby="contact-error"{% endif %}>Add contact</a>
+</div>
 
-<a href="/projects/back-office/create-case/v6/enter-key-dates" class="govuk-button">Continue<span class="govuk-visually-hidden"> to key dates</span></a>
+<form method="post" action="/projects/back-office/create-case/v6/check-contact-details">
+  {% if fromCheckAnswers %}<input type="hidden" name="from" value="check-answers">{% endif %}
+  <div class="govuk-button-group">
+    <button class="govuk-button" type="submit">{{ 'Save and return' if fromCheckAnswers else 'Continue' }}<span class="govuk-visually-hidden"> to {{ 'check answers' if fromCheckAnswers else 'key dates' }}</span></button>
+    <a href="/projects/back-office/create-case/v6/{{ 'check-answers' if fromCheckAnswers else 'cancel' }}" class="govuk-link">Cancel</a>
+  </div>
+</form>
 {% endblock %}
 
 {% block footer %}

@@ -45,7 +45,7 @@
       <div class="govuk-button-group">
          {% if isEdit %}
         {{ govukButton({
-          text: "Save and continue"
+          text: "Save and return"
         }) }}
         {% else %}
         {{ govukButton({
@@ -53,9 +53,7 @@
         }) }}
         {% endif %}
         
-        {% if isEdit %}
-        <a href="/projects/back-office/create-case/v6/check-answers" class="govuk-link">Cancel</a>
-        {% endif %}
+        <a href="/projects/back-office/create-case/v6/{{ 'check-answers' if isEdit else 'cancel' }}" class="govuk-link">Cancel</a>
       </div>
 
       </form>

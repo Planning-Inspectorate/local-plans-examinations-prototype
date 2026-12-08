@@ -12,7 +12,7 @@
 {% block content %}
 {% set displayPlanType = 'Local plan' if planType == 'local-plan' else planType %}
   <form method="post" action="/projects/back-office/create-case/v6/check-answers">
-<h1 class="govuk-heading-l">Check your answers</h1> 
+<h1 class="govuk-heading-l">Check details and notify</h1> 
       <!-- Overview summary card -->
       <div class="govuk-summary-card" id="overview">
         <div class="govuk-summary-card__title-wrapper">
@@ -35,17 +35,19 @@
               </dd>
             </div>
             {% if lpas and lpas.length > 0 %}
-              {% set showLpaIndex = lpas.length > 1 %}
-              {% for lpa in lpas %}
-                <div class="govuk-summary-list__row">
-                  <dt class="govuk-summary-list__key">Planning authority{% if showLpaIndex %} {{ loop.index }}{% endif %}</dt>
-                  <dd class="govuk-summary-list__value">{{ lpa }}</dd>
-                  <dd class="govuk-summary-list__actions">
-                    <a class="govuk-link" href="/projects/back-office/create-case/v6/3-select-LPA?edit=true&index={{ loop.index0 }}">Change<span class="govuk-visually-hidden"> Local Planning Authority{% if showLpaIndex %} {{ loop.index }}{% endif %}</span></a>
-                  </dd>
-                </div>
-                
-              {% endfor %}
+              <div class="govuk-summary-list__row">
+                <dt class="govuk-summary-list__key">Planning authorities</dt>
+                <dd class="govuk-summary-list__value">
+                  <ul class="govuk-list govuk-list--bullet">
+                    {% for lpa in lpas %}
+                      <li>{{ lpa }}</li>
+                    {% endfor %}
+                  </ul>
+                </dd>
+                <dd class="govuk-summary-list__actions">
+                  <a class="govuk-link" href="/projects/back-office/create-case/v6/check-lpa?from=check-answers">Change<span class="govuk-visually-hidden"> planning authorities</span></a>
+                </dd>
+              </div>
             {% else %}
               <div class="govuk-summary-list__row">
                 <dt class="govuk-summary-list__key">Planning authority</dt>
@@ -71,63 +73,41 @@
           <h2 class="govuk-summary-card__title">Contacts</h2>
         </div>
         <div class="govuk-summary-card__content">
-            {% set totalContacts = (1 if mainContact else 0) + (contacts.length if contacts else 0) %}
           <dl class="govuk-summary-list">
-            {% if mainContact %}
-              {% set mainContactLabel = (mainContact.firstName ~ ' ' ~ mainContact.lastName) | trim %}
-              {% if not mainContactLabel %}
-                {% set mainContactLabel = mainContact.email or 'main contact' %}
-              {% endif %}
-              <div class="govuk-summary-list__row">
-                <dt class="govuk-summary-list__key">Main contact</dt>
-                <dd class="govuk-summary-list__value">
-                  {{ mainContact.firstName }} {{ mainContact.lastName }}<br>
-                  {{ mainContact.email }}<br>
-                  {% if mainContact.phone %}{{ mainContact.phone }}<br>{% endif %}
-                 {{ mainContact.organisation }}
-                </dd>
-                <dd class="govuk-summary-list__actions">
-                  <ul class="govuk-summary-list__actions-list">
-                    <li class="govuk-summary-list__actions-list-item">
-                      <a class="govuk-link" href="/projects/back-office/create-case/v6/main-contact?edit=true">Change<span class="govuk-visually-hidden"> {{ mainContactLabel }}</span></a>
-                    </li>
-                  </ul>
-                </dd>
-              </div>
-            {% endif %}
-
-            {% if contacts %}
-              {% for contact in contacts %}
-                {% if contact.firstName or contact.lastName or contact.email %}
-                {% set contactLabel = (contact.firstName ~ ' ' ~ contact.lastName) | trim %}
-                {% if not contactLabel %}
-                  {% set contactLabel = contact.email or ('contact ' ~ loop.index) %}
-                {% endif %}
-                <div class="govuk-summary-list__row">
-                  <div class="govuk-summary-list__key" ><span class="govuk-visually-hidden">Main contact</span></div>
-                  <dd class="govuk-summary-list__value">
-                    {{ contact.firstName }} {{ contact.lastName }}<br>
-                    {{ contact.email }}<br>
-                    {% if contact.phone %}{{ contact.phone }}<br>{% endif %}
-                 {{ contact.organisation }}
-                  </dd>
-                  <dd class="govuk-summary-list__actions">
-                    <ul class="govuk-summary-list__actions-list">
-                      <li class="govuk-summary-list__actions-list-item">
-                        <a class="govuk-link" href="/projects/back-office/create-case/v6/additional-contact?edit={{ loop.index0 }}&from=check-answers">Change<span class="govuk-visually-hidden"> {{ contactLabel }}</span></a>
+            <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key">Contacts</dt>
+              <dd class="govuk-summary-list__value">
+                {% if mainContact or (contacts and contacts.length) %}
+                  <ul class="govuk-list govuk-list--bullet">
+                    {% if mainContact %}
+                      <li>
+                        {{ mainContact.firstName }} {{ mainContact.lastName }}<br>
+                        {{ mainContact.email }}<br>
+                        {% if mainContact.phone %}{{ mainContact.phone }}<br>{% endif %}
+                        {{ mainContact.organisation }}
+                        <br><strong>(Main contact)</strong><br>
                       </li>
-                    </ul>
-                  </dd>
-                </div>
+                    {% endif %}
+                    {% for contact in contacts %}
+                      {% if contact.firstName or contact.lastName or contact.email %}
+                        <li>
+                          {{ contact.firstName }} {{ contact.lastName }}<br>
+                          {{ contact.email }}<br>
+                          {% if contact.phone %}{{ contact.phone }}<br>{% endif %}
+                          {{ contact.organisation }}
+                        </li>
+                      {% endif %}
+                    {% endfor %}
+                  </ul>
+                {% else %}
+                  Not provided
                 {% endif %}
-              {% endfor %}
-            {% endif %}
+              </dd>
+              <dd class="govuk-summary-list__actions">
+                <a class="govuk-link" href="/projects/back-office/create-case/v6/check-contact-details?from=check-answers">Change<span class="govuk-visually-hidden"> contacts</span></a>
+              </dd>
+            </div>
           </dl>
-          {% if totalContacts > 1 %}
-            <p class="govuk-!-margin-bottom-0">
-              <a class="govuk-link" href="/projects/back-office/create-case/v6/change-main-contact?from=check-answers">Change main contact</a>
-            </p>
-          {% endif %}
         </div>
       </div>
       <!-- Dates summary card -->
@@ -138,7 +118,7 @@
         <div class="govuk-summary-card__content">
           <dl class="govuk-summary-list">
             <div class="govuk-summary-list__row">
-              <dt class="govuk-summary-list__key">Notice of intention to commence local plan preparation</dt>
+              <dt class="govuk-summary-list__key">Notice of intention to commence published</dt>
               <dd class="govuk-summary-list__value">{{ noticeOfIntentionDate or 'Not provided' }}</dd>
               <dd class="govuk-summary-list__actions">
                 <a class="govuk-link" href="/projects/back-office/create-case/v6/enter-key-dates?edit=true">Change<span class="govuk-visually-hidden"> Notice of Intention date</span></a>
@@ -176,9 +156,14 @@
         </div>
       </div>
 
-      <button type="submit" class="govuk-button" data-module="govuk-button" data-govuk-button-init="">
-        Submit case
-      </button>
+      <p class="govuk-body">We'll let all planning authority contacts know that they can now access the service.</p>
+
+      <div class="govuk-button-group">
+        <button type="submit" class="govuk-button" data-module="govuk-button" data-govuk-button-init="">
+          Confirm and notify
+        </button>
+        <a href="/projects/back-office/create-case/v6/cancel" class="govuk-link">Cancel</a>
+      </div>
     </form>
 {% endblock %}
 {% block footer %}

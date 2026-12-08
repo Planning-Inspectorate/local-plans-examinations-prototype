@@ -23,7 +23,7 @@
     {% if error %}
       {{ govukErrorSummary({
         titleText: "There is a problem",
-        errorList: [{ text: error, href: "#addAnotherLPA" }]
+        errorList: [{ text: error, href: "#add-planning-authority" }]
       }) }}
     {% endif %}
 
@@ -37,22 +37,29 @@
             <div class="govuk-summary-list__value">{{ lpa }}</div>
             <div class="govuk-summary-list__actions app-lpa-actions">
               {% if lpas.length > 1 %}
-                <a class="govuk-link" href="/projects/back-office/create-case/v6/remove-LPA?index={{ loop.index0 }}">Remove<span class="govuk-visually-hidden"> planning authority {{ loop.index }}</span></a>
+                <a class="govuk-link" href="/projects/back-office/create-case/v6/remove-LPA?index={{ loop.index0 }}{% if fromCheckAnswers %}&amp;from=check-answers{% endif %}">Remove<span class="govuk-visually-hidden"> planning authority {{ loop.index }}</span></a>
                 <span aria-hidden="true"> | </span>
               {% endif %}
-              <a class="govuk-link" href="/projects/back-office/create-case/v6/3-select-LPA?edit=true&amp;index={{ loop.index0 }}&amp;returnUrl=/projects/back-office/create-case/v6/check-lpa">Change<span class="govuk-visually-hidden"> planning authority {{ loop.index }}</span></a>
+              <a class="govuk-link" href="/projects/back-office/create-case/v6/3-select-LPA?edit=true&amp;index={{ loop.index0 }}&amp;returnUrl=/projects/back-office/create-case/v6/check-lpa{% if fromCheckAnswers %}%3Ffrom%3Dcheck-answers{% endif %}">Change<span class="govuk-visually-hidden"> planning authority {{ loop.index }}</span></a>
             </div>
           </div>
         {% endfor %}
       </div>
+    {% else %}
+      <p class="govuk-body">No planning authorities added</p>
     {% endif %}
 
-    <p>
-      <a href="/projects/back-office/create-case/v6/additional-LPA" class="govuk-link">Add a planning authority</a>
-    </p>
+    <div class="govuk-form-group{% if error %} govuk-form-group--error{% endif %}">
+      {% if error %}<p class="govuk-error-message" id="planning-authority-error"><span class="govuk-visually-hidden">Error:</span> {{ error }}</p>{% endif %}
+      <a id="add-planning-authority" href="/projects/back-office/create-case/v6/additional-LPA{% if fromCheckAnswers %}?from=check-answers{% endif %}" class="govuk-link govuk-!-font-size-19"{% if error %} aria-describedby="planning-authority-error"{% endif %}>Add planning authority</a>
+    </div>
 
     <form method="post" action="/projects/back-office/create-case/v6/check-lpa">
-      <button class="govuk-button" type="submit">Continue</button>
+      {% if fromCheckAnswers %}<input type="hidden" name="from" value="check-answers">{% endif %}
+      <div class="govuk-button-group">
+        <button class="govuk-button" type="submit">{{ 'Save and return' if fromCheckAnswers else 'Continue' }}</button>
+        <a href="/projects/back-office/create-case/v6/{{ 'check-answers' if fromCheckAnswers else 'cancel' }}" class="govuk-link">Cancel</a>
+      </div>
     </form>
   </div>
 </div>

@@ -17,22 +17,22 @@
     
 <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-        <h1 class="govuk-heading-l">{% if isEdit %}Plan timetable{% else %}Plan timetable{% endif %}</h1>
+        {% if errorList and errorList.length %}
+            {{ govukErrorSummary({
+                titleText: "There is a problem",
+                errorList: errorList
+            }) }}
+        {% endif %}
 
-              {#  {% if errorList and errorList.length %}
-                    {{ govukErrorSummary({
-                        titleText: "There is a problem",
-                        errorList: errorList
-                    }) }}
-                {% endif %} #}
+        <h1 class="govuk-heading-l">{% if isEdit %}Plan timetable{% else %}Plan timetable{% endif %}</h1>
 
         <form class="form" method="post" action="/projects/back-office/create-case/v6/enter-key-dates">
             <input type="hidden" name="isEdit" value="{{ isEdit }}">
             
-            {% set noticeOfIntentionParts = noticeOfIntentionDate.split('/') if noticeOfIntentionDate else ['', '', ''] %}
+            {% set noticeOfIntentionParts = dateParts.noticeOfIntentionDate %}
                         <div class="govuk-form-group govuk-!-margin-bottom-6 {% if errors and errors.noticeOfIntentionDate %}govuk-form-group--error{% endif %}">
                         <fieldset class="govuk-fieldset" role="group" aria-describedby="notice-of-intention-hint{% if errors and errors.noticeOfIntentionDate %} notice-of-intention-error{% endif %}">
-                <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Notice of intention to commence local plan preparation</legend>
+                <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Notice of intention to commence published</legend>
                                 <div id="notice-of-intention-hint" class="govuk-hint">For example, 27 3 2007</div>
                                 {% if errors and errors.noticeOfIntentionDate %}
                                     <p id="notice-of-intention-error" class="govuk-error-message">
@@ -62,7 +62,7 @@
             </fieldset>
                         </div>
             
-            {% set gateway1Parts = gateway1Date.split('/') if gateway1Date else ['', '', ''] %}
+            {% set gateway1Parts = dateParts.gateway1Date %}
                         <div class="govuk-form-group govuk-!-margin-bottom-6 {% if errors and errors.gateway1Date %}govuk-form-group--error{% endif %}">
                         <fieldset class="govuk-fieldset" role="group" {% if errors and errors.gateway1Date %}aria-describedby="gateway-1-error"{% endif %}>
                 <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">GW1 submission expected (optional)</legend>
@@ -94,7 +94,7 @@
             </fieldset>
                         </div>
             
-            {% set gateway2Parts = gateway2Date.split('/') if gateway2Date else ['', '', ''] %}
+            {% set gateway2Parts = dateParts.gateway2Date %}
                         <div class="govuk-form-group govuk-!-margin-bottom-6 {% if errors and errors.gateway2Date %}govuk-form-group--error{% endif %}">
                         <fieldset class="govuk-fieldset" role="group" {% if errors and errors.gateway2Date %}aria-describedby="gateway-2-error"{% endif %}>
                 <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">GW2 submission expected (optional)</legend>
@@ -126,7 +126,7 @@
             </fieldset>
                         </div>
             
-            {% set gateway3Parts = gateway3Date.split('/') if gateway3Date else ['', '', ''] %}
+            {% set gateway3Parts = dateParts.gateway3Date %}
                         <div class="govuk-form-group govuk-!-margin-bottom-6 {% if errors and errors.gateway3Date %}govuk-form-group--error{% endif %}">
                         <fieldset class="govuk-fieldset" role="group" {% if errors and errors.gateway3Date %}aria-describedby="gateway-3-error"{% endif %}>
                 <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">GW3 submission expected (optional)</legend>
@@ -158,7 +158,7 @@
             </fieldset>
                         </div>
             
-            {% set submissionParts = submissionDate.split('/') if submissionDate else ['', '', ''] %}
+            {% set submissionParts = dateParts.submissionDate %}
                         <div class="govuk-form-group govuk-!-margin-bottom-6 {% if errors and errors.submissionDate %}govuk-form-group--error{% endif %}">
                         <fieldset class="govuk-fieldset" role="group" {% if errors and errors.submissionDate %}aria-describedby="submission-error"{% endif %}>
                 <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Examination submission expected (optional)</legend>
@@ -193,7 +193,7 @@
             <div class="govuk-button-group">
                  {% if isEdit %}
                 {{ govukButton({
-                text: "Save and continue"
+                text: "Save and return"
                 }) }}
                 {% else %}
                 {{ govukButton({
@@ -201,9 +201,7 @@
                 }) }}
                 {% endif %}
                 
-                {% if isEdit %}
-                <a href="/projects/back-office/create-case/v6/check-answers" class="govuk-link">Cancel</a>
-                {% endif %}
+                <a href="/projects/back-office/create-case/v6/{{ 'check-answers' if isEdit else 'cancel' }}" class="govuk-link">Cancel</a>
             </div>
         </form>
     </div>

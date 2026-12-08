@@ -129,6 +129,17 @@ test('report-issued overview shows the status without a secondary outcome tag', 
   }
 });
 
+test('hearing start times show am or pm without changing saved times', () => {
+  const session = newSession();
+  const times = ['00:00', '09:05', '12:00', '13:30', '23:59', '9:5', '-', '9:00 am', '24:00'];
+  session.hearings = times.map(time => ({ time }));
+  const overview = request(router, session, 'GET', '/examination').values;
+  assert.deepEqual(Array.from(overview.hearings, hearing => hearing.startTimeDisplay), [
+    '12:00am', '9:05am', '12:00pm', '1:30pm', '11:59pm', '9:05am', '-', '9:00am', '24:00'
+  ]);
+  assert.deepEqual(session.hearings.map(hearing => hearing.time), times);
+});
+
 test('both examination outcome forms use the requested selection error', () => {
   for (const url of ['/sound-unsound', '/final-report/sound-unsound']) {
     const session = newSession();

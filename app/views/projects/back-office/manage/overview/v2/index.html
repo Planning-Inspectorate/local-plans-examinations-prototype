@@ -137,6 +137,7 @@ Plan overview – {{ serviceName }}
     </div>
   </div>
 
+  <h3 class="govuk-heading-s">Plan details</h3>
   <dl class="govuk-summary-list govuk-summary-list-timetable">
         <div class="govuk-summary-list__row">
           <dt class="govuk-summary-list__key">Title</dt>
@@ -217,7 +218,7 @@ Plan overview – {{ serviceName }}
       </dl>
 
 
-      <h2 class="govuk-heading-l">Contacts</h2>
+      <h3 class="govuk-heading-l">Contacts</h3>
       {% set hasMainContact = mainContactName or mainContactEmail or mainContactPhone or (showContactOrganisation and mainContactOrg) %}
       <dl class="govuk-summary-list govuk-summary-list-timetable">
         <div class="govuk-summary-list__row">
@@ -489,25 +490,25 @@ Plan overview – {{ serviceName }}
 
       <p><a class="govuk-link" href="/projects/back-office/manage/overview/v2/pon.html">Add purchase order number</a></p>
       <p><a class="govuk-link" href="/projects/back-office/manage/overview/v2/purchase-orders">View all purchase order numbers</a></p>-->
-      <h2 class="govuk-heading-l">Case management</h2>
+     <!--<h2 class="govuk-heading-l">Case management</h2>
       <div class="govuk-button-group">
-       <!--<form method="get" action="/projects/back-office/manage/examination/v4/withdrawn.html">
+       <form method="get" action="/projects/back-office/manage/examination/v4/withdrawn.html">
           <button type="submit" class="govuk-button govuk-button--warning">
             Withdraw case
           </button>
-        </form>-->
-        </div>
-        <form method="get" action="/projects/back-office/manage/delete-case/v2/delete-case-reason.html">
-          <input type="hidden" name="caseRef" value="{{ caseRef }}">
-          <button type="submit" class="govuk-button govuk-button--warning">
-            Delete case
-          </button>
         </form>
-      </div>
-    </div>
-  </div>
-    </div>
-  </div>
+       </div>-->
+       <form method="get" action="/projects/back-office/manage/delete-case/v2/delete-case-reason.html">
+         <input type="hidden" name="caseRef" value="{{ caseRef }}">
+         <button type="submit" class="govuk-button govuk-button--warning">
+           Delete case
+         </button>
+       </form>
+     </div>
+   </div>
+ </div>
+   </div>
+ </div>
 {% endblock %}
 {% block footer %}
  <!--{% block footerStart %}

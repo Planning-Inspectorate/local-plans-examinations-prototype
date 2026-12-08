@@ -2,6 +2,44 @@ const express = require('express');
 const router = express.Router();
 const { saveExaminationCaseState, restoreExaminationCaseState } = require('./projects/back-office/examination-case-state');
 
+const createCaseDraftFields = [
+  'caseOfficer', 'lpa', 'planTitle', 'planType', 'lpas', 'lpaRegions',
+  'mainContact', 'contacts', 'secondaryLPAContacts', 'addAnotherContact',
+  'noticeOfIntentionDate', 'gateway1Date', 'gateway2Date', 'gateway3Date', 'submissionDate'
+];
+const createCaseFormFields = [
+  'caseOfficer', 'plan-title', 'plan-type', 'otherPlanType', 'lpa', 'region',
+  'mainContactFullName', 'mainContactFirstName', 'mainContactLastName', 'mainContactEmail',
+  'mainContactPhone', 'contactOrganisation', 'firstName', 'lastName', 'email', 'phone',
+  'addAnotherContact', 'hasAdditionalLPA', 'mainContactSelection',
+  ...['notice-of-intention-date', 'gateway-1-date', 'gateway-2-date', 'gateway-3-date', 'submission-date']
+    .flatMap(prefix => ['day', 'month', 'year'].map(part => `${prefix}-${part}`))
+];
+
+function takeFields(source, fields) {
+  const saved = {};
+  for (const field of fields) {
+    if (source[field] !== undefined) saved[field] = source[field];
+    delete source[field];
+  }
+  return saved;
+}
+
+router.get('/projects/back-office/create-case/v6/cancel', (req, res, next) => {
+  const previous = req.session.createCaseV6PreviousContext;
+  takeFields(req.session, createCaseDraftFields);
+  if (req.session.data) takeFields(req.session.data, createCaseFormFields);
+  if (previous) {
+    Object.assign(req.session, previous.session);
+    if (req.session.data) Object.assign(req.session.data, previous.data);
+  }
+  delete req.session.createCaseV6PreviousContext;
+  req.session.save(error => {
+    if (error) return next(error);
+    res.redirect('/projects/back-office/create-case/v6/index');
+  });
+});
+
 // ...existing code...
 
 const REGION_OPTIONS = [
@@ -332,6 +370,12 @@ router.get('/projects/back-office/create-case/v6/load-case', (req, res) => {
 // Case officer
 router.get('/projects/back-office/create-case/v6/0-case-officer-name', (req, res) => {
   const isEdit = req.query.edit === 'true';
+  if (!isEdit && !req.session.createCaseV6PreviousContext) {
+    req.session.createCaseV6PreviousContext = {
+      session: takeFields(req.session, createCaseDraftFields),
+      data: req.session.data ? takeFields(req.session.data, createCaseFormFields) : {}
+    };
+  }
   res.render('projects/back-office/create-case/v6/0-case-officer-name', {
     caseOfficer: req.session.caseOfficer,
     lpa: req.session.lpa,
@@ -372,7 +416,8 @@ router.post('/projects/back-office/create-case/v6/1-plan-title', (req, res) => {
   if (!req.body['plan-title']) {
     return res.render('projects/back-office/create-case/v6/1-plan-title', {
       error: 'Enter a plan title',
-      planTitle: req.session.planTitle
+      planTitle: req.session.planTitle,
+      isEdit: req.body.isEdit === 'true'
     });
   }
   const isEdit = req.body.isEdit === 'true';
@@ -460,6 +505,7 @@ router.post('/projects/back-office/create-case/v6/3-select-LPA', (req, res) => {
       selectedLPA: '',
       isEdit: req.body.isEdit === 'true',
       index,
+      returnUrl: req.body.returnUrl,
       error: 'You need to add a planning authority'
     });
   }
@@ -489,38 +535,53 @@ router.post('/projects/back-office/create-case/v6/3-select-LPA', (req, res) => {
 // Check LPA list and add another when needed
 router.get('/projects/back-office/create-case/v6/check-lpa', (req, res) => {
   res.render('projects/back-office/create-case/v6/check-lpa', {
-    lpas: req.session.lpas || []
+    lpas: req.session.lpas || [],
+    fromCheckAnswers: req.query.from === 'check-answers'
   });
 });
 
 router.get('/projects/back-office/create-case/v6/remove-LPA', (req, res) => {
+  const fromCheckAnswers = req.query.from === 'check-answers';
+  const listUrl = `/projects/back-office/create-case/v6/check-lpa${fromCheckAnswers ? '?from=check-answers' : ''}`;
   const index = Number.parseInt(req.query.index, 10);
   const lpas = Array.isArray(req.session.lpas) ? req.session.lpas : [];
   if (!Number.isInteger(index) || index < 0 || index >= lpas.length || lpas.length < 2) {
-    return res.redirect('/projects/back-office/create-case/v6/check-lpa');
+    return res.redirect(listUrl);
   }
 
   res.render('projects/back-office/create-case/v6/remove-LPA-confirm', {
     lpa: lpas[index],
-    index
+    index,
+    fromCheckAnswers
   });
 });
 
 router.post('/projects/back-office/create-case/v6/remove-LPA', (req, res) => {
+  const fromCheckAnswers = req.body.from === 'check-answers';
+  const listUrl = `/projects/back-office/create-case/v6/check-lpa${fromCheckAnswers ? '?from=check-answers' : ''}`;
   const index = Number.parseInt(req.body.index, 10);
   const lpas = Array.isArray(req.session.lpas) ? req.session.lpas : [];
   if (!Number.isInteger(index) || index < 0 || index >= lpas.length || lpas.length < 2) {
-    return res.redirect('/projects/back-office/create-case/v6/check-lpa');
+    return res.redirect(listUrl);
   }
 
   const [removedLpa] = lpas.splice(index, 1);
   req.session.lpas = lpas;
   if (req.session.lpaRegions) delete req.session.lpaRegions[removedLpa];
-  req.session.save(() => res.redirect('/projects/back-office/create-case/v6/check-lpa'));
+  req.session.save(() => res.redirect(listUrl));
 });
 
 router.post('/projects/back-office/create-case/v6/check-lpa', (req, res) => {
-  res.redirect('/projects/back-office/create-case/v6/main-contact');
+  const lpas = req.session.lpas || [];
+  const fromCheckAnswers = req.body.from === 'check-answers';
+  if (!lpas.length) {
+    return res.status(400).render('projects/back-office/create-case/v6/check-lpa', {
+      lpas,
+      fromCheckAnswers,
+      error: 'Add at least 1 planning authority'
+    });
+  }
+  res.redirect(`/projects/back-office/create-case/v6/${fromCheckAnswers ? 'check-answers' : 'check-contact-details'}`);
 });
 
 // Backward-compatible alias for the previous yes/no step
@@ -543,10 +604,11 @@ router.get('/projects/back-office/create-case/v6/additional-LPA', (req, res) => 
   } catch (e) {
     lpaList = [];
   }
-  res.render('projects/back-office/create-case/v6/additional-LPA', { lpaList });
+  res.render('projects/back-office/create-case/v6/additional-LPA', { lpaList, fromCheckAnswers: req.query.from === 'check-answers' });
 });
 
 router.post('/projects/back-office/create-case/v6/additional-LPA', (req, res) => {
+  const fromCheckAnswers = req.body.from === 'check-answers';
   if (!req.body.lpa) {
     const path = require('path');
     const fs = require('fs');
@@ -560,14 +622,15 @@ router.post('/projects/back-office/create-case/v6/additional-LPA', (req, res) =>
 
     return res.render('projects/back-office/create-case/v6/additional-LPA', {
       lpaList,
+      fromCheckAnswers,
       selectedLPA: '',
-      error: 'Select the additional Local Planning Authority for this plan'
+      error: 'Select a planning authority'
     });
   }
 
   if (!req.session.lpas) req.session.lpas = [];
   req.session.lpas.push(req.body.lpa);
-  req.session.save(() => res.redirect('/projects/back-office/create-case/v6/check-lpa'));
+  req.session.save(() => res.redirect(`/projects/back-office/create-case/v6/check-lpa${fromCheckAnswers ? '?from=check-answers' : ''}`));
 });
 
 // Main contact page (single GET route, uses mainContact)
@@ -580,13 +643,16 @@ router.get('/projects/back-office/create-case/v6/main-contact', (req, res) => {
       ...mainContact,
       fullName: mainContact.fullName || [mainContact.firstName, mainContact.lastName].filter(Boolean).join(' ')
     },
-    isEdit: isEdit
+    isEdit: isEdit,
+    from: req.query.from || '',
+    returnTo: req.query.returnTo === 'check-answers' ? 'check-answers' : ''
   });
 });
 
 router.post('/projects/back-office/create-case/v6/main-contact', (req, res) => {
   const isEdit = req.body.isEdit === 'true';
   const from = req.body.from || req.query.from || '';
+  const returnTo = req.body.returnTo === 'check-answers' ? 'check-answers' : '';
   const fullName = (req.body.mainContactFullName || '').trim();
   const nameParts = fullName.split(/\s+/).filter(Boolean);
   const mainContact = {
@@ -619,6 +685,7 @@ router.post('/projects/back-office/create-case/v6/main-contact', (req, res) => {
       mainContact,
       isEdit,
       from,
+      returnTo,
       selectedOrganisation: mainContact.organisation,
       errors,
       errorList
@@ -630,7 +697,7 @@ router.post('/projects/back-office/create-case/v6/main-contact', (req, res) => {
   if (isEdit) {
     const fromPage = from || 'check-answers';
     if (fromPage === 'check-contact-details') {
-      res.redirect('/projects/back-office/create-case/v6/check-contact-details');
+      res.redirect(`/projects/back-office/create-case/v6/check-contact-details${returnTo ? '?from=check-answers' : ''}`);
     } else {
       res.redirect('/projects/back-office/create-case/v6/check-answers');
     }
@@ -653,27 +720,48 @@ router.post('/projects/back-office/create-case/v6/remove-contact', (req, res) =>
   }
   res.redirect('/projects/back-office/create-case/v6/check-contact-details');
 });
-// Check contact details page
-router.get('/projects/back-office/create-case/v6/check-contact-details', (req, res) => {
+function contactDetailsData(req) {
   const contacts = req.session.contacts || [];
   const contactCount = (req.session.mainContact ? 1 : 0)
     + contacts.filter(contact => contact && (contact.firstName || contact.lastName || contact.email)).length;
-
-  res.render('projects/back-office/create-case/v6/check-contact-details', {
+  return {
     mainContact: req.session.mainContact,
     contacts,
     addAnotherContact: req.session.addAnotherContact,
     contactCount
+  };
+}
+
+// Check contact details page
+router.get('/projects/back-office/create-case/v6/check-contact-details', (req, res) => {
+  if (!req.session.mainContact && Array.isArray(req.session.contacts)) {
+    const firstContact = req.session.contacts.findIndex(contact => contact && (contact.firstName || contact.lastName || contact.email));
+    if (firstContact !== -1) {
+      req.session.mainContact = req.session.contacts.splice(firstContact, 1)[0];
+    }
+  }
+  res.render('projects/back-office/create-case/v6/check-contact-details', {
+    ...contactDetailsData(req),
+    fromCheckAnswers: req.query.from === 'check-answers'
   });
 });
 
 router.post('/projects/back-office/create-case/v6/check-contact-details', (req, res) => {
+  const fromCheckAnswers = req.body.from === 'check-answers';
   const addAnotherContact = req.body.addAnotherContact;
   if (addAnotherContact === 'yes') {
     req.session.addAnotherContact = addAnotherContact;
     return res.redirect('/projects/back-office/create-case/v6/additional-contact?from=check-contact-details');
   }
-  res.redirect('/projects/back-office/create-case/v6/enter-key-dates');
+  const details = contactDetailsData(req);
+  if (!details.contactCount) {
+    return res.status(400).render('projects/back-office/create-case/v6/check-contact-details', {
+      ...details,
+      fromCheckAnswers,
+      error: 'Add at least 1 contact'
+    });
+  }
+  res.redirect(`/projects/back-office/create-case/v6/${fromCheckAnswers ? 'check-answers' : 'enter-key-dates'}`);
 });
 
 // Add another contact page
@@ -710,7 +798,9 @@ router.get('/projects/back-office/create-case/v6/additional-contact', (req, res)
     lpas: req.session.lpas || [],
     contact,
     editIndex,
-    fromCheckAnswers
+    fromCheckAnswers,
+    from: req.query.from || '',
+    returnTo: req.query.returnTo === 'check-answers' ? 'check-answers' : ''
   });
 });
 
@@ -719,6 +809,8 @@ router.post('/projects/back-office/create-case/v6/additional-contact', (req, res
   const fromCheckAnswers = req.body.fromCheckAnswers === 'true';
   const fromCheckContactDetails = req.query.from === 'check-contact-details' || req.body.from === 'check-contact-details';
   const from = req.body.from || req.query.from || '';
+  const returnTo = req.body.returnTo === 'check-answers' ? 'check-answers' : '';
+  const contactDetailsUrl = `/projects/back-office/create-case/v6/check-contact-details${returnTo ? '?from=check-answers' : ''}`;
 
   const contact = {
     firstName: req.body.firstName || '',
@@ -731,11 +823,11 @@ router.post('/projects/back-office/create-case/v6/additional-contact', (req, res
   const errorList = [];
 
   if (!contact.firstName) {
-    errors.firstName = 'Enter your first name';
+    errors.firstName = 'Enter a first name';
     errorList.push({ text: errors.firstName, href: '#additional-contact-first-name' });
   }
   if (!contact.lastName) {
-    errors.lastName = 'Enter your last name';
+    errors.lastName = 'Enter a last name';
     errorList.push({ text: errors.lastName, href: '#additional-contact-last-name' });
   }
   if (!contact.email) {
@@ -754,6 +846,7 @@ router.post('/projects/back-office/create-case/v6/additional-contact', (req, res
       editIndex: req.body.editIndex !== undefined ? req.body.editIndex : '',
       fromCheckAnswers,
       from,
+      returnTo,
       selectedOrganisation: contact.organisation,
       errors,
       errorList
@@ -771,7 +864,7 @@ router.post('/projects/back-office/create-case/v6/additional-contact', (req, res
     };
     
     if (fromCheckContactDetails) {
-      return res.redirect('/projects/back-office/create-case/v6/check-contact-details');
+      return res.redirect(contactDetailsUrl);
     } else {
       return res.redirect('/projects/back-office/create-case/v6/check-answers');
     }
@@ -787,7 +880,7 @@ router.post('/projects/back-office/create-case/v6/additional-contact', (req, res
     
     if (fromCheckAnswers || fromCheckContactDetails) {
       if (fromCheckContactDetails) {
-        return res.redirect('/projects/back-office/create-case/v6/check-contact-details');
+        return res.redirect(contactDetailsUrl);
       } else {
         return res.redirect('/projects/back-office/create-case/v6/check-answers');
       }
@@ -819,7 +912,8 @@ router.get('/projects/back-office/create-case/v6/remove-contact-details-page', (
   res.render('projects/back-office/create-case/v6/remove-contact-details', {
     contact,
     editIndex,
-    isMain
+    isMain,
+    returnTo: req.query.returnTo === 'check-answers' ? 'check-answers' : ''
   });
 });
 
@@ -829,8 +923,6 @@ router.post('/projects/back-office/create-case/v6/remove-contact-details-page', 
 
   if (isMain) {
     req.session.mainContact = undefined;
-    // Redirect to main contact page to force user to add a new one
-    return res.redirect('/projects/back-office/create-case/v6/main-contact');
   } else if (
     typeof editIndex !== 'undefined' &&
     req.session.contacts &&
@@ -840,12 +932,28 @@ router.post('/projects/back-office/create-case/v6/remove-contact-details-page', 
     req.session.contacts.splice(Number(editIndex), 1);
   }
 
-  res.redirect('/projects/back-office/create-case/v6/check-contact-details');
+  res.redirect(`/projects/back-office/create-case/v6/check-contact-details${req.body.returnTo === 'check-answers' ? '?from=check-answers' : ''}`);
 });
+
+const keyDateFields = [
+  ['noticeOfIntentionDate', 'notice-of-intention-date'],
+  ['gateway1Date', 'gateway-1-date'],
+  ['gateway2Date', 'gateway-2-date'],
+  ['gateway3Date', 'gateway-3-date'],
+  ['submissionDate', 'submission-date']
+];
+const keyDateMonths = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 // Enter key dates page
 router.get('/projects/back-office/create-case/v6/enter-key-dates', (req, res) => {
   const isEdit = req.query.edit === 'true';
+  const dateParts = {};
+  for (const [field] of keyDateFields) {
+    const stored = req.session[field] || '';
+    const parts = stored.includes('/') ? stored.split('/') : stored.split(' ');
+    const monthIndex = keyDateMonths.indexOf(parts[1]);
+    dateParts[field] = [parts[0] || '', monthIndex > 0 ? String(monthIndex) : (parts[1] || ''), parts[2] || ''];
+  }
   res.render('projects/back-office/create-case/v6/enter-key-dates', {
     mainContact: req.session.mainContact,
     contacts: req.session.contacts || [],
@@ -854,6 +962,7 @@ router.get('/projects/back-office/create-case/v6/enter-key-dates', (req, res) =>
     gateway2Date: req.session.gateway2Date,
     gateway3Date: req.session.gateway3Date,
     submissionDate: req.session.submissionDate,
+    dateParts,
     isEdit: isEdit
   });
 });
@@ -863,29 +972,24 @@ router.post('/projects/back-office/create-case/v6/enter-key-dates', (req, res) =
   // Helper to format date as D MMMM YYYY (GOV.UK standard)
   const formatDate = (day, month, year) => {
     if (!day || !month || !year) return '';
-    const months = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-    const monthName = months[parseInt(month, 10)] || month;
+    const monthName = keyDateMonths[parseInt(month, 10)] || month;
     return `${parseInt(day, 10)} ${monthName} ${year}`;
   };
 
-  const dateFields = [
-    ['noticeOfIntentionDate', 'notice-of-intention-date'],
-    ['gateway1Date', 'gateway-1-date'],
-    ['gateway2Date', 'gateway-2-date'],
-    ['gateway3Date', 'gateway-3-date'],
-    ['submissionDate', 'submission-date']
-  ];
   const errors = {};
-  const dateValues = {};
+  const errorList = [];
+  const dateParts = {};
 
-  dateFields.forEach(([field, prefix]) => {
+  keyDateFields.forEach(([field, prefix]) => {
     const day = req.body[`${prefix}-day`] || '';
     const month = req.body[`${prefix}-month`] || '';
     const year = req.body[`${prefix}-year`] || '';
     const hasValue = day || month || year;
-    dateValues[field] = `${day}/${month}/${year}`;
+    dateParts[field] = [day, month, year];
 
-    if (hasValue) {
+    if (!hasValue && field === 'noticeOfIntentionDate') {
+      errors[field] = 'Enter a date';
+    } else if (hasValue) {
       const date = new Date(Number(year), Number(month) - 1, Number(day));
       const validDate = /^\d{1,2}$/.test(day) && /^\d{1,2}$/.test(month) && /^\d{4}$/.test(year)
         && Number(month) >= 1 && Number(month) <= 12
@@ -898,12 +1002,14 @@ router.post('/projects/back-office/create-case/v6/enter-key-dates', (req, res) =
         errors[field] = 'Enter a valid date';
       }
     }
+    if (errors[field]) errorList.push({ text: errors[field], href: `#${prefix}-day` });
   });
 
   if (Object.keys(errors).length > 0) {
-    return res.render('projects/back-office/create-case/v6/enter-key-dates', {
-      ...dateValues,
+    return res.status(400).render('projects/back-office/create-case/v6/enter-key-dates', {
+      dateParts,
       errors,
+      errorList,
       isEdit
     });
   }
@@ -972,6 +1078,7 @@ router.post('/projects/back-office/create-case/v6/check-answers', (req, res) => 
   
   // Store the latest case reference for the confirmation page
   req.session.latestCaseRef = caseRef;
+  delete req.session.createCaseV6PreviousContext;
   
   res.redirect('/projects/back-office/create-case/v6/confirmation');
 });
@@ -1038,23 +1145,26 @@ const buildContactOptions = (mainContact, contacts = [], lpas = []) => {
 router.get('/projects/back-office/create-case/v6/change-main-contact', (req, res) => {
   const contacts = req.session.contacts || [];
   const from = req.query.from === 'check-answers' ? 'check-answers' : '';
+  const returnTo = req.query.returnTo === 'check-answers' ? 'check-answers' : '';
   if (!req.session.mainContact || contacts.length === 0) {
-    return res.redirect('/projects/back-office/create-case/v6/check-contact-details');
+    return res.redirect(`/projects/back-office/create-case/v6/check-contact-details${returnTo ? '?from=check-answers' : ''}`);
   }
 
   res.render('projects/back-office/create-case/v6/change-main-contact', {
     contactOptions: buildContactOptions(req.session.mainContact, contacts, req.session.lpas || []),
     selectedMainContact: 'main',
     error: null,
-    from
+    from,
+    returnTo
   });
 });
 
 router.post('/projects/back-office/create-case/v6/change-main-contact', (req, res) => {
   const contacts = Array.isArray(req.session.contacts) ? req.session.contacts : [];
   const from = req.body.from === 'check-answers' ? 'check-answers' : '';
+  const returnTo = req.body.returnTo === 'check-answers' ? 'check-answers' : '';
   if (!req.session.mainContact || contacts.length === 0) {
-    return res.redirect('/projects/back-office/create-case/v6/check-contact-details');
+    return res.redirect(`/projects/back-office/create-case/v6/check-contact-details${returnTo ? '?from=check-answers' : ''}`);
   }
 
   const selectedValue = req.body.mainContactSelection;
@@ -1063,7 +1173,8 @@ router.post('/projects/back-office/create-case/v6/change-main-contact', (req, re
       contactOptions: buildContactOptions(req.session.mainContact, contacts, req.session.lpas || []),
       selectedMainContact: 'main',
       error: 'Select who should be the main contact for this case',
-      from
+      from,
+      returnTo
     });
   }
 
@@ -1080,7 +1191,7 @@ router.post('/projects/back-office/create-case/v6/change-main-contact', (req, re
     }
   }
 
-  res.redirect('/projects/back-office/create-case/v6/check-contact-details');
+  res.redirect(`/projects/back-office/create-case/v6/check-contact-details${returnTo ? '?from=check-answers' : ''}`);
 });
 
 module.exports = router;

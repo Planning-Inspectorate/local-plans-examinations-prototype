@@ -27,6 +27,7 @@ Add a conrtact – {{ serviceName }}
         <input type="hidden" name="editIndex" value="{{ editIndex }}">
         <input type="hidden" name="fromCheckAnswers" value="{{ fromCheckAnswers }}">
         <input type="hidden" name="from" value="{{ from | default('') }}">
+        <input type="hidden" name="returnTo" value="{{ returnTo | default('') }}">
         <fieldset class="govuk-fieldset">
           <legend class="govuk-fieldset__legend govuk-fieldset__legend--l" isPageHeading="true">
             <h1 class="govuk-fieldset__heading">
@@ -70,7 +71,7 @@ Add a conrtact – {{ serviceName }}
         {% if lpas and lpas.length > 1 %}
           <fieldset class="govuk-fieldset {% if errors and errors.organisation %}govuk-form-group--error{% endif %}" {% if errors and errors.organisation %}aria-describedby="contact-organisation-error"{% endif %}>
             <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
-              Select a planning authority
+              Planning authority
             </legend>
             {% if errors and errors.organisation %}<p id="contact-organisation-error" class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> {{ errors.organisation }}</p>{% endif %}
             <div class="govuk-form-group {% if errors and errors.organisation %}govuk-form-group--error{% endif %}">
@@ -106,9 +107,7 @@ Add a conrtact – {{ serviceName }}
         }) }}
         {% endif %}
           
-          {% if editIndex !== '' or fromCheckAnswers %}
-          <a href="/projects/back-office/create-case/v6/check-answers" class="govuk-link">Cancel</a>
-          {% endif %}
+          <a href="/projects/back-office/create-case/v6/{{ 'check-contact-details' if from == 'check-contact-details' else ('check-answers' if editIndex !== '' or fromCheckAnswers else 'cancel') }}{% if from == 'check-contact-details' and returnTo == 'check-answers' %}?from=check-answers{% endif %}" class="govuk-link">Cancel</a>
         </div>
       </form>
     </div>

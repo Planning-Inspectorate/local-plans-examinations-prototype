@@ -22,10 +22,11 @@
     {% endif %}
 
     <form method="post" action="/projects/back-office/create-case/v6/additional-LPA">
+      {% if fromCheckAnswers %}<input type="hidden" name="from" value="check-answers">{% endif %}
       <div class="govuk-form-group {% if error %}govuk-form-group--error{% endif %}">
         <h1 class="govuk-label-wrapper">
           <label class="govuk-label govuk-label--l" for="lpa">
-            Select a planning authority
+            Select a planning authority for this plan
           </label>
         </h1>
             {% if error %}
@@ -437,7 +438,7 @@
             </select>
     </div>
 
-     <div class="govuk-form-group">
+     <div class="govuk-button-group">
          {% if isEdit %}
         {{ govukButton({
           text: "Save and continue"
@@ -447,6 +448,7 @@
           text: "Continue"
         }) }}
         {% endif %}
+        <a href="/projects/back-office/create-case/v6/check-lpa{% if fromCheckAnswers %}?from=check-answers{% endif %}" class="govuk-link">Cancel</a>
         </div>
       </form>
     </div>

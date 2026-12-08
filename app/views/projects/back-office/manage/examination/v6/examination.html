@@ -121,7 +121,7 @@ Examination overview– {{ serviceName }}
       <h2 class="govuk-heading-l">Inspectors</h2>
       {% if examinationInspectors and examinationInspectors.length %}
         {% for inspector in examinationInspectors %}
-        <h4 class="govuk-heading-s">Inspector {{ loop.index }}</h4>
+        <h4 class="govuk-heading-m">Inspector {{ loop.index }}</h4>
         <dl class="govuk-summary-list govuk-summary-list-timetable">
         <div class="govuk-summary-list__row">
           <dt class="govuk-summary-list__key">Inspector</dt>
@@ -154,7 +154,7 @@ Examination overview– {{ serviceName }}
             </div>
             <div class="govuk-summary-list__row">
               <dt class="govuk-summary-list__key">Start time</dt>
-              <dd class="govuk-summary-list__value">{{ hearing.time if hearing.time and hearing.time != '-' else 'Not provided' }}</dd>
+              <dd class="govuk-summary-list__value">{{ hearing.startTimeDisplay if hearing.startTimeDisplay and hearing.startTimeDisplay != '-' else 'Not provided' }}</dd>
               <dd class="govuk-summary-list__actions">
                 <a class="govuk-link" href="add-hearing?edit={{ loop.index0 }}&step=index">Change<span class="govuk-visually-hidden"> hearing {{ loop.index }} start time</span></a>
               </dd>
@@ -279,7 +279,7 @@ Examination overview– {{ serviceName }}
          
           {% if qaInspectors and qaInspectors.length %}
           {% for inspector in qaInspectors %}
-          <h4 class="govuk-heading-s">QA inspector {{ loop.index }}</h4>
+          <h4 class="govuk-heading-m">QA inspector {{ loop.index }}</h4>
           <dl class="govuk-summary-list govuk-summary-list-timetable">
           <div class="govuk-summary-list__row">
             <dt class="govuk-summary-list__key">Inspector</dt>

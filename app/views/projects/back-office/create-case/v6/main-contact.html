@@ -25,6 +25,7 @@
       <form method="post" action="/projects/back-office/create-case/v6/main-contact">
         <input type="hidden" name="isEdit" value="{{ isEdit }}">
         <input type="hidden" name="from" value="{{ from | default('') }}">
+        <input type="hidden" name="returnTo" value="{{ returnTo | default('') }}">
         
         <fieldset class="govuk-fieldset">
           <legend class="govuk-fieldset__legend govuk-fieldset__legend--l" isPageHeading="true">
@@ -94,9 +95,7 @@
             }) }}
             {% endif %}
           
-          {% if isEdit %}
-          <a href="/projects/back-office/create-case/v6/check-answers" class="govuk-link">Cancel</a>
-          {% endif %}
+          <a href="/projects/back-office/create-case/v6/{{ 'check-contact-details' if isEdit and from == 'check-contact-details' else ('check-answers' if isEdit else 'cancel') }}{% if from == 'check-contact-details' and returnTo == 'check-answers' %}?from=check-answers{% endif %}" class="govuk-link">Cancel</a>
         </div>
       </form>
     </div>

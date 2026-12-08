@@ -150,6 +150,10 @@
   flex-wrap: nowrap;
 }
 
+.app-contact-actions--right .govuk-summary-list__actions-list {
+  justify-content: flex-end;
+}
+
 // Side navigation
 .side-nav {
   padding-right: 20px;

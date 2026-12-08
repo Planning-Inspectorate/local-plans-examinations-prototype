@@ -7,7 +7,7 @@
 {% block beforeContent %}
   {{ govukBackLink({
     text: "Back",
-    href: "/projects/back-office/create-case/v6/check-lpa"
+    href: "/projects/back-office/create-case/v6/check-lpa?from=check-answers" if fromCheckAnswers else "/projects/back-office/create-case/v6/check-lpa"
   }) }}
 {% endblock %}
 
@@ -18,9 +18,10 @@
       <p class="govuk-body">This will remove {{ lpa }} from this case.</p>
       <form method="post" action="/projects/back-office/create-case/v6/remove-LPA">
         <input type="hidden" name="index" value="{{ index }}">
+        {% if fromCheckAnswers %}<input type="hidden" name="from" value="check-answers">{% endif %}
         <div class="govuk-button-group">
           <button class="govuk-button govuk-button--warning" type="submit">Remove planning authority</button>
-          <a class="govuk-link" href="/projects/back-office/create-case/v6/check-lpa">Cancel</a>
+          <a class="govuk-link" href="/projects/back-office/create-case/v6/check-lpa{% if fromCheckAnswers %}?from=check-answers{% endif %}">Cancel</a>
         </div>
       </form>
     </div>

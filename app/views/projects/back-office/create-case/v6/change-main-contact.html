@@ -20,6 +20,7 @@
       {% endif %}
 
       <form method="post" action="/projects/back-office/create-case/v6/change-main-contact">
+        <input type="hidden" name="returnTo" value="{{ returnTo | default('') }}">
         {% if from == 'check-answers' %}
           <input type="hidden" name="from" value="check-answers">
         {% endif %}
@@ -54,9 +55,7 @@
 
         <div class="govuk-button-group">
           {{ govukButton({ text: "Save and continue" }) }}
-          {% if from == 'check-answers' %}
-            <a class="govuk-link" href="/projects/back-office/create-case/v6/check-answers">Cancel</a>
-          {% endif %}
+          <a class="govuk-link" href="/projects/back-office/create-case/v6/{{ 'check-answers' if from == 'check-answers' else 'check-contact-details' }}{% if returnTo == 'check-answers' %}?from=check-answers{% endif %}">Cancel</a>
         </div>
       </form>
     </div>
