@@ -49,15 +49,15 @@ function getWorkshopPositiveNumberError(value, label) {
 
 function getWorkshopUrlError(value) {
   const urlValue = String(value || '').trim();
-  if (!urlValue) return 'Enter a remote meeting link';
+  if (!urlValue) return 'Enter a link';
 
   try {
     const url = new URL(urlValue);
     return ['http:', 'https:'].includes(url.protocol) && url.hostname.includes('.')
       ? ''
-      : 'Enter a valid remote meeting link';
+      : 'Enter a valid link';
   } catch (error) {
-    return 'Enter a valid remote meeting link';
+    return 'Enter a valid link';
   }
 }
 
@@ -496,12 +496,12 @@ router.post('/add-workshop/index', function (req, res) {
       req.session.data['hearing-date-day'],
       req.session.data['hearing-date-month'],
       req.session.data['hearing-date-year'],
-      'workshop date'
+      'valid start date'
     ),
     time: getWorkshopTimeError(
       req.session.data['hearing-time-hour'],
       req.session.data['hearing-time-minute'],
-      'start time'
+      'valid start time'
     ),
     endTime: getWorkshopTimeError(
       req.session.data['hearing-end-time-hour'],
@@ -621,7 +621,7 @@ router.post('/add-workshop/is-virtual', function (req, res) {
   req.session.data.addWorkshop.isVirtual = isVirtual;
 
   const fieldErrors = {
-    isVirtual: getWorkshopChoiceError(isVirtual, 'a workshop format', ['In-person', 'Hybrid', 'Virtual'])
+    isVirtual: getWorkshopChoiceError(isVirtual, 'an answer', ['In-person', 'Hybrid', 'Virtual'])
   };
   if (Object.values(fieldErrors).some(Boolean)) {
     return renderWorkshopStepWithErrors(req, res, 'is-virtual', fieldErrors);

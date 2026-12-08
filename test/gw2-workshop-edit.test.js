@@ -15,6 +15,7 @@ vm.runInNewContext(fs.readFileSync(filename, 'utf8'), {
     return localRequire(name);
   },
   module: routeModule,
+  URL,
   console: { log() {} }
 }, { filename });
 
@@ -89,4 +90,22 @@ test('a direct location edit starts with the selected workshop details', () => {
   assert.equal(workshop.hasAddress, 'Yes');
   assert.equal(workshop.address.line1, '42 High Street');
   assert.equal(workshop.isVirtual, 'Hybrid');
+});
+
+test('adding a remote meeting link to an existing workshop saves it', () => {
+  const session = sessionWithWorkshops();
+  session.hearings[1].hasVirtualMeetingLink = 'No';
+  session.hearings[1].virtualMeetingLink = '';
+  request(session, 'GET', '/add-workshop', { edit: '1', step: 'has-virtual-meeting-link' });
+  request(session, 'GET', '/add-workshop/has-virtual-meeting-link');
+  session.data.hasVirtualMeetingLink = 'Yes';
+  assert.equal(request(session, 'POST', '/add-workshop/has-virtual-meeting-link').location, '/gw2/add-workshop/virtual-meeting');
+  request(session, 'GET', '/add-workshop/virtual-meeting');
+  session.data.virtualMeetingLink = 'https://example.com/new-meeting';
+  assert.equal(request(session, 'POST', '/add-workshop/virtual-meeting').location, '/gw2/add-workshop/check');
+  const workshop = request(session, 'GET', '/add-workshop/check').values.addWorkshop;
+  assert.equal(workshop.hasVirtualMeetingLink, 'Yes');
+  assert.equal(workshop.virtualMeetingLink, 'https://example.com/new-meeting');
+  request(session, 'POST', '/add-workshop/check');
+  assert.equal(session.hearings[1].virtualMeetingLink, 'https://example.com/new-meeting');
 });

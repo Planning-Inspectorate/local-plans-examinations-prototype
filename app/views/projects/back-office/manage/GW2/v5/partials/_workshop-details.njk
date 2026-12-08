@@ -1,8 +1,8 @@
 {% if hearings and hearings.length %}
   {% for hearing in hearings %}
-    <h3 class="govuk-heading-m">Workshop {{ loop.index }} details</h3>
+    <h3 class="govuk-heading-m">Workshop{% if hearings.length > 1 %} {{ loop.index }}{% endif %} details</h3>
     <p class="govuk-body">
-      <a href="/projects/back-office/manage/GW2/v5/cancel-workshop?index={{ loop.index0 }}" class="govuk-link">Cancel workshop {{ loop.index }}</a>
+      <a href="/projects/back-office/manage/GW2/v5/cancel-workshop?index={{ loop.index0 }}" class="govuk-link">Delete workshop{% if hearings.length > 1 %} {{ loop.index }}{% endif %}</a>
     </p>
 
     <dl class="govuk-summary-list govuk-summary-list-timetable app-summary-list--workshop-details">
@@ -20,13 +20,13 @@
       </div>
       {% if hearing.endTime %}
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Workshop end time</dt>
+          <dt class="govuk-summary-list__key">End time</dt>
           <dd class="govuk-summary-list__value">{{ hearing.endTime }}</dd>
           <dd class="govuk-summary-list__actions"><a class="govuk-link" href="add-workshop?edit={{ loop.index0 }}&amp;step=index">Change<span class="govuk-visually-hidden"> workshop {{ loop.index }} end time</span></a></dd>
         </div>
       {% endif %}
      <!-- <div class="govuk-summary-list__row">
-        <dt class="govuk-summary-list__key">Workshop end date</dt>
+        <dt class="govuk-summary-list__key">End date</dt>
         <dd class="govuk-summary-list__value">{{ hearing.endDate or '-' }}</dd>
         <dd class="govuk-summary-list__actions"></dd>
       </div>
@@ -48,13 +48,13 @@
 
       {% if hearing.isVirtual == 'Virtual' or hearing.isVirtual == 'Remote' or hearing.isVirtual == 'Hybrid' %}
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Do you have a remote meeting link?</dt>
+          <dt class="govuk-summary-list__key">Do you have an online meeting link?</dt>
           <dd class="govuk-summary-list__value">{{ hearing.hasVirtualMeetingLink if hearing.hasVirtualMeetingLink and hearing.hasVirtualMeetingLink != '-' else 'Not provided' }}</dd>
           <dd class="govuk-summary-list__actions"><a class="govuk-link" href="add-workshop?edit={{ loop.index0 }}&amp;step=has-virtual-meeting-link">Change<span class="govuk-visually-hidden"> workshop {{ loop.index }} remote meeting link question</span></a></dd>
         </div>
         {% if hearing.hasVirtualMeetingLink == 'Yes' %}
           <div class="govuk-summary-list__row">
-            <dt class="govuk-summary-list__key">Remote meeting link</dt>
+            <dt class="govuk-summary-list__key">Online meeting link</dt>
             <dd class="govuk-summary-list__value">{{ hearing.virtualMeetingLink if hearing.virtualMeetingLink and hearing.virtualMeetingLink != '-' else 'Not provided' }}</dd>
             <dd class="govuk-summary-list__actions"><a class="govuk-link" href="add-workshop?edit={{ loop.index0 }}&amp;step=virtual-meeting">Change<span class="govuk-visually-hidden"> workshop {{ loop.index }} remote meeting link</span></a></dd>
           </div>
@@ -63,7 +63,7 @@
 
       {% if hearing.isVirtual == 'In-person' or hearing.isVirtual == 'Hybrid' %}
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Location</dt>
+          <dt class="govuk-summary-list__key">Venue</dt>
           <dd class="govuk-summary-list__value">
             {% if hearing.hasAddress == 'Yes' and hearing.address %}
               {{ hearing.venue if hearing.venue and hearing.venue != '-' else 'Not provided' }}<br>
@@ -82,7 +82,7 @@
   {% endfor %}
 
   <p class="govuk-body">
-    <a href="add-workshop">Set up workshop</a>
+    <a href="add-workshop">Set up another workshop</a>
   </p>
 {% else %}
   <p class="govuk-body">

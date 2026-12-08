@@ -77,7 +77,7 @@ router.get('/cancel-workshop', function (req, res) {
       })
     }
 
-    req.session.notificationMessage = 'Workshop cancelled'
+    req.session.notificationMessage = 'Workshop has been deleted'
     req.session.save(() => {
       res.redirect('/projects/back-office/manage/GW2/v5/gateway-2')
     })
