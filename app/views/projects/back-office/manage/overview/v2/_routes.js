@@ -124,7 +124,7 @@ function getCurrentCase(req, preferredRef) {
   }
 
   if (!Array.isArray(req.session.caseNotes)) req.session.caseNotes = [];
-  return { reference: caseRef || 'PLAN/000001', caseNotes: req.session.caseNotes };
+  return { reference: caseRef || 'PLAN-000001', caseNotes: req.session.caseNotes };
 }
 
 function buildCaseNote(now, text, userName) {

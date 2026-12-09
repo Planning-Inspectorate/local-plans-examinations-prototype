@@ -142,6 +142,20 @@ test('the first contact is the main contact and can be changed or removed', () =
   assert.equal(session.contacts.length, 0);
 });
 
+test('main contact exploration is separate from the standard journey', () => {
+  const session = sessionWithExistingCase();
+  session.mainContact = { firstName: 'Jane', email: 'jane@example.com' };
+  assert.equal(request(session, 'GET', '/check-contact-details').values.showMainContact, false);
+  assert.equal(request(session, 'GET', '/check-answers').values.showMainContact, false);
+  assert.equal(request(session, 'GET', '/check-contact-details', {}, { 'contact-version': 'main' }).values.showMainContact, true);
+  assert.equal(request(session, 'GET', '/check-answers').values.showMainContact, true);
+  assert.equal(request(session, 'GET', '/check-answers', {}, { 'contact-version': 'standard' }).values.showMainContact, false);
+  assert.equal(session.mainContact.firstName, 'Jane');
+  request(session, 'GET', '/check-answers', {}, { 'contact-version': 'main' });
+  request(session, 'GET', '/0-case-officer-name');
+  assert.equal(request(session, 'GET', '/check-contact-details').values.showMainContact, false);
+});
+
 test('contact changes retain the check answers return journey', () => {
   const session = sessionWithExistingCase();
   session.mainContact = { firstName: 'Jane', email: 'jane@example.com' };
@@ -208,6 +222,7 @@ test('submitting a case clears the cancellation snapshot without losing the crea
   request(session, 'POST', '/check-answers');
   assert.equal(session.createCaseV6PreviousContext, undefined);
   assert.equal(session.cases[1].planTitle, 'New plan');
+  assert.equal(session.cases[1].caseRef, 'PLAN-000002');
   request(session, 'GET', '/0-case-officer-name');
   request(session, 'GET', '/cancel');
   assert.equal(session.cases[1].planTitle, 'New plan');

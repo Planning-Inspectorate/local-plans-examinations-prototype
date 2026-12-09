@@ -19,7 +19,7 @@
       {% if dateValidationError %}
         {{ govukErrorSummary({ titleText: "There is a problem", errorList: [{ text: dateValidationError, href: "#sla-received-day" }] }) }}
       {% endif %}
-      <span class="govuk-caption-l">{{ caseRef or 'PLAN/000001' }}</span>
+      <span class="govuk-caption-l">{{ caseRef or 'PLAN-000001' }}</span>
       <h1 class="govuk-heading-l">When was the signed SLA received from the planning authority?</h1>
 
       <form method="post" action="/projects/back-office/manage/GW1/v2/gateway-1-sla-received-date">

@@ -42,7 +42,7 @@ function sampleRoles(status, index) {
 }
 
 const samplePlans = allLpas.map((lpa, index) => ({
-  caseRef: `PLAN/${String(index + 1).padStart(6, '0')}`,
+  caseRef: `PLAN-${String(index + 1).padStart(6, '0')}`,
   planTitle: `${lpa} Local Plan`,
   planType: 'Local plan',
   caseOfficer: sampleCaseOfficers[index % sampleCaseOfficers.length],
@@ -65,7 +65,7 @@ const sampleDeletedCases = Array.from({ length: 5 }, (_, index) => {
   const lpa = allLpas[index];
   const planNumber = index === 0 ? 0 : allLpas.length + index;
   return {
-    caseRef: `PLAN/${String(planNumber).padStart(6, '0')}`,
+    caseRef: `PLAN-${String(planNumber).padStart(6, '0')}`,
     planTitle: `${lpa} Local Plan`,
     planType: 'Local plan',
     caseOfficer: sampleCaseOfficers[index % sampleCaseOfficers.length],
@@ -117,14 +117,14 @@ function getSearchData(req, searchPath, { pageSize = 25, roleFilters = false, se
   const selectedStatuses = getSelectedValues(req.query.status);
   const showDeletedCases = getSelectedValues(req.query.showDeletedCases).includes('true');
   const lastPlanNumber = sessionPlans.reduce((highest, plan) => {
-    const match = /^PLAN\/(\d+)$/i.exec(String(plan.caseRef || ''));
+    const match = /^PLAN[-\/](\d+)$/i.exec(String(plan.caseRef || ''));
     return match ? Math.max(highest, Number(match[1])) : highest;
   }, allLpas.length);
   const demoPlans = paginationDemoPlans
     .slice(0, Math.max(0, 50 - sessionPlans.length))
     .map((plan, index) => ({
       ...plan,
-      caseRef: `PLAN/${String(lastPlanNumber + index + 1).padStart(6, '0')}`
+      caseRef: `PLAN-${String(lastPlanNumber + index + 1).padStart(6, '0')}`
     }));
   const plans = sessionPlans.length
     ? [...sessionPlans, ...demoPlans]

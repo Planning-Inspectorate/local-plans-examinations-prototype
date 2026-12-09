@@ -12,7 +12,7 @@
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      <span class="govuk-caption-l">{{ caseRef or 'PLAN/000001' }} - Submission {{ submissionVersion }}</span>
+      <span class="govuk-caption-l">{{ caseRef or 'PLAN-000001' }} - Submission {{ submissionVersion }}</span>
       <h1 class="govuk-heading-l">Are you sure you want to delete {{ documentName }}?</h1>
       <p class="govuk-body">This action cannot be undone.</p>
       <form method="post" action="/projects/back-office/manage/GW3/v5/gateway-3-report/remove-confirm">

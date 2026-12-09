@@ -134,7 +134,7 @@ router.get('/projects/back-office/create-case/v4/index', (req, res) => {
   if (needsReinit) {
     req.session.cases = [
       {
-        caseRef: 'PLAN/000001',
+        caseRef: 'PLAN-000001',
         planTitle: 'Central City Local Plan',
         planType: 'Local Plan',
         caseOfficer: 'Jane Smith',
@@ -151,7 +151,7 @@ router.get('/projects/back-office/create-case/v4/index', (req, res) => {
         createdDate: new Date('2024-01-15').toISOString()
       },
       {
-        caseRef: 'PLAN/000002',
+        caseRef: 'PLAN-000002',
         planTitle: 'North District Local Plan',
         planType: 'Local Plan',
         caseOfficer: 'John Doe',
@@ -168,7 +168,7 @@ router.get('/projects/back-office/create-case/v4/index', (req, res) => {
         createdDate: new Date('2024-01-20').toISOString()
       },
       {
-        caseRef: 'PLAN/000003',
+        caseRef: 'PLAN-000003',
         planTitle: 'Southside Local Plan',
         planType: 'Local Plan',
         caseOfficer: 'Alex Johnson',
@@ -185,7 +185,7 @@ router.get('/projects/back-office/create-case/v4/index', (req, res) => {
         createdDate: new Date('2024-01-25').toISOString()
       },
       {
-        caseRef: 'PLAN/000004',
+        caseRef: 'PLAN-000004',
         planTitle: 'West End Local Plan',
         planType: 'Local Plan',
         caseOfficer: 'Jane Smith',
@@ -202,7 +202,7 @@ router.get('/projects/back-office/create-case/v4/index', (req, res) => {
         createdDate: new Date('2024-02-01').toISOString()
       },
       {
-        caseRef: 'PLAN/000005',
+        caseRef: 'PLAN-000005',
         planTitle: 'East Borough Local Plan',
         planType: 'Local Plan',
         caseOfficer: 'Michael Brown',
@@ -219,7 +219,7 @@ router.get('/projects/back-office/create-case/v4/index', (req, res) => {
         createdDate: new Date('2024-02-10').toISOString()
       },
       {
-        caseRef: 'PLAN/000006',
+        caseRef: 'PLAN-000006',
         planTitle: 'Riverside Local Plan',
         planType: 'Local Plan',
         caseOfficer: 'Sophie Green',
@@ -236,7 +236,7 @@ router.get('/projects/back-office/create-case/v4/index', (req, res) => {
         createdDate: new Date('2024-02-15').toISOString()
       },
       {
-        caseRef: 'PLAN/000007',
+        caseRef: 'PLAN-000007',
         planTitle: 'Hilltop Local Plan',
         planType: 'Local Plan',
         caseOfficer: 'Chris White',
@@ -253,7 +253,7 @@ router.get('/projects/back-office/create-case/v4/index', (req, res) => {
         createdDate: new Date('2024-02-20').toISOString()
       },
       {
-        caseRef: 'PLAN/000008',
+        caseRef: 'PLAN-000008',
         planTitle: 'Market Town Local Plan',
         planType: 'Local Plan',
         caseOfficer: 'Rachel Black',
@@ -270,7 +270,7 @@ router.get('/projects/back-office/create-case/v4/index', (req, res) => {
         createdDate: new Date('2024-02-25').toISOString()
       },
       {
-        caseRef: 'PLAN/000009',
+        caseRef: 'PLAN-000009',
         planTitle: 'Greenfield Local Plan',
         planType: 'Local Plan',
         caseOfficer: 'Tom Harris',
@@ -287,7 +287,7 @@ router.get('/projects/back-office/create-case/v4/index', (req, res) => {
         createdDate: new Date('2024-03-01').toISOString()
       },
       {
-        caseRef: 'PLAN/000010',
+        caseRef: 'PLAN-000010',
         planTitle: 'Seaside Local Plan',
         planType: 'Local Plan',
         caseOfficer: 'Anna Lee',
@@ -335,21 +335,21 @@ router.get('/projects/back-office/create-case/v4/index', (req, res) => {
     ];
     const legacyStatuses = new Set(['Awaiting Gateway 2', 'Gateway 2 Validation']);
     examples.forEach(([planTitle, status], index) => {
-      const caseRef = `PLAN/${String(index + 1).padStart(6, '0')}`;
-      const example = req.session.cases.find((item) => item.planTitle === planTitle && (index >= 10 || item.caseRef === caseRef));
+      const caseRef = `PLAN-${String(index + 1).padStart(6, '0')}`;
+      const example = req.session.cases.find((item) => item.planTitle === planTitle && (index >= 10 || item.caseRef === caseRef || item.caseRef === caseRef.replace('-', '/')));
       if (example && (legacyStatuses.has(example.status) || example.status === 'Ready to start'
         || (req.session.allCasesV4DemoDataVersion === 1 && example.status === previousStatuses[index]))) {
         example.status = status;
       }
     });
 
-    let nextCaseNumber = Math.max(...req.session.cases.map((item) => Number(item.caseRef.split('/')[1]) || 0)) + 1;
+    let nextCaseNumber = Math.max(...req.session.cases.map((item) => Number(item.caseRef.split(/[-\/]/)[1]) || 0)) + 1;
     const template = req.session.cases[0];
     examples.forEach(([planTitle, status]) => {
       if (req.session.cases.some((item) => item.status === status)) return;
       req.session.cases.push({
         ...template,
-        caseRef: `PLAN/${String(nextCaseNumber++).padStart(6, '0')}`,
+        caseRef: `PLAN-${String(nextCaseNumber++).padStart(6, '0')}`,
         planTitle,
         status,
         statusStrategy: 'fixed',
@@ -1259,7 +1259,7 @@ router.post('/projects/back-office/create-case/v4/check-answers', (req, res) => 
   if (!req.session.cases) req.session.cases = [];
   
   // Generate case reference number
-  const caseRef = `PLAN/${String(req.session.cases.length + 1).padStart(6, '0')}`;
+  const caseRef = `PLAN-${String(req.session.cases.length + 1).padStart(6, '0')}`;
   
   // Create the case object
   const newCase = {
@@ -1292,7 +1292,7 @@ router.post('/projects/back-office/create-case/v4/check-answers', (req, res) => 
 // Confirmation page
 router.get('/projects/back-office/create-case/v4/confirmation', (req, res) => {
   res.render('projects/back-office/create-case/v4/confirmation', {
-    caseRef: req.session.latestCaseRef || 'PLAN/000001'
+    caseRef: req.session.latestCaseRef || 'PLAN-000001'
   });
 });
 

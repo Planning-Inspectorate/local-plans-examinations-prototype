@@ -99,7 +99,7 @@ router.get('/projects/back-office/create-case/v6/index', (req, res) => {
   if (needsReinit) {
     req.session.cases = [
       {
-        caseRef: 'PLAN/000001',
+        caseRef: 'PLAN-000001',
         planTitle: 'Central City Local Plan',
         planType: 'Local plan',
         caseOfficer: 'Jane Smith',
@@ -116,7 +116,7 @@ router.get('/projects/back-office/create-case/v6/index', (req, res) => {
         createdDate: new Date('2024-01-15').toISOString()
       },
       {
-        caseRef: 'PLAN/000002',
+        caseRef: 'PLAN-000002',
         planTitle: 'North District Local Plan',
         planType: 'Local plan',
         caseOfficer: 'John Doe',
@@ -133,7 +133,7 @@ router.get('/projects/back-office/create-case/v6/index', (req, res) => {
         createdDate: new Date('2024-01-20').toISOString()
       },
       {
-        caseRef: 'PLAN/000003',
+        caseRef: 'PLAN-000003',
         planTitle: 'Southside Local Plan',
         planType: 'Local plan',
         caseOfficer: 'Alex Johnson',
@@ -150,7 +150,7 @@ router.get('/projects/back-office/create-case/v6/index', (req, res) => {
         createdDate: new Date('2024-01-25').toISOString()
       },
       {
-        caseRef: 'PLAN/000004',
+        caseRef: 'PLAN-000004',
         planTitle: 'West End Local Plan',
         planType: 'Local plan',
         caseOfficer: 'Jane Smith',
@@ -167,7 +167,7 @@ router.get('/projects/back-office/create-case/v6/index', (req, res) => {
         createdDate: new Date('2024-02-01').toISOString()
       },
       {
-        caseRef: 'PLAN/000005',
+        caseRef: 'PLAN-000005',
         planTitle: 'East Borough Local Plan',
         planType: 'Local plan',
         caseOfficer: 'Michael Brown',
@@ -184,7 +184,7 @@ router.get('/projects/back-office/create-case/v6/index', (req, res) => {
         createdDate: new Date('2024-02-10').toISOString()
       },
       {
-        caseRef: 'PLAN/000006',
+        caseRef: 'PLAN-000006',
         planTitle: 'Riverside Local Plan',
         planType: 'Local plan',
         caseOfficer: 'Sophie Green',
@@ -201,7 +201,7 @@ router.get('/projects/back-office/create-case/v6/index', (req, res) => {
         createdDate: new Date('2024-02-15').toISOString()
       },
       {
-        caseRef: 'PLAN/000007',
+        caseRef: 'PLAN-000007',
         planTitle: 'Hilltop Local Plan',
         planType: 'Local plan',
         caseOfficer: 'Chris White',
@@ -218,7 +218,7 @@ router.get('/projects/back-office/create-case/v6/index', (req, res) => {
         createdDate: new Date('2024-02-20').toISOString()
       },
       {
-        caseRef: 'PLAN/000008',
+        caseRef: 'PLAN-000008',
         planTitle: 'Market Town Local Plan',
         planType: 'Local plan',
         caseOfficer: 'Rachel Black',
@@ -235,7 +235,7 @@ router.get('/projects/back-office/create-case/v6/index', (req, res) => {
         createdDate: new Date('2024-02-25').toISOString()
       },
       {
-        caseRef: 'PLAN/000009',
+        caseRef: 'PLAN-000009',
         planTitle: 'Greenfield Local Plan',
         planType: 'Local plan',
         caseOfficer: 'Tom Harris',
@@ -252,7 +252,7 @@ router.get('/projects/back-office/create-case/v6/index', (req, res) => {
         createdDate: new Date('2024-03-01').toISOString()
       },
       {
-        caseRef: 'PLAN/000010',
+        caseRef: 'PLAN-000010',
         planTitle: 'Seaside Local Plan',
         planType: 'Local plan',
         caseOfficer: 'Anna Lee',
@@ -370,6 +370,7 @@ router.get('/projects/back-office/create-case/v6/load-case', (req, res) => {
 // Case officer
 router.get('/projects/back-office/create-case/v6/0-case-officer-name', (req, res) => {
   const isEdit = req.query.edit === 'true';
+  if (!isEdit) delete req.session.createCaseV6MainContactVariant;
   if (!isEdit && !req.session.createCaseV6PreviousContext) {
     req.session.createCaseV6PreviousContext = {
       session: takeFields(req.session, createCaseDraftFields),
@@ -728,12 +729,19 @@ function contactDetailsData(req) {
     mainContact: req.session.mainContact,
     contacts,
     addAnotherContact: req.session.addAnotherContact,
-    contactCount
+    contactCount,
+    showMainContact: req.session.createCaseV6MainContactVariant === true
   };
+}
+
+function selectContactVariant(req) {
+  if (req.query['contact-version'] === 'main') req.session.createCaseV6MainContactVariant = true;
+  if (req.query['contact-version'] === 'standard') delete req.session.createCaseV6MainContactVariant;
 }
 
 // Check contact details page
 router.get('/projects/back-office/create-case/v6/check-contact-details', (req, res) => {
+  selectContactVariant(req);
   if (!req.session.mainContact && Array.isArray(req.session.contacts)) {
     const firstContact = req.session.contacts.findIndex(contact => contact && (contact.firstName || contact.lastName || contact.email));
     if (firstContact !== -1) {
@@ -913,6 +921,7 @@ router.get('/projects/back-office/create-case/v6/remove-contact-details-page', (
     contact,
     editIndex,
     isMain,
+    showMainContact: req.session.createCaseV6MainContactVariant === true,
     returnTo: req.query.returnTo === 'check-answers' ? 'check-answers' : ''
   });
 });
@@ -1029,10 +1038,12 @@ router.post('/projects/back-office/create-case/v6/enter-key-dates', (req, res) =
 
 // Check answers page
 router.get('/projects/back-office/create-case/v6/check-answers', (req, res) => {
+  selectContactVariant(req);
   if (!req.session.contacts) req.session.contacts = [];
   if (!req.session.secondaryLPAContacts) req.session.secondaryLPAContacts = [];
   res.render('/projects/back-office/create-case/v6/check-answers', {
     mainContact: req.session.mainContact,
+    showMainContact: req.session.createCaseV6MainContactVariant === true,
     contacts: req.session.contacts,
     secondaryLPAContacts: req.session.secondaryLPAContacts,
     planTitle: req.session.planTitle,
@@ -1053,7 +1064,7 @@ router.post('/projects/back-office/create-case/v6/check-answers', (req, res) => 
   if (!req.session.cases) req.session.cases = [];
   
   // Generate case reference number
-  const caseRef = `PLAN/${String(req.session.cases.length + 1).padStart(6, '0')}`;
+  const caseRef = `PLAN-${String(req.session.cases.length + 1).padStart(6, '0')}`;
   
   // Create the case object
   const newCase = {
@@ -1086,7 +1097,7 @@ router.post('/projects/back-office/create-case/v6/check-answers', (req, res) => 
 // Confirmation page
 router.get('/projects/back-office/create-case/v6/confirmation', (req, res) => {
   res.render('projects/back-office/create-case/v6/confirmation', {
-    caseRef: req.session.latestCaseRef || 'PLAN/000001'
+    caseRef: req.session.latestCaseRef || 'PLAN-000001'
   });
 });
 

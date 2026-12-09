@@ -22,7 +22,7 @@
       {% set mainContactLabel = mainContact.email or 'main contact' %}
     {% endif %}
     <div class="govuk-summary-list__row">
-      <div class="govuk-summary-list__key">Contact 1<br><br><strong class="govuk-tag govuk-tag--grey">Main contact</strong></div>
+      <div class="govuk-summary-list__key">Contact 1{% if showMainContact %}<br><br><strong class="govuk-tag govuk-tag--grey">Main contact</strong>{% endif %}</div>
       <div class="govuk-summary-list__value">
         {{ mainContact.firstName }} {{ mainContact.lastName }}<br>
         {{ mainContact.email }}<br>
@@ -50,7 +50,7 @@
           {% set contactLabel = contact.email or ('contact ' ~ loop.index) %}
         {% endif %}
         <div class="govuk-summary-list__row">
-          <div class="govuk-summary-list__key">Contact {{ contactNumber }}{% if contactNumber == 1 %}<br><strong class="govuk-tag govuk-tag--grey">Main</strong>{% endif %}</div>
+          <div class="govuk-summary-list__key">Contact {{ contactNumber }}{% if showMainContact and contactNumber == 1 %}<br><strong class="govuk-tag govuk-tag--grey">Main</strong>{% endif %}</div>
           <div class="govuk-summary-list__value">
             {{ contact.firstName }} {{ contact.lastName }}<br>
             {{ contact.email }}<br>
@@ -88,7 +88,7 @@
   <p class="govuk-body">No contacts added</p>
 {% endif %}
 
-{% if contactCount > 1 %}
+{% if showMainContact and contactCount > 1 %}
   <p class="govuk-!-margin-bottom-2">
     <a href="/projects/back-office/create-case/v6/change-main-contact{% if fromCheckAnswers %}?returnTo=check-answers{% endif %}" class="govuk-link">Change main contact</a>
   </p>

@@ -14,7 +14,7 @@
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      <span class="govuk-caption-l">{{ caseRef or 'PLAN/000001' }}{% if hasMultipleSubmissions %} - {{ submissionLabel | capitalize }}{% endif %}</span>
+      <span class="govuk-caption-l">{{ caseRef or 'PLAN-000001' }}{% if hasMultipleSubmissions %} - {{ submissionLabel | capitalize }}{% endif %}</span>
       <h1 class="govuk-heading-l">Check Gateway 3 decision and report details{% if hasMultipleSubmissions %} for {{ submissionLabel }}{% endif %}</h1>
 
       <dl class="govuk-summary-list">
@@ -52,7 +52,7 @@
             <h3>Notification details</h3>
 
             <div class="govuk-inset-text">
-            Plan reference {{ caseRef or 'PLAN/000001' }} <br>
+            Plan reference {{ caseRef or 'PLAN-000001' }} <br>
             </div>
             <h3>Gateway 3 report</h3>
 

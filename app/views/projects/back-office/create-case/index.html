@@ -29,12 +29,11 @@
      <h2 class="govuk-heading-m">
       Version {{ version }}
     </h2>
-    <h3 class="govuk-heading-s">Last updated: 8 December 2026</h3>
+    <h3 class="govuk-heading-s">Last updated: 9 December 2026</h3>
    
     <ul class="govuk-list govuk-list--bullet">
       <li>Updated flow to show implementation in dev</li>
       <li>Includes changes based on the E2E content review</li>
-      <li>Includes exploration on how main contact could be managed (not final)</li>
     </ul> 
 
     {{ govukButton({
@@ -42,6 +41,12 @@
       href: '/projects/back-office/create-case/v' ~ version ~ '/index',
       isStartButton: true
     }) }}
+    <h3 class="govuk-heading-s">Main contact exploration</h3>
+    <p class="govuk-body">Alternative contacts and check answers pages showing how a main contact could be managed.</p>
+    <ul class="govuk-list govuk-list--bullet">
+      <li><a class="govuk-link" href="/projects/back-office/create-case/v6/check-contact-details?contact-version=main">Contacts with a main contact</a></li>
+      <li><a class="govuk-link" href="/projects/back-office/create-case/v6/check-answers?contact-version=main">Check answers with a main contact</a></li>
+    </ul>
  {% set v5HTML %}
   {% set version = "5" %}
     <p class="govuk-!-margin-bottom-2">Changes:</p>

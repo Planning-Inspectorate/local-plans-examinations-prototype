@@ -85,7 +85,7 @@
                         {{ mainContact.email }}<br>
                         {% if mainContact.phone %}{{ mainContact.phone }}<br>{% endif %}
                         {{ mainContact.organisation }}
-                        <br><strong>(Main contact)</strong><br>
+                        {% if showMainContact %}<br><strong>(Main contact)</strong><br>{% endif %}
                       </li>
                     {% endif %}
                     {% for contact in contacts %}

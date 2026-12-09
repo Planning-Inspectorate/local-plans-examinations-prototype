@@ -8,6 +8,15 @@ function search(query = {}, cases = []) {
   return getSearchData({ query, session: { cases } }, path, { roleFilters: true });
 }
 
+test('sample references use hyphens and numbering supports both reference formats', () => {
+  assert.ok(search().filteredCases.every(plan => /^PLAN-\d+$/.test(plan.caseRef)));
+  for (const reference of ['PLAN/999999', 'PLAN-999999']) {
+    const data = search({}, [{ caseRef: reference, planTitle: 'Existing plan' }]);
+    assert.ok(data.plans.some(plan => plan.caseRef === reference));
+    assert.ok(data.plans.some(plan => plan.caseRef === 'PLAN-1000000'));
+  }
+});
+
 test('sample roles reflect stages and allow multiple GW3 assessors', () => {
   const data = search();
   const pending = data.filteredCases.find(plan => plan.status === 'Submission pending');

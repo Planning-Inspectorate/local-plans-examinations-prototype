@@ -27,7 +27,7 @@ function getCurrentCase(req, preferredRef) {
   }
 
   return {
-    reference: caseRef || 'PLAN/000001',
+    reference: caseRef || 'PLAN-000001',
     caseNotes: req.session.caseNotes
   };
 }
@@ -293,7 +293,7 @@ router.get('/projects/back-office/manage/overview/v1/index.html', (req, res) => 
 
 router.get('/projects/back-office/manage/overview/v1/index-side', (req, res) => {
   res.render('projects/back-office/manage/overview/v1/index-side', {
-    caseRef: req.session.currentCaseRef || 'PLAN/000001',
+    caseRef: req.session.currentCaseRef || 'PLAN-000001',
     planTitle: req.session.planTitle || 'Central City Local Plan',
     currentCase: getCurrentCase(req)
   });
@@ -1322,70 +1322,70 @@ router.get('/projects/back-office/manage/index-filter', (req, res) => {
   if (!req.session.cases || req.session.cases.length === 0) {
     req.session.cases = [
       {
-        caseRef: 'PLAN/000001',
+        caseRef: 'PLAN-000001',
         planTitle: 'Central City Local Plan',
         planType: 'Local plan',
         caseOfficer: 'Jane Smith',
         status: 'Draft'
       },
       {
-        caseRef: 'PLAN/000002',
+        caseRef: 'PLAN-000002',
         planTitle: 'North District Local Plan',
         planType: 'Local plan',
         caseOfficer: 'John Doe',
         status: 'Draft'
       },
       {
-        caseRef: 'PLAN/000003',
+        caseRef: 'PLAN-000003',
         planTitle: 'Southside Local Plan',
         planType: 'Local plan',
         caseOfficer: 'Alex Johnson',
         status: 'Draft'
       },
       {
-        caseRef: 'PLAN/000004',
+        caseRef: 'PLAN-000004',
         planTitle: 'West End Local Plan',
         planType: 'Local plan',
         caseOfficer: 'Jane Smith',
         status: 'Draft'
       },
       {
-        caseRef: 'PLAN/000005',
+        caseRef: 'PLAN-000005',
         planTitle: 'East Borough Local Plan',
         planType: 'Local plan',
         caseOfficer: 'Michael Brown',
         status: 'Draft'
       },
       {
-        caseRef: 'PLAN/000006',
+        caseRef: 'PLAN-000006',
         planTitle: 'Riverside Local Plan',
         planType: 'Local plan',
         caseOfficer: 'Sophie Green',
         status: 'Draft'
       },
       {
-        caseRef: 'PLAN/000007',
+        caseRef: 'PLAN-000007',
         planTitle: 'Hilltop Local Plan',
         planType: 'Local plan',
         caseOfficer: 'Chris White',
         status: 'Draft'
       },
       {
-        caseRef: 'PLAN/000008',
+        caseRef: 'PLAN-000008',
         planTitle: 'Market Town Local Plan',
         planType: 'Local plan',
         caseOfficer: 'Rachel Black',
         status: 'Draft'
       },
       {
-        caseRef: 'PLAN/000009',
+        caseRef: 'PLAN-000009',
         planTitle: 'Greenfield Local Plan',
         planType: 'Local plan',
         caseOfficer: 'Tom Harris',
         status: 'Draft'
       },
       {
-        caseRef: 'PLAN/000010',
+        caseRef: 'PLAN-000010',
         planTitle: 'Seaside Local Plan',
         planType: 'Local plan',
         caseOfficer: 'Anna Lee',
