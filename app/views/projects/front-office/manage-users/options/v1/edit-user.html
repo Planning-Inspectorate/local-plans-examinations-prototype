@@ -1,0 +1,73 @@
+{% extends "layouts/front-office-v2.html" %}
+{% set title = "What is their email address?" %}
+{% set cancel = true %}
+{% set return = false %}
+
+{% block pageTitle %}
+Home – {{ serviceName }}
+{% endblock %}
+
+{% block content %}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+ <h1 class="govuk-heading-l">Change the user's details</h1>
+
+ <form method="post">
+
+      {{ govukSummaryList({
+        classes: "govuk-!-margin-bottom-9",
+        rows: [
+          {
+            key: {
+              text: "Name"
+            },
+            value: {
+              text: "Sarah Phillips"
+            },
+            actions: {
+              items: [
+                {
+                  href: "#",
+                  text: "Change",
+                  visuallyHiddenText: "name"
+                }
+              ]
+            }
+          },
+          {
+            key: {
+              text: "Email address"
+            },
+            value: {
+              text: "sarah.phillips@example.com"
+            },
+            actions: {
+              items: [
+                {
+                  href: "#",
+                  text: "Change",
+                  visuallyHiddenText: "email address"
+                }
+              ]
+            }
+          }
+        ]
+      }) }}
+
+      <div class="govuk-button-group">
+        {{ govukButton({
+          text: "Save and return"        }) }} 
+
+          <a class="govuk-link" href="#">Cancel</a>
+
+        </div>
+        </form>
+
+        </div>
+     </div>
+
+
+
+{% endblock %}

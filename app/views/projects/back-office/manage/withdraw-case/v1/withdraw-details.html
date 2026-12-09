@@ -1,0 +1,48 @@
+{% extends "layouts/back-office.html" %}
+
+{% block pageTitle %}
+Check details – {{ serviceName }}
+{% endblock %}
+
+{% block beforeContent %}
+{{ govukBackLink({
+  text: "Back",
+  href: 'javascript: history.back()'
+}) }}
+{% endblock %}
+
+{% block content %}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+ <h1 class="govuk-heading-l">Withdraw details</h1>
+
+       <form method="post">
+
+{{ govukSummaryList({
+  classes: "govuk-!-margin-bottom-9",
+  rows: [
+    {
+      key: { text: "Date of withdrawal" },
+      value: { text: "1 December 2025" }
+    },
+    {
+      key: { text: "Reason for withdrawal" },
+      value: { text: "The local planning authority has decided to withdraw the draft Local Plan following a review of the evidence base, which identified that key housing and employment land assessments require updating before the plan can continue through the examination process." }
+    },
+    {
+      key: { text: "Report" },
+      value: { html: '<a href="withdrawal-report.pdf" target="_blank">withdrawal-report.pdf</a>' }
+    }
+  ]
+}) }}
+
+        </div>
+     </div>
+
+
+{% endblock %}  
+ {% block footer %}
+  {% include "includes/footer.njk" %}
+{% endblock %}

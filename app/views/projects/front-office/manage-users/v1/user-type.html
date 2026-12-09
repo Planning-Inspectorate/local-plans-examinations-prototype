@@ -1,0 +1,42 @@
+{% extends "layouts/front-office-v2.html" %}
+{% set title = "What access should they have?" %}
+{% set cancel = true %}
+{% set return = false %}
+{% set activeNav = "manage-users" %}
+
+{% block pageTitle %}
+{{ title}} – {{ serviceName }}
+{% endblock %}
+
+{% block questions %}
+
+{{ govukRadios({
+  classes: "govuk-radios--inline",
+  name: "userType",
+  fieldset: {
+    legend: {
+      text: title,
+      isPageHeading: true,
+      classes: "govuk-fieldset__legend--l"
+    }
+  },
+  items: [
+    {
+      value: "admin",
+      text: "Admin",
+      hint: {
+        text: "This means they can access all plans and manage other users."
+      }
+    },
+    {
+      value: "other",
+      text: "Access to specific plans only",
+      hint: {
+        text: "This means they can only access the plans you select. You'll decide whether they can edit or only view each plan."
+    }
+  }
+  ]
+}) }}
+
+
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "layouts/front-office-v2.html" %}
+{% set title = "What access level should they have?" %}
+{% set cancel = true %}
+{% set return = false %}
+
+{% block questions %}
+
+<h1 class="govuk-heading-l">{{title}}</h1>
+
+{{ govukCheckboxes({
+  idPrefix: "plans",
+  name: "plans",
+  items: [
+    {
+      value: "plan-a",
+      text: "East Borough Local Plan",
+      conditional: {
+        html: govukRadios({
+          idPrefix: "plan-a-access",
+          name: "planAAccess",
+          fieldset: {
+            legend: {
+              text: "Access level for East Borough Local Plan",
+              classes: "govuk-visually-hidden"
+            }
+          },
+          items: [
+            {
+              value: "editor",
+              text: "Editor"
+            },
+            {
+              value: "view-only",
+              text: "View-only"
+            }
+          ]
+        })
+      }
+    },
+    {
+      value: "plan-b",
+      text: "East Borough Minerals Plan",
+      conditional: {
+        html: govukRadios({
+          idPrefix: "plan-b-access",
+          name: "planBAccess",
+          fieldset: {
+            legend: {
+              text: "Access level for East Borough Minerals Plan",
+              classes: "govuk-visually-hidden"
+            }
+          },
+          items: [
+            {
+              value: "editor",
+              text: "Editor"
+            },
+            {
+              value: "view-only",
+              text: "View-only"
+            }
+          ]
+        })
+      }
+    },
+    {
+      divider: "or"
+    },
+    {
+      value: "admin-all-plans",
+      text: "Admin for all plans"
+    }
+  ]
+}) }}
+
+{% endblock %}

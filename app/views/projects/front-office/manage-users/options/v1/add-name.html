@@ -1,0 +1,34 @@
+{% extends "layouts/front-office-v2.html" %}
+{% set title = "What is the user's name?" %}
+{% set cancel = true %}
+{% set return = false %}
+
+{% block pageTitle %}
+Home – {{ serviceName }}
+{% endblock %}
+
+{% block questions %}
+
+<h1 class="govuk-heading-xl">{{title}}</h1>
+
+        {{ govukInput({
+          label: {
+            text: "First name"
+        },
+          classes: "govuk-input--width-20",
+          id: "first-name",
+          name: "firstName"
+        }) }}
+
+        {{ govukInput({
+          label: {
+            text: "Last name"
+          },
+          classes: "govuk-input--width-20",
+          id: "last-name",
+          name: "lastName"
+        }) }}
+
+
+
+{% endblock %}

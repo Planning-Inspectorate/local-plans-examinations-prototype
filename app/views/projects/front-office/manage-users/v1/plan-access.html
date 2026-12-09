@@ -1,0 +1,56 @@
+{% extends "layouts/front-office-v2.html" %}
+{% set title = "Which plans can they access?" %}
+{% set cancel = true %}
+{% set return = false %}
+{% set activeNav = "manage-users" %}
+
+{% block pageTitle %}
+{{ title }} – {{ serviceName }}
+{% endblock %}
+
+{% block questions %}
+<h1 class="govuk-heading-l">What access should they have?</h1>
+
+{{ govukRadios({
+  classes: "govuk-radios--inline",
+  name: "planAAccess",
+  fieldset: {
+    legend: {
+      text: "East Borough Local Plan",
+      classes: "govuk-fieldset__legend--m"
+    }
+  },
+  items: [
+    {
+      value: "editor",
+      text: "Editor"
+    },
+    {
+      value: "view-only",
+      text: "View only"
+    }
+  ]
+}) }}
+
+{{ govukRadios({
+  classes: "govuk-radios--inline",
+  name: "planBAccess",
+  fieldset: {
+    legend: {
+      text: "East Borough Minerals Plan",
+      classes: "govuk-fieldset__legend--m"
+    }
+  },
+  items: [
+    {
+      value: "editor",
+      text: "Editor"
+    },
+    {
+      value: "view-only",
+      text: "View only"
+    }
+  ]
+}) }}
+
+{% endblock %}

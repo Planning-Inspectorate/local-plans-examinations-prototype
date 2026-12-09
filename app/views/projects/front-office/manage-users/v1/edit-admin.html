@@ -1,0 +1,93 @@
+{% extends "layouts/front-office-v2.html" %}
+{% set title = "What is their email address?" %}
+{% set cancel = true %}
+{% set return = false %}
+{% set activeNav = "manage-users" %}
+
+{% block pageTitle %}
+Home – {{ serviceName }}
+{% endblock %}
+
+{% block content %}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+ <h1 class="govuk-heading-l">Change the user's details</h1>
+
+ <form method="post">
+
+      {{ govukSummaryList({
+        classes: "govuk-!-margin-bottom-9",
+        rows: [
+          {
+            key: {
+              text: "Name"
+            },
+            value: {
+              text: "Ben Johnson"
+            },
+            actions: {
+              items: [
+                {
+                  href: "#",
+                  text: "Edit",
+                  visuallyHiddenText: "name"
+                }
+              ]
+            }
+          },
+          {
+            key: {
+              text: "Email address"
+            },
+            value: {
+              text: "ben.johnson@camden.gov.uk"
+            },
+            actions: {
+              items: [
+                {
+                  href: "#",
+                  text: "Edit",
+                  visuallyHiddenText: "email address"
+                }
+              ]
+            }
+          },
+          {
+            key: {
+              text: "Access type"
+            },
+            value: {
+              text: "Admin"
+            },
+            actions: {
+              items: [
+                {
+                  href: "#",
+                  text: "Edit",
+                  visuallyHiddenText: "access level"
+                }
+              ]
+            }
+          }
+        ]
+      }) }}
+
+      <div class="govuk-button-group">
+        {{ govukButton({
+          text: "Save and return",
+          href: "manage-users?edited=true"
+        }) }} 
+
+          <a class="govuk-link" href="manage-users">Cancel</a>
+
+        </div>
+        </form>
+
+        </div>
+     </div>
+
+
+
+{% endblock %}

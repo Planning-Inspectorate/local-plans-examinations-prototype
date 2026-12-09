@@ -1,0 +1,50 @@
+{% extends "layouts/main.html" %}
+
+{% set title = "Manage users" %}
+{% set activeNav = 'front-office' %}
+{% set version = "1" %}
+
+{% block header %}
+  {% include "includes/PINS-header--internal.html" %}
+  {% include "includes/service-navigation.html" %}
+{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back to all prototypes",
+    href: "/front-office"
+  }) }}
+{% endblock %}
+
+{% block content %}
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    <span class="govuk-caption-l">Service-wide pages</span>
+
+    <h1 class="govuk-heading-l">{{ title }}</h1>
+
+    <h2 class="govuk-heading-m">
+      Version {{ version }} - December 2026
+      {{ govukTag({
+        classes: 'govuk-tag--light-blue govuk-!-margin-left-2',
+        text: 'In progress'
+      }) }}
+    </h2>
+
+    <p class="govuk-body">
+        Prototype for managing users in the front-office. Users can be added, removed and their access level changed. This prototype is for research purposes only and does not include any back-end functionality.
+    </p>
+
+
+    {{ govukButton({
+      text: "View prototype",
+      href: "/projects/front-office/manage-users/v" ~ version ~ "/manage-users",
+      isStartButton: true
+    }) }}
+
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "layouts/front-office-v2.html" %}
+{% set title = "What is their email address?" %}
+{% set cancel = true %}
+{% set return = false %}
+{% set activeNav = "manage-users" %}
+
+{% block pageTitle %}
+{{ title }} – {{ serviceName }}
+{% endblock %}
+
+{% block questions %}
+
+{{ govukInput({
+  label: {
+    text: title,
+    classes: "govuk-label--l",
+    isPageHeading: true
+  },
+  classes: "govuk-input--width-20",
+  hint: {
+    text: "Use their work email address"
+  },
+  id: "email-address",
+  name: "emailAddress",
+  inputmode: "email",
+  spellcheck: false
+}) }}
+
+
+
+{% endblock %}

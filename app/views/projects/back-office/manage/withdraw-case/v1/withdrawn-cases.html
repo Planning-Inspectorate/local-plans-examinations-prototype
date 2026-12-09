@@ -1,0 +1,63 @@
+{% extends "layouts/back-office.html" %}
+
+{% block pageTitle %}
+Withdrawn cases – {{ serviceName }}
+{% endblock %}
+
+{% block beforeContent %}
+{{ govukBackLink({
+  text: "Back",
+  href: 'javascript: history.back()'
+}) }}
+{% endblock %}
+
+{% block content %}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+
+ <h1 class="govuk-heading-xl">Withdrawn cases (4)</h1>
+
+{{ govukTable({
+  head: [
+    { text: "Case reference" },
+    { text: "Title" },
+    { text: "Planning authority" },
+    { text: "Date withdrawn" }
+  ],
+  rows: [
+    [
+      { html: '<a class="govuk-link" href="#">LP-029384</a>'},
+      { text: "Barking Local Plan" },
+      { text: "Barking and Dagenham" },
+      { text: "12 Nov 2026" }
+    ],
+    [
+      { html: '<a class="govuk-link" href="#">LP-029385</a>'},
+      { text: "Epping Forest Local Plan Review" },
+      { text: "Epping Forest" },
+      { text: "8 Nov 2026" }
+    ],
+    [
+      { html: '<a class="govuk-link" href="#">LP-029386</a>'},
+      { text: "Northgate Local Development Plan" },
+      { text: "Northgate Council" },
+      { text: "3 Nov 2026" }
+    ],
+    [
+      { html: '<a class="govuk-link" href="#">LP-029387</a>'},
+      { text: "Riverside Area Local Plan" },
+      { text: "Riverside Borough Council" },
+      { text: "28 Oct 2026" }
+    ]
+  ]
+}) }}
+
+        </div>
+     </div>
+
+
+{% endblock %}  
+ {% block footer %}
+  {% include "includes/footer.njk" %}
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "layouts/main.html" %}
+ 
+{% set title="Withdraw a case" %}
+{% set activeNav = 'back-office' %}
+
+{% block header %}
+  {% include "includes/PINS-header--internal.html" %}
+  {% include "includes/service-navigation.html" %}
+{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    html: 'Back to all prototypes',
+    href: '/back-office.html'
+  }) }}
+{% endblock %}
+ 
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+ 
+    <span class="govuk-caption-l">
+      Manage development plans
+    </span>
+    <h1 class="govuk-heading-l">
+      {{ title }}
+    </h1>
+ 
+    {% set version = "1" %}
+    <h2 class="govuk-heading-m">
+      Version {{ version }}
+      {{ govukTag({
+        classes: 'govuk-tag--yellow govuk-!-margin-left-2',
+        text: 'In progress'
+      }) }}
+    </h2>
+ 
+    {{ govukButton({
+      html: 'View prototype',
+      href: '/projects/back-office/manage/withdraw-case/v' ~ version ~ '/add-reason.html',
+      isStartButton: true
+    }) }}
+ 
+ 
+  </div>
+</div>
+{% endblock %}

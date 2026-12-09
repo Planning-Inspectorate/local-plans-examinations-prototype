@@ -27,9 +27,12 @@
 
 				{# Set default button to continue, use buttons block to override #}
 				{% block buttons %}
-					{{ govukButton({
-						text: 'Continue'
-					}) }}
+					<div class="govuk-button-group">
+						{{ govukButton({ text: 'Continue' }) }}
+						{% if cancel == true %}
+						<a href="manage-users" class="govuk-link govuk-link--no-visited-state">Cancel</a>
+						{% endif %}
+					</div>
 
 					{# Option to add a return to task list link
 					Add on pages that with:
@@ -46,6 +49,7 @@
 						</p>
 
 					{% endif %}
+
 				{% endblock %}
 
 			</form>

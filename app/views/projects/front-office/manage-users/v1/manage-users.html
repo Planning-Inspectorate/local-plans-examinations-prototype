@@ -1,80 +1,172 @@
 {% extends "layouts/front-office-v2.html" %}
 {% set back = false %}
+{% set activeNav = "manage-users" %}
 
 {% block pageTitle %}
-Home – {{ serviceName }}
+Manage users – {{ serviceName }}
 {% endblock %}
 
 {% block beforeContent %}
-{{ govukBackLink({
-text: "Back",
-href: "#"
-}) }}
+  {{ govukBackLink({
+    text: "Back",
+    href: "#"
+  }) }}
 {% endblock %}
-
 
 {% block content %}
 
+{% if added %}
+  {% set successMessage = "Sarah Phillips has been added" %}
+{% elif removed %}
+  {% set successMessage = "Ben Johnson has been removed" %}
+{% elif edited %}
+  {% set successMessage = "Ben Johnson’s details have been updated" %}
+{% endif %}
+
+{% set users = [
+  { name: "John Smith", email: "john.smith@camden.gov.uk", access: "Admin", canEdit: false },
+  { name: "Jane Doe", email: "jane.doe@camden.gov.uk", access: "Editor", canEdit: true },
+  { name: "Ben Johnson", email: "ben.johnson@camden.gov.uk", access: "Editor", canEdit: true }
+] %}
+
 <div class="govuk-grid-row">
-    <div class="govuk-grid-column-two-thirds">
+  <div class="govuk-grid-column-two-thirds">
 
-        <h1 class="govuk-heading-l">Manage users of this plan</h1>
+    {% if successMessage %}
+      {{ govukNotificationBanner({
+        type: "success",
+        text: successMessage
+      }) }}
+    {% endif %}
 
-        <p class="govuk-body">Admins can add and remove users, and change their access level. You can have up to 3
-            admins.</p>
-        <p class="govuk-body">Basic users can view, edit and submit the plan.</p>
+    <h1 class="govuk-heading-xl">Manage users</h1>
+    <p class="govuk-body">Add, edit or remove users.</p>
 
-        <p class="govuk-body"><a class="govuk-link" href="#">Add a new user</a></p>
+    {{ govukButton({
+      text: "Add user",
+      href: "add-name"
+    }) }}
 
-        <hr class="govuk-section-break govuk-section-break--m govuk-section-break">
+    <hr class="govuk-section-break govuk-section-break--m">
 
-    </div>
+  </div>
 </div>
 
 <div class="govuk-grid-row">
-    <div class="govuk-grid-column-full">
+  <div class="govuk-grid-column-two-thirds">
 
-        {% set users = [
-            { name: "John Smith", email: "john.smith@camden.gov.uk", access: "Admin", canEdit: false },
-            { name: "Jane Doe", email: "jane.doe@camden.gov.uk", access: "Admin", canEdit: true },
-            { name: "Ben Johnson", email: "ben.johnson@camden.gov.uk", access: "Basic", canEdit: true }
-        ] %}
+{{ govukSummaryList({
+  card: {
+    title: {
+      text: "Jane Doe"
+    }
+  },
+  rows: [
+    {
+      key: {
+        text: "Email address"
+      },
+      value: {
+        html: "jane.doe@camden.gov.uk"
+      }
+    },
+    {
+      key: {
+        text: "Access type"
+      },
+      value: {
+        html: "Admin"
+      }
+    }
+  ]
+}) }}
 
-        {% set userRows = [] %}
-        {% for user in users %}
-        {% set actionsHtml %}
-        {% if user.canEdit !== false %}
-        <ul class="govuk-summary-list__actions-list">
-            <li class="govuk-summary-list__actions-list-item">
-                <a class="govuk-link" href="#">Change<span class="govuk-visually-hidden"> access level for {{ user.name
-                        }}</span></a>
-            </li>
-            <li class="govuk-summary-list__actions-list-item">
-                <a class="govuk-link" href="remove-user">Remove<span class="govuk-visually-hidden"> {{ user.name }}</span></a>
-            </li>
-            {% endif %}
-        </ul>
-        {% endset %}
-        {% set userRows = (userRows.push([
-            { text: user.name },
-            { text: user.email },
-            { text: user.access },
-            { html: actionsHtml }
-            ]), userRows) %}
-        {% endfor %}
+{{ govukSummaryList({
+  card: {
+    title: {
+      text: "Ben Johnson"
+    },
+    actions: {
+      items: [
+        {
+          href: "edit-admin",
+          text: "Edit"
+        },
+        {
+          href: "remove-user",
+          text: "Remove"
+        }
+      ]
+    }
+  },
+  rows: [
+    {
+      key: {
+        text: "Email address"
+      },
+      value: {
+        html: "ben.johnson@camden.gov.uk"
+      }
+    },
+    {
+      key: {
+        text: "Access type"
+      },
+      value: {
+        html: "Admin"
+      }
+    }
+  ]
+}) }}
 
-        {{ govukTable({
-        caption: "Current users (" ~ users | length ~ ")",
-        captionClasses: "govuk-heading-m",
-        head: [
-            { text: "Name" },
-            { text: "Email" },
-            { text: "Access level" },
-            { text: "Actions" }
-            ],
-            rows: userRows
-        }) }}
-    </div>
+{{ govukSummaryList({
+  card: {
+    title: {
+      text: "John Smith"
+    },
+    actions: {
+      items: [
+        {
+          href: "edit-user",
+          text: "Edit"
+        },
+        {
+          href: "remove-user",
+          text: "Remove"
+        }
+      ]
+    }
+  },
+  rows: [
+    {
+      key: {
+        text: "Email address"
+      },
+      value: {
+        html: "john.smith@camden.gov.uk"
+      }
+    },
+    {
+      key: {
+        text: "Access type"
+      },
+      value: {
+        html: "Specific plans"
+      }
+    },
+    {
+      key: {
+        text: "Access level"
+      },
+      value: {
+        html: '<ul class="govuk-list"><li>East Borough Local Plan: Editor</li><li>East Borough Minerals Plan: View only</li></ul>'
+      }
+    }
+  ]
+}) }}
+
+    
+  </div>
 </div>
 
 {% endblock %}

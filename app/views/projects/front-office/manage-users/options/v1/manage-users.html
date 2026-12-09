@@ -1,0 +1,95 @@
+{% extends "layouts/front-office-v2.html" %}
+{% set back = false %}
+{% set activeNav = "manage-users" %}
+
+{% block pageTitle %}
+Manage users – {{ serviceName }}
+{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: "#"
+  }) }}
+{% endblock %}
+
+{% block content %}
+
+{% if added %}
+  {% set successMessage = "Jane Doe has been added as an Editor for East Borough Council" %}
+{% elif removed %}
+  {% set successMessage = "Jane Doe has been removed as an Editor for East Borough Council" %}
+{% elif edited %}
+  {% set successMessage = "Jane Doe’s details have been updated" %}
+{% endif %}
+
+{% set users = [
+  { name: "John Smith", email: "john.smith@camden.gov.uk", access: "Admin", canEdit: false },
+  { name: "Jane Doe", email: "jane.doe@camden.gov.uk", access: "Editor", canEdit: true },
+  { name: "Ben Johnson", email: "ben.johnson@camden.gov.uk", access: "Editor", canEdit: true }
+] %}
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    {% if successMessage %}
+      {{ govukNotificationBanner({
+        type: "success",
+        text: successMessage
+      }) }}
+    {% endif %}
+
+    <h1 class="govuk-heading-xl">Manage users</h1>
+    <p class="govuk-body">Add, edit or remove users for this planning authority.</p>
+    <p class="govuk-body">If you need to change the admin user, <a class="govuk-link" href="#">contact us</a>.</p>
+    <p class="govuk-body"><a class="govuk-link" href="add-name">Add user</a></p>
+
+    <hr class="govuk-section-break govuk-section-break--m">
+
+  </div>
+</div>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+
+    {% set userRows = [] %}
+    {% for user in users %}
+
+      {% set actionsHtml %}
+        {% if user.canEdit %}
+          <ul class="govuk-summary-list__actions-list">
+            <li class="govuk-summary-list__actions-list-item">
+              <a class="govuk-link" href="edit-user">Edit<span class="govuk-visually-hidden"> details for {{ user.name }}</span></a>
+            </li>
+            <li class="govuk-summary-list__actions-list-item">
+              <a class="govuk-link" href="remove-user">Remove<span class="govuk-visually-hidden"> {{ user.name }}</span></a>
+            </li>
+          </ul>
+        {% endif %}
+      {% endset %}
+
+      {% set userRows = (userRows.push([
+        { text: user.name },
+        { text: user.email },
+        { text: user.access },
+        { html: actionsHtml }
+      ]), userRows) %}
+
+    {% endfor %}
+
+    {{ govukTable({
+      caption: "Users (" ~ users | length ~ ")",
+      captionClasses: "govuk-heading-m",
+      head: [
+        { text: "Name" },
+        { text: "Email address" },
+        { text: "Access level" },
+        { html: '<span class="govuk-visually-hidden">Actions</span>' }
+      ],
+      rows: userRows
+    }) }}
+
+  </div>
+</div>
+
+{% endblock %}

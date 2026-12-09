@@ -1,0 +1,65 @@
+{% extends "layouts/back-office.html" %}
+
+{% block pageTitle %}
+Check details – {{ serviceName }}
+{% endblock %}
+
+{% block beforeContent %}
+{{ govukBackLink({
+  text: "Back",
+  href: 'javascript: history.back()'
+}) }}
+{% endblock %}
+
+{% block content %}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+ <h1 class="govuk-heading-l">Check withdrawal details and send notification</h1>
+
+       <form method="post">
+
+{{ govukSummaryList({
+  classes: "govuk-!-margin-bottom-9",
+  rows: [
+    {
+      key: { text: "Reason for withdrawal" },
+      value: { text: "The local planning authority has decided to withdraw the draft Local Plan following a review of the evidence base, which identified that key housing and employment land assessments require updating before the plan can continue through the examination process." },
+      actions: {
+        items: [
+          { href: "add-reason", text: "Change", visuallyHiddenText: "reason for withdrawal" }
+        ]
+      }
+    },
+    {
+      key: { text: "Report" },
+      value: { html: '<a href="withdrawal-report.pdf" target="_blank">withdrawal-report.pdf</a>' },
+      actions: {
+        items: [
+          { href: "upload-report", text: "Change", visuallyHiddenText: "report" }
+        ]
+      }
+    }
+  ]
+}) }}
+
+      <p class="govuk-body">We'll notify the planning authority, examination inspectors and MHCLG about the plan withdrawal.</p>
+
+      <div class="govuk-button-group">
+        {{ govukButton({
+          text: "Confirm and notify"
+        }) }} 
+
+          <a class="govuk-link" href="#">Cancel</a>
+
+        </div>
+
+        </div>
+     </div>
+
+
+{% endblock %}  
+ {% block footer %}
+  {% include "includes/footer.njk" %}
+{% endblock %}

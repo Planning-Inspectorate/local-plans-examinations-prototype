@@ -1,0 +1,39 @@
+{% extends "layouts/front-office-v2.html" %}
+{% set back = false %}
+
+{% block pageTitle %}
+Home – {{ serviceName }}
+{% endblock %}
+
+{% block beforeContent %}
+{{ govukBackLink({
+text: "Back",
+href: "manage-users"
+}) }}
+{% endblock %}
+
+
+{% block content %}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+        <h1 class="govuk-heading-l">Are you sure you want to remove Jane Smith?</h1>
+
+        <p class="govuk-body">They will no longer have access to Camden Council development plans.</p>
+
+        <p class="govuk-body">This action will not remove any uploaded documents.</p>
+
+        <div class="govuk-button-group">
+            {{ govukButton({
+                text: "Remove user",
+                href: "manage-users?removed=true",
+                classes: "govuk-button--warning"
+            }) }}
+            <a class="govuk-link" href="manage-users">Cancel</a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

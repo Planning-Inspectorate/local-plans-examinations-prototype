@@ -1,0 +1,40 @@
+{% extends "layouts/front-office-v2.html" %}
+{% set title = "Which plans can they access?" %}
+{% set cancel = true %}
+{% set return = false %}
+
+{% block pageTitle %}
+Home – {{ serviceName }}
+{% endblock %}
+
+{% block questions %}
+
+{{ govukCheckboxes({
+  name: "planAccess",
+  fieldset: {
+    legend: {
+      text: "Which plans can they access?",
+      isPageHeading: true,
+      classes: "govuk-fieldset__legend--l"
+    }
+  },
+  items: [
+    {
+      value: "east-borough-local-plan",
+      text: "East Borough Local Plan",
+      hint: {
+        text: "LP/2025/0142"
+      }
+    },
+    {
+      value: "east-borough-minerals-plan",
+      text: "East Borough Minerals Plan",
+      hint: {
+        text: "MP/2024/0087"
+      }
+    }
+  ]
+}) }}
+
+
+{% endblock %}
