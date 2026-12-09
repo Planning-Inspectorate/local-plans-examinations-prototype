@@ -158,3 +158,40 @@ test('legacy case fields are restored when no snapshot exists', () => {
   assert.equal(session.data.planPauseStatusState, 'paused');
   assert.equal(session.data.planPauseReason, undefined);
 });
+
+test('overview roles, programme officers and website stay with their case', () => {
+  const router = require('../app/routes/create-case-v6');
+  const session = {
+    data: {},
+    cases: [{ caseRef: 'PLAN-1' }, { caseRef: 'PLAN-2' }]
+  };
+  function load(caseRef) {
+    router.handle({ method: 'GET', url: '/projects/back-office/create-case/v6/load-case', query: { caseRef }, session }, {
+      redirect() {}
+    }, error => { throw error || new Error('Route not handled'); });
+  }
+  load('PLAN-1');
+  Object.assign(session, {
+    gateway2AssessorName: 'First assessor',
+    gw2v6AssessorContacts: [{ fullName: 'First assessor' }, { fullName: 'Second assessor' }],
+    gw3v5AssessorContacts: [{ fullName: 'GW3 assessor' }],
+    examinationInspectors: [{ name: 'Exam inspector' }],
+    qaInspectors: [{ name: 'QA inspector' }],
+    gateway3PoContact: { firstName: 'Officer' },
+    examinationWebsite: 'https://first.example/'
+  });
+  load('PLAN-2');
+  for (const field of ['gateway2AssessorName', 'gw2v6AssessorContacts', 'gw3v5AssessorContacts', 'examinationInspectors', 'qaInspectors', 'gateway3PoContact', 'examinationWebsite']) {
+    assert.equal(session[field], undefined, field);
+  }
+  session.examinationWebsite = 'https://second.example/';
+  load('PLAN-1');
+  assert.deepEqual(session.gw2v6AssessorContacts.map(person => person.fullName), ['First assessor', 'Second assessor']);
+  assert.equal(session.gw3v5AssessorContacts[0].fullName, 'GW3 assessor');
+  assert.equal(session.examinationInspectors[0].name, 'Exam inspector');
+  assert.equal(session.qaInspectors[0].name, 'QA inspector');
+  assert.equal(session.gateway3PoContact.firstName, 'Officer');
+  assert.equal(session.examinationWebsite, 'https://first.example/');
+  load('PLAN-2');
+  assert.equal(session.examinationWebsite, 'https://second.example/');
+});

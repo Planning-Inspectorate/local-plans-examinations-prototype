@@ -1,0 +1,64 @@
+{% extends "layouts/back-office.html" %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+
+{% block pageTitle %}{{ 'Change' if id else 'Add' }} a contact – {{ serviceName }}{% endblock %}
+{% block beforeContent %}
+  {{ govukBackLink({ text: "Back", href: "/projects/back-office/manage/overview/v2/contacts" }) }}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    {% if errorList and errorList.length %}
+      {{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}
+    {% endif %}
+    {% include "includes/back-office/plan-reference-caption.njk" %}
+    <h1 class="govuk-heading-l">{{ 'Change' if id else 'Add' }} a contact</h1>
+    <form method="post" action="/projects/back-office/manage/overview/v2/contact">
+      <input type="hidden" name="id" value="{{ id }}">
+      {% for field in [
+        { name: 'firstName', id: 'contact-first-name', label: 'First name', autocomplete: 'given-name' },
+        { name: 'lastName', id: 'contact-last-name', label: 'Last name', autocomplete: 'family-name' },
+        { name: 'email', id: 'contact-email', label: 'Email address', autocomplete: 'email' },
+        { name: 'phone', id: 'contact-phone', label: 'Phone number (optional)', autocomplete: 'tel' }
+      ] %}
+        <div class="govuk-form-group{% if errors and errors[field.name] %} govuk-form-group--error{% endif %}">
+          <label class="govuk-label" for="{{ field.id }}">{{ field.label }}</label>
+          {% if errors and errors[field.name] %}
+            <p class="govuk-error-message" id="{{ field.id }}-error"><span class="govuk-visually-hidden">Error:</span> {{ errors[field.name] }}</p>
+          {% endif %}
+          <input class="govuk-input govuk-input--width-20{% if errors and errors[field.name] %} govuk-input--error{% endif %}" id="{{ field.id }}" name="{{ field.name }}" type="{{ 'email' if field.name == 'email' else 'text' }}" autocomplete="{{ field.autocomplete }}" value="{{ contact[field.name] or '' }}"{% if errors and errors[field.name] %} aria-describedby="{{ field.id }}-error"{% endif %}>
+        </div>
+      {% endfor %}
+      {% if lpas.length > 1 %}
+        <div class="govuk-form-group{% if errors and errors.organisation %} govuk-form-group--error{% endif %}">
+          <fieldset class="govuk-fieldset"{% if errors and errors.organisation %} aria-describedby="contact-organisation-error"{% endif %}>
+            <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">Planning authority</legend>
+            {% if errors and errors.organisation %}
+              <p id="contact-organisation-error" class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> {{ errors.organisation }}</p>
+            {% endif %}
+            <div class="govuk-radios" data-module="govuk-radios">
+              {% for lpa in lpas %}
+                <div class="govuk-radios__item">
+                  <input class="govuk-radios__input" id="{{ 'contact-organisation' if loop.first else 'contact-organisation-' ~ loop.index }}" name="contactOrganisation" type="radio" value="{{ lpa }}"{% if contact.organisation == lpa %} checked{% endif %}>
+                  <label class="govuk-label govuk-radios__label" for="{{ 'contact-organisation' if loop.first else 'contact-organisation-' ~ loop.index }}">{{ lpa }}</label>
+                </div>
+              {% endfor %}
+              <div class="govuk-radios__item">
+                <input class="govuk-radios__input" id="contact-organisation-all" name="contactOrganisation" type="radio" value="All"{% if contact.organisation == 'All' %} checked{% endif %}>
+                <label class="govuk-label govuk-radios__label" for="contact-organisation-all">All</label>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+      {% endif %}
+      <div class="govuk-button-group">
+        <button class="govuk-button" type="submit">Save and return</button>
+        <a class="govuk-link" href="/projects/back-office/manage/overview/v2/contacts">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block footer %}{% include "includes/footer.njk" %}{% endblock %}

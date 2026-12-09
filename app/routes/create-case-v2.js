@@ -5,6 +5,7 @@ const {
   PLAN_STATUS_CLASS_MAP,
   getPlanStatusClasses
 } = require('./projects/back-office/plan-status-classes');
+const { getSearchDemoPlan } = require('../views/projects/back-office/manage/search/filters/_search-data');
 
 // Helper function to convert date format from "D MonthName YYYY" or "DD/MM/YYYY" to "DD/MM/YYYY"
 function convertToSlashFormat(dateStr) {
@@ -321,12 +322,8 @@ router.get('/projects/back-office/create-case/v2/load-case', (req, res) => {
   const { caseRef } = req.query;
   const destination = req.query.destination === 'overview-side' ? 'overview-side' : 'overview';
   
-  // Find the case in the cases array
-  if (!req.session.cases) {
-    return res.redirect('/projects/back-office/create-case/v2/index');
-  }
-  
-  const caseToLoad = req.session.cases.find(c => c.caseRef === caseRef);
+  const sessionCases = Array.isArray(req.session.cases) ? req.session.cases : [];
+  const caseToLoad = sessionCases.find(c => c.caseRef === caseRef) || getSearchDemoPlan(caseRef, sessionCases);
   
   if (!caseToLoad) {
     return res.redirect('/projects/back-office/create-case/v2/index');

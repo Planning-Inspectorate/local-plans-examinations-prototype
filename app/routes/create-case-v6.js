@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const { saveExaminationCaseState, restoreExaminationCaseState } = require('./projects/back-office/examination-case-state');
+const { getPlanStatusClasses, PLAN_STATUS_CLASS_MAP } = require('./projects/back-office/plan-status-classes');
+const { getSearchDemoPlan } = require('../views/projects/back-office/manage/search/filters/_search-data');
 
 const createCaseDraftFields = [
   'caseOfficer', 'lpa', 'planTitle', 'planType', 'lpas', 'lpaRegions',
@@ -279,12 +281,8 @@ router.get('/projects/back-office/create-case/v6/index', (req, res) => {
 router.get('/projects/back-office/create-case/v6/load-case', (req, res) => {
   const { caseRef } = req.query;
   
-  // Find the case in the cases array
-  if (!req.session.cases) {
-    return res.redirect('/projects/back-office/create-case/v6/index');
-  }
-  
-  const caseToLoad = req.session.cases.find(c => c.caseRef === caseRef);
+  const sessionCases = Array.isArray(req.session.cases) ? req.session.cases : [];
+  const caseToLoad = sessionCases.find(c => c.caseRef === caseRef) || getSearchDemoPlan(caseRef, sessionCases);
   
   if (!caseToLoad) {
     return res.redirect('/projects/back-office/create-case/v6/index');
@@ -358,6 +356,12 @@ router.get('/projects/back-office/create-case/v6/load-case', (req, res) => {
   req.session.gateway2EstimatedDate = caseToLoad.gateway2Date || '';
   req.session.gateway3EstimatedDate = caseToLoad.gateway3Date || '';
   req.session.submissionDate = caseToLoad.submissionDate || '';
+  req.session.planStatus = caseToLoad.status || 'Submitted';
+  caseToLoad.status = req.session.planStatus;
+  if (!req.session.data) req.session.data = {};
+  req.session.data.planStatus = req.session.planStatus;
+  req.session.data.planStatusClasses = getPlanStatusClasses(req.session.planStatus);
+  req.session.data.planStatusClassMap = PLAN_STATUS_CLASS_MAP;
   // Populate examination estimated date from gateway3 - stored in D MMMM YYYY format (GOV.UK standard)
   const gateway3Date = caseToLoad.gateway3Date || '';
   req.session.examinationEstimatedDate = (gateway3Date && gateway3Date !== '') ? gateway3Date : '';

@@ -72,3 +72,16 @@ test('assessors can be appointed, changed before notification, and removed indep
   assert.equal(session.gw2v6AssessorContacts, gw2Contacts);
   assert.equal(gw2Contacts[0].fullName, 'GW2 assessor');
 });
+
+test('GW3 assessor journey returns to overview and keeps the legacy name in sync', () => {
+  const session = { data: {}, gw3v5AssessorContacts: [{ fullName: 'First' }] };
+  const returnUrl = '/projects/back-office/manage/overview/v2/index';
+  const confirmation = request(session, 'POST', '/additional-contact', { body: { fullName: 'Second', returnUrl } });
+  assert.equal(confirmation.location, `/projects/back-office/manage/GW3/v5/assessor-notification?returnUrl=${encodeURIComponent(returnUrl)}`);
+  assert.equal(request(session, 'GET', '/assessor-notification', { query: { returnUrl } }).values.returnUrl, returnUrl);
+  assert.equal(request(session, 'POST', '/assessor-notification', { body: { returnUrl } }).location, returnUrl);
+  assert.equal(request(session, 'POST', '/additional-contact', { body: { fullName: 'Updated', editIndex: '0', returnUrl } }).location, returnUrl);
+  assert.equal(session.gateway3AssessorName, 'Updated');
+  assert.equal(request(session, 'POST', '/remove-assessor', { body: { editIndex: '0', returnUrl } }).location, returnUrl);
+  assert.equal(session.gateway3AssessorName, 'Second');
+});

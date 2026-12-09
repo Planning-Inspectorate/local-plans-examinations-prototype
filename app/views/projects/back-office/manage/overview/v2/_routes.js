@@ -5,19 +5,78 @@ const lpaToRegionSimple = require('../../../../../../data/lpa-to-region-simple.j
 const lpaList = require('../../../../../../data/lpa-list.json');
 const caseOfficers = require('../../../../../../data/case-officers.json');
 const { getOverviewProgrammeOfficer } = require('../../../../../../routes/projects/back-office/programme-officers');
+const { saveExaminationCaseState } = require('../../../../../../routes/projects/back-office/examination-case-state');
 
 const overviewIndexUrl = '/projects/back-office/manage/overview/v2/index';
 const overviewPlanningAuthoritiesUrl = '/projects/back-office/manage/overview/v2/check-lpa';
+const overviewContactsUrl = '/projects/back-office/manage/overview/v2/contacts';
+const roleDefinitions = {
+  gw2Assessors: { key: 'gw2v6AssessorContacts', legacy: 'gateway2AssessorName', date: 'gateway2AssessorAppointmentDate' },
+  gw3Assessors: { key: 'gw3v5AssessorContacts', legacy: 'gateway3AssessorName', date: 'gateway3AssessorAppointmentDate' },
+  examinationInspectors: { key: 'examinationInspectors', legacyPrefix: 'examiningInspector', date: 'examiningInspectorAppointmentDate' },
+  qaInspectors: { key: 'qaInspectors', legacyPrefix: 'qaInspector', date: 'qaInspectorAppointmentDate' }
+};
 
 router.use((req, res, next) => {
-  res.locals.caseRef = req.session.data?.currentCaseRef || req.session.currentCaseRef || '';
+  res.locals.caseRef = req.session.currentCaseRef || req.session.data?.currentCaseRef || '';
   next();
 });
+
+function personName(person = {}) {
+  return person.fullName || person.name || [person.firstName, person.lastName].filter(Boolean).join(' ');
+}
+
+function getRolePeople(session, role) {
+  const people = Array.isArray(session[role.key]) ? session[role.key] : [];
+  if (role.legacyPrefix) {
+    if (Array.isArray(session[role.key])) return people;
+    return [1, 2, 3].map(number => session[`${role.legacyPrefix}${number}Name`])
+      .filter(name => name && name !== '-' && name !== 'Not provided')
+      .map((name, index) => ({ name, dateAppointed: index === 0 ? session[role.date] || '' : '' }));
+  }
+  const legacy = session[role.legacy];
+  if (legacy && legacy !== '-' && legacy !== 'Not provided' && !people.some(person => personName(person) === legacy)) {
+    return [{ fullName: legacy, dateAppointed: session[role.date] || '' }, ...people];
+  }
+  return people;
+}
 
 function formatDateForDisplay(value) {
   if (!value || value === '-') return value || '';
   const parsed = DateTime.fromFormat(value, 'd/M/yyyy');
   return parsed.isValid ? parsed.toFormat('d MMMM yyyy') : value;
+}
+
+function formatAppointmentDate(value) {
+  if (!value || value === '-') return 'Not provided';
+  const date = String(value);
+  const parsed = [
+    DateTime.fromISO(date),
+    DateTime.fromFormat(date, 'd/M/yyyy'),
+    DateTime.fromFormat(date, 'd MMMM yyyy')
+  ].find(result => result.isValid);
+  return parsed ? parsed.toFormat('d MMMM yyyy') : date;
+}
+
+function getRoleEntries(session, role) {
+  return getRolePeople(session, role).map((person, index) => ({
+    index,
+    displayName: personName(person) || 'Not provided',
+    dateAppointedDisplay: formatAppointmentDate(person.dateAppointed)
+  }));
+}
+
+function getExaminationWebsiteHref(value) {
+  const trimmed = String(value || '').trim();
+  if (!trimmed || trimmed === '-') return '';
+  const website = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+
+  try {
+    const url = new URL(website);
+    return ['http:', 'https:'].includes(url.protocol) && url.hostname.includes('.') ? url.toString() : '';
+  } catch (error) {
+    return '';
+  }
 }
 
 function parseProtocolDate(value) {
@@ -168,10 +227,43 @@ function getContactNameParts(contact = {}) {
 }
 
 function hasContactInformation(contact = {}) {
-  return ['name', 'email', 'phone', 'organisation'].some((field) => {
+  return ['name', 'firstName', 'lastName', 'email', 'phone', 'organisation'].some((field) => {
     const value = contact[field];
     return typeof value === 'string' ? value.trim() !== '' && value !== '-' : Boolean(value);
   });
+}
+
+function getPlanningAuthorityContacts(session) {
+  const contacts = [];
+  if (session.mainContact && hasContactInformation(session.mainContact)) {
+    contacts.push({ ...session.mainContact, ...getContactNameParts(session.mainContact), id: 'main' });
+  }
+  (Array.isArray(session.contacts) ? session.contacts : []).forEach((contact, index) => {
+    if (contact && hasContactInformation(contact)) {
+      contacts.push({ ...contact, ...getContactNameParts(contact), id: String(index) });
+    }
+  });
+  return contacts;
+}
+
+function savePlanningAuthorityContacts(session) {
+  const currentCase = (session.cases || []).find(item => item.caseRef === session.currentCaseRef);
+  if (currentCase) {
+    currentCase.mainContact = structuredClone(session.mainContact || null);
+    currentCase.contacts = structuredClone(session.contacts || []);
+  }
+}
+
+function getContactById(session, id) {
+  return getPlanningAuthorityContacts(session).find(contact => contact.id === id);
+}
+
+function updateContact(existing, contact) {
+  const { id, ...original } = existing;
+  const updated = { ...original, ...contact };
+  if (original.name) updated.name = `${contact.firstName} ${contact.lastName}`;
+  if (original.fullName) updated.fullName = `${contact.firstName} ${contact.lastName}`;
+  return updated;
 }
 
 function buildOverviewContext(req) {
@@ -219,6 +311,11 @@ function buildOverviewContext(req) {
     ? req.session.qaInspectors
     : null;
 
+  const gateway2AssessorEntries = getRoleEntries(req.session, roleDefinitions.gw2Assessors);
+  const gateway3AssessorEntries = getRoleEntries(req.session, roleDefinitions.gw3Assessors);
+  const examinationInspectorEntries = getRoleEntries(req.session, roleDefinitions.examinationInspectors);
+  const qaInspectorEntries = getRoleEntries(req.session, roleDefinitions.qaInspectors);
+
   return {
     ...getOverviewProgrammeOfficer(req.session),
     caseRef: req.session.currentCaseRef || '',
@@ -229,7 +326,16 @@ function buildOverviewContext(req) {
     caseOfficer: req.session.caseOfficer || '',
     gateway2AssessorName: req.session.gateway2AssessorName || '',
     gateway3AssessorName: req.session.gateway3AssessorName || '',
+    gateway2Assessors: gateway2AssessorEntries.map(person => person.displayName),
+    gateway3Assessors: gateway3AssessorEntries.map(person => person.displayName),
+    examinationInspectorNames: examinationInspectorEntries.map(person => person.displayName),
+    qaInspectorNames: qaInspectorEntries.map(person => person.displayName),
+    gateway2AssessorEntries,
+    gateway3AssessorEntries,
+    examinationInspectorEntries,
+    qaInspectorEntries,
     examinationWebsite: req.session.examinationWebsite || '',
+    examinationWebsiteHref: getExaminationWebsiteHref(req.session.examinationWebsite),
     examiningInspector1Name: examinationInspectors ? examinationInspectors[0]?.name || '' : req.session.examiningInspector1Name || '',
     examiningInspector2Name: examinationInspectors ? examinationInspectors[1]?.name || '' : req.session.examiningInspector2Name || '',
     examiningInspector3Name: examinationInspectors ? examinationInspectors[2]?.name || '' : req.session.examiningInspector3Name || '',
@@ -237,6 +343,7 @@ function buildOverviewContext(req) {
     qaInspector2Name: qaInspectors ? qaInspectors[1]?.name || '' : req.session.qaInspector2Name || '',
     qaInspector3Name: qaInspectors ? qaInspectors[2]?.name || '' : req.session.qaInspector3Name || '',
     contacts: normalizedContacts,
+    planningAuthorityContacts: getPlanningAuthorityContacts(req.session),
     additionalContactRecords,
     nextAdditionalContactIndex,
     mainContactName: mainContactNameParts.fullName,
@@ -702,6 +809,111 @@ router.post('/case-officer-name', (req, res) => {
   req.session.save(() => res.redirect(returnUrl));
 });
 
+router.get('/contacts', (req, res) => {
+  res.render('projects/back-office/manage/overview/v2/contacts', {
+    contacts: getPlanningAuthorityContacts(req.session)
+  });
+});
+
+router.post('/contacts', (req, res) => {
+  const contacts = getPlanningAuthorityContacts(req.session);
+  if (!contacts.length) {
+    return res.status(400).render('projects/back-office/manage/overview/v2/contacts', {
+      contacts, error: 'Add at least 1 contact'
+    });
+  }
+  res.redirect(overviewIndexUrl);
+});
+
+router.get('/contact', (req, res) => {
+  const id = typeof req.query.id === 'string' ? req.query.id : '';
+  const contact = id ? getContactById(req.session, id) : {};
+  if (id && !contact) return res.status(404).send('Contact not found');
+  res.render('projects/back-office/manage/overview/v2/contact', {
+    contact,
+    id,
+    lpas: req.session.lpas || []
+  });
+});
+
+router.post('/contact', (req, res, next) => {
+  const id = typeof req.body.id === 'string' ? req.body.id : '';
+  const existing = id ? getContactById(req.session, id) : null;
+  if (id && !existing) return res.status(404).send('Contact not found');
+  const lpas = Array.isArray(req.session.lpas) ? req.session.lpas : [];
+  const contact = {
+    firstName: (req.body.firstName || '').trim(),
+    lastName: (req.body.lastName || '').trim(),
+    email: (req.body.email || '').trim(),
+    phone: (req.body.phone || '').trim(),
+    organisation: lpas.length === 1 ? lpas[0] : (req.body.contactOrganisation || '').trim()
+  };
+  const errors = {};
+  const errorList = [];
+  for (const [field, message, href] of [
+    ['firstName', 'Enter a first name', '#contact-first-name'],
+    ['lastName', 'Enter a last name', '#contact-last-name'],
+    ['email', 'Enter an email address', '#contact-email']
+  ]) {
+    if (!contact[field]) {
+      errors[field] = message;
+      errorList.push({ text: message, href });
+    }
+  }
+  if (lpas.length > 1 && ![...lpas, 'All'].includes(contact.organisation)) {
+    errors.organisation = 'Select a planning authority';
+    errorList.push({ text: errors.organisation, href: '#contact-organisation' });
+  }
+  if (errorList.length) {
+    return res.status(400).render('projects/back-office/manage/overview/v2/contact', {
+      contact, id, lpas, errors, errorList
+    });
+  }
+  if (id === 'main') {
+    req.session.mainContact = updateContact(existing, contact);
+  } else {
+    if (!Array.isArray(req.session.contacts)) req.session.contacts = [];
+    if (id) {
+      req.session.contacts[Number(id)] = updateContact(existing, contact);
+    } else {
+      req.session.contacts.push(contact);
+    }
+  }
+  savePlanningAuthorityContacts(req.session);
+  req.session.save(error => {
+    if (error) return next(error);
+    res.redirect(overviewContactsUrl);
+  });
+});
+
+router.get('/remove-contact', (req, res) => {
+  const id = typeof req.query.id === 'string' ? req.query.id : '';
+  const contact = getContactById(req.session, id);
+  if (!contact) return res.status(404).send('Contact not found');
+  res.render('projects/back-office/manage/overview/v2/remove-contact', { contact, id });
+});
+
+router.post('/remove-contact', (req, res, next) => {
+  const id = typeof req.body.id === 'string' ? req.body.id : '';
+  const contact = getContactById(req.session, id);
+  if (!contact) return res.status(404).send('Contact not found');
+  if (getPlanningAuthorityContacts(req.session).length <= 1) {
+    return res.status(400).render('projects/back-office/manage/overview/v2/remove-contact', {
+      contact, id, error: 'At least 1 contact must remain'
+    });
+  }
+  if (id === 'main') {
+    req.session.mainContact = null;
+  } else {
+    req.session.contacts.splice(Number(id), 1);
+  }
+  savePlanningAuthorityContacts(req.session);
+  req.session.save(error => {
+    if (error) return next(error);
+    res.redirect(overviewContactsUrl);
+  });
+});
+
 router.post('/main-contact', (req, res) => {
   const mainContact = {
     firstName: (req.body['main-contact-first-name'] || '').trim(),
@@ -1008,6 +1220,7 @@ router.post('/protocol-received', (req, res) => {
 
 // GET v2 index
 router.get(['/index', '/index.html'], function (req, res) {
+  saveExaminationCaseState(req.session);
   const protocolSuccessMessage = req.session.protocolSuccessMessage || '';
   delete req.session.protocolSuccessMessage;
 

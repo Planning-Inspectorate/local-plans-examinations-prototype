@@ -1,0 +1,42 @@
+{% extends "layouts/back-office.html" %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+
+{% block pageTitle %}Remove contact – {{ serviceName }}{% endblock %}
+{% block beforeContent %}
+  {{ govukBackLink({ text: "Back", href: "/projects/back-office/manage/overview/v2/contacts" }) }}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if error %}
+      {{ govukErrorSummary({ titleText: "There is a problem", errorList: [{ text: error, href: "#remove-contact" }] }) }}
+    {% endif %}
+    {% include "includes/back-office/plan-reference-caption.njk" %}
+    {% set contactLabel = contact.fullName or contact.email or 'contact' %}
+    <h1 class="govuk-heading-l">Remove contact</h1>
+    <p class="govuk-body">Are you sure you want to remove {{ contactLabel }}?</p>
+    <dl class="govuk-summary-list">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key govuk-visually-hidden">Contact</dt>
+        <dd class="govuk-summary-list__value govuk-!-width-full">
+          {% if contact.fullName %}{{ contact.fullName }}{% else %}{{ contact.firstName }} {{ contact.lastName }}{% endif %}<br>
+          {{ contact.email }}<br>
+          {% if contact.phone %}{{ contact.phone }}<br>{% endif %}
+          {{ contact.organisation }}
+        </dd>
+      </div>
+    </dl>
+    {% if error %}<p class="govuk-error-message" id="remove-contact-error"><span class="govuk-visually-hidden">Error:</span> {{ error }}</p>{% endif %}
+    <form method="post" action="/projects/back-office/manage/overview/v2/remove-contact">
+      <input type="hidden" name="id" value="{{ id }}">
+      <div class="govuk-button-group">
+        <button class="govuk-button govuk-button--warning" id="remove-contact" type="submit"{% if error %} aria-describedby="remove-contact-error"{% endif %}>Remove contact<span class="govuk-visually-hidden"> {{ contactLabel }}</span></button>
+        <a class="govuk-link" href="/projects/back-office/manage/overview/v2/contacts">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block footer %}{% include "includes/footer.njk" %}{% endblock %}

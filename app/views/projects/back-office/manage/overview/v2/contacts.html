@@ -1,0 +1,56 @@
+{% extends "layouts/back-office.html" %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+
+{% block pageTitle %}Contacts – {{ serviceName }}{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({ text: "Back", href: "/projects/back-office/manage/overview/v2/index" }) }}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    {% if error %}
+      {{ govukErrorSummary({ titleText: "There is a problem", errorList: [{ text: error, href: "#add-contact" }] }) }}
+    {% endif %}
+    {% include "includes/back-office/plan-reference-caption.njk" %}
+    <h1 class="govuk-heading-l">Contacts</h1>
+    {% if contacts.length %}
+      <dl class="govuk-summary-list">
+        {% for contact in contacts %}
+          <div class="govuk-summary-list__row">
+            <dt class="govuk-summary-list__key">Contact {{ loop.index }}</dt>
+            <dd class="govuk-summary-list__value">
+              {{ contact.fullName }}<br>
+              {{ contact.email }}<br>
+              {% if contact.phone %}{{ contact.phone }}<br>{% endif %}
+              {{ contact.organisation }}
+            </dd>
+            <dd class="govuk-summary-list__actions app-contact-actions app-contact-actions--right">
+              <ul class="govuk-summary-list__actions-list">
+                <li class="govuk-summary-list__actions-list-item">
+                  <a class="govuk-link" href="/projects/back-office/manage/overview/v2/remove-contact?id={{ contact.id }}">Remove<span class="govuk-visually-hidden"> {{ contact.fullName or contact.email }}</span></a>
+                </li>
+                <li class="govuk-summary-list__actions-list-item">
+                  <a class="govuk-link" href="/projects/back-office/manage/overview/v2/contact?id={{ contact.id }}">Change<span class="govuk-visually-hidden"> {{ contact.fullName or contact.email }}</span></a>
+                </li>
+              </ul>
+            </dd>
+          </div>
+        {% endfor %}
+      </dl>
+    {% else %}
+      <p class="govuk-body">No contacts added</p>
+    {% endif %}
+    <div class="govuk-form-group{% if error %} govuk-form-group--error{% endif %}">
+      {% if error %}<p class="govuk-error-message" id="add-contact-error"><span class="govuk-visually-hidden">Error:</span> {{ error }}</p>{% endif %}
+      <a id="add-contact" class="govuk-link govuk-!-font-size-19" href="/projects/back-office/manage/overview/v2/contact"{% if error %} aria-describedby="add-contact-error"{% endif %}>Add contact</a>
+    </div>
+    <form method="post" action="/projects/back-office/manage/overview/v2/contacts">
+      <button class="govuk-button" type="submit">Save and return</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block footer %}{% include "includes/footer.njk" %}{% endblock %}

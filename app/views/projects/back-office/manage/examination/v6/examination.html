@@ -118,7 +118,7 @@ Examination overview– {{ serviceName }}
         </div>
       </dl>
 
-      <h2 class="govuk-heading-l">Inspectors</h2>
+      <h2 class="govuk-heading-l" id="inspectors">Inspectors</h2>
       {% if examinationInspectors and examinationInspectors.length %}
         {% for inspector in examinationInspectors %}
         <h4 class="govuk-heading-m">Inspector {{ loop.index }}</h4>
@@ -274,7 +274,7 @@ Examination overview– {{ serviceName }}
       </dl>
      -->
 
-      <h2 class="govuk-heading-l">QA</h2>
+      <h2 class="govuk-heading-l" id="qa-inspectors">QA</h2>
       
          
           {% if qaInspectors and qaInspectors.length %}

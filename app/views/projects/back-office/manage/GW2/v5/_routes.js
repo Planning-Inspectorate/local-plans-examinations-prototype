@@ -1232,20 +1232,30 @@ router.post('/gateway-2-assessor-name', (req, res) => {
   req.session.save(() => res.redirect(returnUrl));
 });
 
+function syncOverviewAssessor(req, returnUrl) {
+  if (returnUrl !== '/projects/back-office/manage/overview/v2/index') return;
+  const first = req.session.gw2v6AssessorContacts?.[0];
+  req.session.gateway2AssessorName = first?.fullName || first?.name || [first?.firstName, first?.lastName].filter(Boolean).join(' ') || '-';
+}
+
 router.get('/additional-contact', (req, res) => {
   const editIndex = req.query.edit;
   const from = req.query.from;
   const contacts = Array.isArray(req.session.gw2v6AssessorContacts) ? req.session.gw2v6AssessorContacts : [];
+  if (editIndex !== undefined && editIndex !== '' && (!/^(0|[1-9]\d*)$/.test(editIndex) || !contacts[Number(editIndex)])) return res.status(400).send('Invalid assessor');
   let contact = {};
   if (editIndex !== undefined && editIndex !== '' && contacts[Number(editIndex)]) contact = contacts[Number(editIndex)];
   else if (from === 'notification' && req.session.gw2v6PendingNotification) contact = req.session.gw2v6PendingNotification;
+  const returnUrl = req.query.returnUrl || '';
+  const notificationUrl = '/projects/back-office/manage/GW2/v5/assessor-notification' + (returnUrl ? `?returnUrl=${encodeURIComponent(returnUrl)}` : '');
   const cancelUrl = (from === 'notification' && (!editIndex || editIndex === ''))
-    ? '/projects/back-office/manage/GW2/v5/assessor-notification'
-    : '/projects/back-office/manage/GW2/v5/gateway-2';
+    ? notificationUrl
+    : returnUrl || '/projects/back-office/manage/GW2/v5/gateway-2';
   res.render('projects/back-office/manage/GW2/v5/additional-contact', {
     contact,
     editIndex: editIndex !== undefined ? editIndex : '',
     from: from || '',
+    returnUrl,
     cancelUrl,
     backUrl: cancelUrl
   });
@@ -1253,14 +1263,17 @@ router.get('/additional-contact', (req, res) => {
 
 router.post('/additional-contact', (req, res) => {
   const { fullName, editIndex, from } = req.body;
+  const returnUrl = req.body.returnUrl || '';
+  const notificationUrl = '/projects/back-office/manage/GW2/v5/assessor-notification' + (returnUrl ? `?returnUrl=${encodeURIComponent(returnUrl)}` : '');
   const cancelUrl = (from === 'notification' && (!editIndex || editIndex === ''))
-    ? '/projects/back-office/manage/GW2/v5/assessor-notification'
-    : '/projects/back-office/manage/GW2/v5/gateway-2';
-  if (!fullName) {
+    ? notificationUrl
+    : returnUrl || '/projects/back-office/manage/GW2/v5/gateway-2';
+  if (!String(fullName || '').trim()) {
     return res.render('projects/back-office/manage/GW2/v5/additional-contact', {
       contact: { fullName: fullName || '' },
       editIndex: editIndex || '',
       from: from || '',
+      returnUrl,
       cancelUrl,
       backUrl: cancelUrl,
       error: "Select the assessor's name"
@@ -1269,9 +1282,11 @@ router.post('/additional-contact', (req, res) => {
   const contacts = Array.isArray(req.session.gw2v6AssessorContacts) ? req.session.gw2v6AssessorContacts : [];
   const index = editIndex !== undefined && editIndex !== '' ? Number(editIndex) : '';
   if (index !== '') {
+    if (!/^(0|[1-9]\d*)$/.test(editIndex) || !contacts[index]) return res.status(400).send('Invalid assessor');
     contacts[index] = { ...contacts[index], fullName };
     req.session.gw2v6AssessorContacts = contacts;
-    return res.redirect('/projects/back-office/manage/GW2/v5/gateway-2');
+    syncOverviewAssessor(req, returnUrl);
+    return res.redirect(returnUrl || '/projects/back-office/manage/GW2/v5/gateway-2');
   }
   if (from === 'notification' && req.session.gw2v6PendingNotification) {
     req.session.gw2v6PendingNotification.fullName = fullName;
@@ -1279,13 +1294,13 @@ router.post('/additional-contact', (req, res) => {
       contacts[contacts.length - 1].fullName = fullName;
       req.session.gw2v6AssessorContacts = contacts;
     }
-    return res.redirect('/projects/back-office/manage/GW2/v5/assessor-notification');
+    return res.redirect(notificationUrl);
   }
   const newContact = { fullName, dateAppointed: DateTime.now().toISODate() };
   contacts.push(newContact);
   req.session.gw2v6AssessorContacts = contacts;
   req.session.gw2v6PendingNotification = newContact;
-  res.redirect('/projects/back-office/manage/GW2/v5/assessor-notification');
+  res.redirect(notificationUrl);
 });
 
 router.get('/date-appointed', (req, res) => {
@@ -1350,7 +1365,8 @@ router.post('/date-appointed', (req, res) => {
 router.get('/assessor-notification', (req, res) => {
   const contact = req.session.gw2v6PendingNotification;
   res.render('projects/back-office/manage/GW2/v5/assessor-notification', {
-    contact: contact && { ...contact, dateAppointedDisplay: formatAssessorDateForDisplay(contact.dateAppointed) }
+    contact: contact && { ...contact, dateAppointedDisplay: formatAssessorDateForDisplay(contact.dateAppointed) },
+    returnUrl: req.query.returnUrl || ''
   });
 });
 
@@ -1360,24 +1376,29 @@ router.post('/assessor-notification', (req, res) => {
     req.session.gw2v6NotificationMessage = `Assessor added`;
     delete req.session.gw2v6PendingNotification;
   }
-  res.redirect('/projects/back-office/manage/GW2/v5/gateway-2');
+  const returnUrl = req.body.returnUrl || '';
+  syncOverviewAssessor(req, returnUrl);
+  res.redirect(returnUrl || '/projects/back-office/manage/GW2/v5/gateway-2');
 });
 
 router.get('/remove-assessor', (req, res) => {
   const editIndex = Number(req.query.edit);
+  if (!/^(0|[1-9]\d*)$/.test(String(req.query.edit)) || !req.session.gw2v6AssessorContacts?.[editIndex]) return res.status(400).send('Invalid assessor');
   res.render('projects/back-office/manage/GW2/v5/remove-assessor', {
     contact: req.session.gw2v6AssessorContacts && req.session.gw2v6AssessorContacts[editIndex],
-    editIndex: req.query.edit
+    editIndex: req.query.edit,
+    returnUrl: req.query.returnUrl || ''
   });
 });
 
 router.post('/remove-assessor', (req, res) => {
   const editIndex = Number(req.body.editIndex);
-  if (req.session.gw2v6AssessorContacts && Array.isArray(req.session.gw2v6AssessorContacts) && !Number.isNaN(editIndex)) {
-    req.session.gw2v6AssessorContacts.splice(editIndex, 1);
-    req.session.gw2v6NotificationMessage = 'Assessor removed';
-  }
-  res.redirect('/projects/back-office/manage/GW2/v5/gateway-2');
+  if (!/^(0|[1-9]\d*)$/.test(String(req.body.editIndex)) || !req.session.gw2v6AssessorContacts?.[editIndex]) return res.status(400).send('Invalid assessor');
+  req.session.gw2v6AssessorContacts.splice(editIndex, 1);
+  req.session.gw2v6NotificationMessage = 'Assessor removed';
+  const returnUrl = req.body.returnUrl || '';
+  syncOverviewAssessor(req, returnUrl);
+  res.redirect(returnUrl || '/projects/back-office/manage/GW2/v5/gateway-2');
 });
 
 router.get('/gateway-2-alt', (req, res) => {

@@ -46,3 +46,30 @@ for (const [url, view] of [
   });
 }
 
+test('GW2 assessor journey returns to overview and keeps its legacy name in sync', () => {
+  const session = { data: {}, gw2v6AssessorContacts: [{ fullName: 'First' }] };
+  const returnUrl = '/projects/back-office/manage/overview/v2/index';
+  let result;
+  const request = (method, url, body = {}, query = {}) => {
+    result = undefined;
+    routeModule.exports.handle({ method, url, body, query, session }, {
+      locals: {},
+      render(view, values) { result = { view, values }; },
+      redirect(location) { result = { location }; },
+      status(code) { this.statusCode = code; return this; },
+      send(message) { result = { message, status: this.statusCode }; }
+    }, error => {
+      if (error) throw error;
+      assert.fail(`Expected ${method} ${url} to be handled`);
+    });
+    return result;
+  };
+  assert.equal(request('POST', '/additional-contact', { fullName: 'Second', returnUrl }).location,
+    `/projects/back-office/manage/GW2/v5/assessor-notification?returnUrl=${encodeURIComponent(returnUrl)}`);
+  assert.equal(request('POST', '/assessor-notification', { returnUrl }).location, returnUrl);
+  assert.equal(request('POST', '/additional-contact', { fullName: 'Updated', editIndex: '0', returnUrl }).location, returnUrl);
+  assert.equal(session.gateway2AssessorName, 'Updated');
+  assert.equal(request('POST', '/remove-assessor', { editIndex: '0', returnUrl }).location, returnUrl);
+  assert.equal(session.gateway2AssessorName, 'Second');
+});
+

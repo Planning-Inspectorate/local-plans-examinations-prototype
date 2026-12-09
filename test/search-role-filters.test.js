@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { getSearchData } = require('../app/views/projects/back-office/manage/search/filters/_search-data');
+const { getSearchData, getSearchDemoPlan } = require('../app/views/projects/back-office/manage/search/filters/_search-data');
 
 const path = '/projects/back-office/manage/search/filters/v1';
 
@@ -26,6 +26,32 @@ test('sample roles reflect stages and allow multiple GW3 assessors', () => {
   assert.ok(gw3);
   const filtered = search({ assessor: gw3.gateway3Assessors[1] });
   assert.ok(filtered.filteredCases.some(plan => plan.caseRef === gw3.caseRef));
+});
+
+test('generated search cases can be loaded with their displayed case and role data', () => {
+  const generated = search().filteredCases.find(plan => plan.caseRef === 'PLAN-000025');
+  const loaded = getSearchDemoPlan(generated.caseRef);
+
+  assert.equal(loaded.planTitle, generated.planTitle);
+  assert.equal(loaded.caseOfficer, generated.caseOfficer);
+  assert.deepEqual(loaded.lpas, generated.lpas);
+  assert.equal(loaded.status, generated.status);
+  assert.deepEqual(loaded.gateway2Assessors, generated.gateway2Assessors);
+  assert.deepEqual(loaded.gateway3Assessors, generated.gateway3Assessors);
+  assert.deepEqual(loaded.examinationInspectors.map(person => person.name), generated.examiningInspectors);
+  assert.deepEqual(loaded.qaInspectors.map(person => person.name), generated.qaInspectors);
+});
+
+test('pagination demo cases can be loaded at the reference shown in search', () => {
+  const cases = Array.from({ length: 10 }, (_, index) => ({ caseRef: `PLAN-${String(index + 1).padStart(6, '0')}` }));
+  const displayed = search({}, cases).plans.find(plan => plan.caseRef === `PLAN-${String(require('../app/data/lpa-list.json').length + 1).padStart(6, '0')}`);
+  const loaded = getSearchDemoPlan(displayed.caseRef, cases);
+
+  assert.deepEqual(loaded.gateway2Assessors, displayed.gateway2Assessors);
+  assert.deepEqual(loaded.gateway3Assessors, displayed.gateway3Assessors);
+  assert.deepEqual(loaded.examiningInspectors, displayed.examiningInspectors);
+  assert.deepEqual(loaded.qaInspectors, displayed.qaInspectors);
+  assert.equal(getSearchDemoPlan('PLAN-999999', cases), null);
 });
 
 test('role filters match both roles, combine, and use stored assignments', () => {

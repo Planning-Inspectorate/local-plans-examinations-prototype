@@ -6,7 +6,7 @@
 {% endblock %}
 
 {% block beforeContent %}
-  {{ govukBackLink({ text: "Back", href: "javascript:window.history.back()" }) }}
+  {{ govukBackLink({ text: "Back", href: backUrl or "javascript:window.history.back()" }) }}
 {% endblock %}
 
 {% block pageStyles %}
@@ -28,6 +28,7 @@
       <form method="post">
           <input type="hidden" name="editIndex" value="{{ editIndex }}">
           <input type="hidden" name="from" value="{{ from }}">
+          <input type="hidden" name="returnUrl" value="{{ returnUrl }}">
         <fieldset class="govuk-fieldset">
           <legend class="govuk-fieldset__legend govuk-fieldset__legend--l">
             {% include "includes/back-office/plan-reference-caption.njk" %}
@@ -36,7 +37,7 @@
           <div class="govuk-form-group {% if error %}govuk-form-group--error{% endif %}">
             <label class="govuk-label govuk-visually-hidden" for="assessor-full-name">Assessor name</label>
             {% if error %}<p class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> {{ error }}</p>{% endif %}
-            <input class="govuk-input govuk-!-width-two-thirds" id="assessor-full-name" name="fullName" type="text" autocomplete="name" value="{{ contact.fullName | default('') }}">
+            <input class="govuk-input govuk-!-width-two-thirds" id="assessor-full-name" name="fullName" type="text" autocomplete="name" value="{{ contact.fullName or contact.name or ((contact.firstName or '') ~ ' ' ~ (contact.lastName or '')) | trim }}">
           </div>
         </fieldset>
         <div class="govuk-button-group gw2-v5-button-group">

@@ -36,7 +36,7 @@ Plan overview – {{ serviceName }}
       <h2 class="govuk-heading-l">Overview</h2>
 
       {# Case Notes Section #}
-      <h3 class="govuk-heading-s govuk-!-margin-bottom-2">Case notes</h3>
+      <h3 class="govuk-heading-m govuk-!-margin-bottom-2">Case notes</h3>
 
       {% set caseNotesHtml %}
         <form method="POST" action="/projects/back-office/manage/overview/v2/index">
@@ -137,8 +137,8 @@ Plan overview – {{ serviceName }}
     </div>
   </div>
 
-  <h3 class="govuk-heading-s">Plan details</h3>
-  <dl class="govuk-summary-list govuk-summary-list-timetable">
+  <h3 class="govuk-heading-m">Plan details</h3>
+  <dl class="govuk-summary-list govuk-summary-list-timetable app-overview-plan-details">
         <div class="govuk-summary-list__row">
           <dt class="govuk-summary-list__key">Title</dt>
           <dd class="govuk-summary-list__value">{{ planTitle if planTitle and planTitle != '-' else 'Not provided' }}</dd>
@@ -197,11 +197,15 @@ Plan overview – {{ serviceName }}
             <a class="govuk-link" href="/projects/back-office/manage/overview/v2/case-officer-name">{{ 'Change' if caseOfficer and caseOfficer != '-' else 'Add' }}<span class="govuk-visually-hidden"> {{ 'Change' if caseOfficer and caseOfficer != '-' else 'Add' }} the case officer</span></a>
           </dd>
         </div>
-        <div class="govuk-summary-list__row">
+      <!-- <div class="govuk-summary-list__row">
           <dt class="govuk-summary-list__key">Examination website</dt>
           <dd class="govuk-summary-list__value">
           {% if examinationWebsite and examinationWebsite != '-' %}
-            {{ examinationWebsite }}
+            {% if examinationWebsiteHref %}
+              <a class="govuk-link" href="{{ examinationWebsiteHref }}" target="_blank" rel="noopener noreferrer">{{ examinationWebsite }}<span class="govuk-visually-hidden"> (opens in a new tab)</span></a>
+            {% else %}
+              {{ examinationWebsite }}
+            {% endif %}
           {% else %}
             Not provided
           {% endif %}
@@ -209,64 +213,45 @@ Plan overview – {{ serviceName }}
           <dd class="govuk-summary-list__actions">
             <ul class="govuk-summary-list__actions-list">
               <li class="govuk-summary-list__actions-list-item">
-                <a class="govuk-link" href="#">{{ 'Change' if examinationWebsite and examinationWebsite != '-' and examinationWebsite != 'Not provided' else 'Add' }}<span class="govuk-visually-hidden"> {{ 'Change' if examinationWebsite and examinationWebsite != '-' and examinationWebsite != 'Not provided' else 'Add' }} examination website</span></a>
+                <a class="govuk-link" href="/projects/back-office/manage/GW3/v5/examination-website?returnUrl=/projects/back-office/manage/overview/v2/index">{{ 'Change' if examinationWebsite and examinationWebsite != '-' and examinationWebsite != 'Not provided' else 'Add' }}<span class="govuk-visually-hidden"> examination website</span></a>
               </li>
             </ul>
           </dd>
         </div>
-          </dl>
+         </dl>
       </dl>
 
 
-      <h3 class="govuk-heading-l">Contacts</h3>
-      {% set hasMainContact = mainContactName or mainContactEmail or mainContactPhone or (showContactOrganisation and mainContactOrg) %}
-      <dl class="govuk-summary-list govuk-summary-list-timetable">
+      <h3 class="govuk-heading-m">Planning authority contacts</h3>
+      <dl class="govuk-summary-list app-overview-plan-details">-->
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Main contact</dt>
-          {% if hasMainContact %}
+          <dt class="govuk-summary-list__key">Contacts</dt>
           <dd class="govuk-summary-list__value">
-            {% if mainContactName %}{{ mainContactName }}<br>{% endif %}
-            {% if mainContactEmail %}{{ mainContactEmail }}<br>{% endif %}
-            {% if mainContactPhone %}{{ mainContactPhone }}<br>{% endif %}
-            {% if showContactOrganisation and mainContactOrg %}{{ mainContactOrg }}{% endif %}
+            {% if planningAuthorityContacts.length %}
+              <ul class="govuk-list govuk-list--bullet">
+                {% for contact in planningAuthorityContacts %}
+                  <li>
+                    {{ contact.fullName }}<br>
+                    {% if contact.email %}{{ contact.email }}<br>{% endif %}
+                    {% if contact.phone %}{{ contact.phone }}<br>{% endif %}
+                    {% if showContactOrganisation and contact.organisation %}{{ contact.organisation }}{% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              No contacts added
+            {% endif %}
           </dd>
           <dd class="govuk-summary-list__actions">
-            <ul class="govuk-summary-list__actions-list">
-              <li class="govuk-summary-list__actions-list-item">
-                <a class="govuk-link" href="#">Manage<span class="govuk-visually-hidden"> main contact</span></a>
-              </li>
-            </ul>
+            <a class="govuk-link" href="/projects/back-office/manage/overview/v2/contacts">Manage<span class="govuk-visually-hidden"> planning authority contacts</span></a>
           </dd>
-          {% else %}
-          <dd class="govuk-summary-list__value"><a class="govuk-link" href="#">Manage</a></dd>
-          {% endif %}
         </div>
-        {% if additionalContactRecords and additionalContactRecords.length %}
-          {% for contact in additionalContactRecords %}
-        <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key"><span class="govuk-visually-hidden">Additional contact{% if additionalContactRecords.length > 1 %} {{ loop.index }}{% endif %}</span></dt>
-          <dd class="govuk-summary-list__value">
-            {% if contact.name %}{{ contact.name }}<br>{% endif %}
-            {% if contact.email %}{{ contact.email }}<br>{% endif %}
-            {% if contact.phone %}{{ contact.phone }}<br>{% endif %}
-            {% if showContactOrganisation and contact.organisation %}{{ contact.organisation }}{% endif %}
-          </dd>  
-        </div>
-          {% endfor %}       
-        {% else %}
-        <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Additional contacts{% if additionalContactRecords.length > 1 %} {{ additionalContactRecords.length }}{% endif %}</dt>
-          <dd class="govuk-summary-list__value"><a class="govuk-link" href="/projects/back-office/manage/overview/v2/additional-contact?index={{ nextAdditionalContactIndex or 0 }}">Add additional contact</a></dd>
-        </div>
-        {% endif %}
-        </dl>
-          <dl class="govuk-summary-list govuk-summary-list-timetable">
         {% set poFirstName = (programmeOfficerContact.firstName or '') | trim %}
         {% set poLastName = (programmeOfficerContact.lastName or '') | trim %}
         {% set poEmail = (programmeOfficerContact.email or '') | trim %}
         {% set poPhone = (programmeOfficerContact.phone or '') | trim %}
         {% set hasProgrammeOfficer = (poFirstName and poFirstName != '-') or (poLastName and poLastName != '-') or (poEmail and poEmail != '-') or (poPhone and poPhone != '-') %}
-        <div class="govuk-summary-list__row">
+        <!--<div class="govuk-summary-list__row">
           <dt class="govuk-summary-list__key">Programme officer</dt>
           <dd class="govuk-summary-list__value">
           {% if hasProgrammeOfficer %}
@@ -284,51 +269,87 @@ Plan overview – {{ serviceName }}
               </li>
             </ul>
           </dd>
-        </div>
-        </dl>
-        <dl class="govuk-summary-list govuk-summary-list-timetable">
+        </div>-->
+      </dl>
+<!-- Assessors and inspectors section 
+      <h3 class="govuk-heading-m">Assessors and inspectors</h3>
+      <dl class="govuk-summary-list app-overview-plan-details">
         <div class="govuk-summary-list__row">
           <dt class="govuk-summary-list__key">GW2 assessors</dt>
-          <dd class="govuk-summary-list__value">{{ gateway2AssessorName if gateway2AssessorName and gateway2AssessorName != '-' else 'Not provided' }}</dd>
-          <dd class="govuk-summary-list__actions">
-            <a class="govuk-link" href="#">{{ 'Change' if gateway2AssessorName and gateway2AssessorName != '-' and gateway2AssessorName != 'Not provided' else 'Add' }}<span class="govuk-visually-hidden"> {{ 'Change' if gateway2AssessorName and gateway2AssessorName != '-' and gateway2AssessorName != 'Not provided' else 'Add' }} Gateway 2 assessor name</span></a>
+          <dd class="govuk-summary-list__value">
+            {% if gateway2AssessorEntries.length %}
+              <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+                {% for assessor in gateway2AssessorEntries %}
+                  <li>{{ assessor.displayName }}</li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              Not provided
+            {% endif %}
           </dd>
-      
+          <dd class="govuk-summary-list__actions">
+            {% if gateway2AssessorEntries.length %}
+              <a class="govuk-link" href="/projects/back-office/manage/GW2/v5/gateway-2#assessors">View<span class="govuk-visually-hidden"> GW2 assessors</span></a>
+            {% endif %}
+          </dd>
         </div>
-       <div class="govuk-summary-list__row">
+        <div class="govuk-summary-list__row">
           <dt class="govuk-summary-list__key">GW3 assessors</dt>
           <dd class="govuk-summary-list__value">
-            {{ gateway3AssessorName if gateway3AssessorName and gateway3AssessorName != '-' else 'Not provided' }}
+            {% if gateway3AssessorEntries.length %}
+              <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+                {% for assessor in gateway3AssessorEntries %}
+                  <li>{{ assessor.displayName }}</li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              Not provided
+            {% endif %}
           </dd>
           <dd class="govuk-summary-list__actions">
-            <ul class="govuk-summary-list__actions-list">
-              <li class="govuk-summary-list__actions-list-item">
-                <a class="govuk-link" href="#">{{ 'Manage' if gateway3AssessorName and gateway3AssessorName != '-' and gateway3AssessorName != 'Not provided' else 'Add' }}<span class="govuk-visually-hidden"> Gateway 3 assessor</span></a>
-              </li>
-            </ul>
+            {% if gateway3AssessorEntries.length %}
+              <a class="govuk-link" href="/projects/back-office/manage/GW3/v5/gateway-3#assessors">View<span class="govuk-visually-hidden"> GW3 assessors</span></a>
+            {% endif %}
           </dd>
-       </div>
-
-
+        </div>
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Examination inspectors</dt>
+          <dt class="govuk-summary-list__key">Inspectors</dt>
           <dd class="govuk-summary-list__value">
-            {{ examiningInspector1Name if examiningInspector1Name and examiningInspector1Name != '-' else 'Not provided' }}
+            {% if examinationInspectorEntries.length %}
+              <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+                {% for inspector in examinationInspectorEntries %}
+                  <li>{{ inspector.displayName }}</li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              Not provided
+            {% endif %}
           </dd>
           <dd class="govuk-summary-list__actions">
-            <a class="govuk-link" href="#">Manage<span class="govuk-visually-hidden"> {{ 'Change' if examiningInspector1Name and examiningInspector1Name != '-' and examiningInspector1Name != 'Not provided' else 'Add' }} Examining Inspector</span></a>
+            {% if examinationInspectorEntries.length %}
+              <a class="govuk-link" href="/projects/back-office/manage/examination/v6/examination#inspectors">View<span class="govuk-visually-hidden"> inspectors</span></a>
+            {% endif %}
           </dd>
         </div>
         <div class="govuk-summary-list__row">
           <dt class="govuk-summary-list__key">QA inspectors</dt>
           <dd class="govuk-summary-list__value">
-            {{ qaInspector1Name if qaInspector1Name and qaInspector1Name != '-' else 'Not provided' }}
+            {% if qaInspectorEntries.length %}
+              <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+                {% for inspector in qaInspectorEntries %}
+                  <li>{{ inspector.displayName }}</li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              Not provided
+            {% endif %}
           </dd>
           <dd class="govuk-summary-list__actions">
-            <a class="govuk-link" href="#">Manage<span class="govuk-visually-hidden"> {{ 'Change' if qaInspector1Name and qaInspector1Name != '-' and qaInspector1Name != 'Not provided' else 'Add' }} QA inspector</span></a>
+            {% if qaInspectorEntries.length %}
+              <a class="govuk-link" href="/projects/back-office/manage/examination/v6/examination#qa-inspectors">View<span class="govuk-visually-hidden"> QA inspectors</span></a>
+            {% endif %}
           </dd>
         </div>
-      </dl>
       </dl>
       <!--<h2 class="govuk-heading-l">Protocol</h2>
       <p class="govuk-body"><a class="govuk-link" href="/projects/back-office/manage/overview/v2/protocol?returnUrl=/projects/back-office/manage/overview/v2/index">{{ 'Add another protocol' if protocolRecords and protocolRecords.length else 'Add protocol details' }}</a></p>
@@ -498,12 +519,7 @@ Plan overview – {{ serviceName }}
           </button>
         </form>
        </div>-->
-       <form method="get" action="/projects/back-office/manage/delete-case/v2/delete-case-reason.html">
-         <input type="hidden" name="caseRef" value="{{ caseRef }}">
-         <button type="submit" class="govuk-button govuk-button--warning">
-           Delete case
-         </button>
-       </form>
+       <p class="govuk-body"><a class="govuk-link" href="/projects/back-office/manage/delete-case/v2/delete-case-reason.html?caseRef={{ caseRef | urlencode }}">Delete case</a></p>
      </div>
    </div>
  </div>

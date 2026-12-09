@@ -14,6 +14,8 @@
       {% endif %}
       <form method="post">
         <input type="hidden" name="from" value="{{ from }}">
+        <input type="hidden" name="editIndex" value="{{ editIndex }}">
+        <input type="hidden" name="returnUrl" value="{{ returnUrl }}">
         <fieldset class="govuk-fieldset">
           <legend class="govuk-fieldset__legend govuk-fieldset__legend--l">
             {% include "includes/back-office/plan-reference-caption.njk" %}
@@ -22,7 +24,7 @@
           <div class="govuk-form-group {% if error %}govuk-form-group--error{% endif %}">
             <label class="govuk-label govuk-visually-hidden" for="assessor-full-name">Assessor name</label>
             {% if error %}<p class="govuk-error-message" id="assessor-full-name-error"><span class="govuk-visually-hidden">Error:</span> {{ error }}</p>{% endif %}
-            <input class="govuk-input govuk-!-width-two-thirds{% if error %} govuk-input--error{% endif %}" id="assessor-full-name" name="fullName" type="text" autocomplete="name" value="{{ contact.fullName | default('') }}"{% if error %} aria-describedby="assessor-full-name-error"{% endif %}>
+            <input class="govuk-input govuk-!-width-two-thirds{% if error %} govuk-input--error{% endif %}" id="assessor-full-name" name="fullName" type="text" autocomplete="name" value="{{ contact.fullName or contact.name or ((contact.firstName or '') ~ ' ' ~ (contact.lastName or '')) | trim }}"{% if error %} aria-describedby="assessor-full-name-error"{% endif %}>
           </div>
         </fieldset>
         <div class="govuk-button-group">

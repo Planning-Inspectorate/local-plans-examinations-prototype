@@ -6,7 +6,7 @@
 {% endblock %}
 
 {% block beforeContent %}
-  {{ govukBackLink({ text: "Back", href: "/projects/back-office/manage/GW2/v5/additional-contact" }) }}
+  {{ govukBackLink({ text: "Back", href: "/projects/back-office/manage/GW2/v5/additional-contact?from=notification" + ("&returnUrl=" + (returnUrl | urlencode) if returnUrl else "") }) }}
 {% endblock %}
 
 {% block content %}
@@ -18,7 +18,7 @@
         <div class="govuk-summary-list__row">
           <dt class="govuk-summary-list__key">Assessor</dt>
           <dd class="govuk-summary-list__value">{{ contact.fullName or 'Not provided' }}</dd>
-          <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/projects/back-office/manage/GW2/v5/additional-contact?from=notification">Change<span class="govuk-visually-hidden"> assessor</span></a></dd>
+          <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/projects/back-office/manage/GW2/v5/additional-contact?from=notification{% if returnUrl %}&amp;returnUrl={{ returnUrl | urlencode }}{% endif %}">Change<span class="govuk-visually-hidden"> assessor</span></a></dd>
         </div>
         <div class="govuk-summary-list__row">
           <dt class="govuk-summary-list__key">Date appointed</dt>
@@ -29,6 +29,7 @@
  <p class="govuk-body">We'll let the assessor and the planning authority know that the assessor has been appointed.</p>
 
       <form method="post">
+        <input type="hidden" name="returnUrl" value="{{ returnUrl }}">
         {{ govukButton({ text: "Confirm and notify" }) }}
       </form>
     </div>

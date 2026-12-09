@@ -78,7 +78,7 @@ Gateway 3 overview {{ serviceName }}
         </dd>
       </div>
 </dl>
-      <h3 class="govuk-heading-l">Assessors</h3>
+      <h3 class="govuk-heading-l" id="assessors">Assessors</h3>
 {% if assessorContacts and assessorContacts.length %}
         {% for assessor in assessorContacts %}
         {% set assessorName = assessor.fullName or assessor.name or ((assessor.firstName ~ ' ' ~ assessor.lastName) | trim) or 'Not provided' %}

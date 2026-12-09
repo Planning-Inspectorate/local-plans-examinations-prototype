@@ -2,19 +2,20 @@
 
 {% block pageTitle %}Remove assessor – {{ serviceName }}{% endblock %}
 {% block beforeContent %}
-  {{ govukBackLink({ text: "Back", href: "/projects/back-office/manage/GW3/v5/gateway-3" }) }}
+  {{ govukBackLink({ text: "Back", href: returnUrl or "/projects/back-office/manage/GW3/v5/gateway-3" }) }}
 {% endblock %}
 
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
       {% include "includes/back-office/plan-reference-caption.njk" %}
-      <h1 class="govuk-heading-l">Are you sure you want to remove {{ contact.fullName or 'this assessor' }} from this plan?</h1>
+      <h1 class="govuk-heading-l">Are you sure you want to remove {{ contact.fullName or contact.name or ((contact.firstName or '') ~ ' ' ~ (contact.lastName or '')) | trim or 'this assessor' }} from this plan?</h1>
       <form method="post">
         <input type="hidden" name="editIndex" value="{{ editIndex }}">
+        <input type="hidden" name="returnUrl" value="{{ returnUrl }}">
         <div class="govuk-button-group">
           {{ govukButton({ text: "Remove assessor", classes: "govuk-button--warning" }) }}
-          <a href="/projects/back-office/manage/GW3/v5/gateway-3" class="govuk-link">Cancel</a>
+          <a href="{{ returnUrl or '/projects/back-office/manage/GW3/v5/gateway-3' }}" class="govuk-link">Cancel</a>
         </div>
       </form>
     </div>

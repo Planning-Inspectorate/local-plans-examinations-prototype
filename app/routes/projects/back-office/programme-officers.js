@@ -1,5 +1,5 @@
 const EXAMINATION_PATH = '/projects/back-office/manage/examination/v6';
-const GATEWAY_3_PATH = '/projects/back-office/manage/GW3/v1';
+const GATEWAY_3_PATH = '/projects/back-office/manage/GW3/v5';
 
 function getExaminationProgrammeOfficer(session) {
   if (session.examinationPoContact === undefined) {
@@ -19,7 +19,7 @@ function getOverviewProgrammeOfficer(session) {
     : !!(session.examinationV3StatusState || (session.examinationActualDate && session.examinationActualDate !== '-'));
   return {
     programmeOfficerContact: isExamination ? getExaminationProgrammeOfficer(session) : session.gateway3PoContact || {},
-    programmeOfficerEditUrl: isExamination ? `${EXAMINATION_PATH}/programme-officer` : `${GATEWAY_3_PATH}/gateway-3-po-details.html`
+    programmeOfficerEditUrl: isExamination ? `${EXAMINATION_PATH}/programme-officer` : `${GATEWAY_3_PATH}/gateway-3-po-details`
   };
 }
 

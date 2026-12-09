@@ -627,27 +627,49 @@ router.post('/examination-website', (req, res) => {
 const assessorOverview = '/projects/back-office/manage/GW3/v5/gateway-3';
 const assessorNotification = '/projects/back-office/manage/GW3/v5/assessor-notification';
 
+function syncOverviewAssessor(req, returnUrl) {
+  if (returnUrl !== '/projects/back-office/manage/overview/v2/index') return;
+  const first = req.session.gw3v5AssessorContacts?.[0];
+  req.session.gateway3AssessorName = first?.fullName || first?.name || [first?.firstName, first?.lastName].filter(Boolean).join(' ') || '-';
+}
+
 router.get('/additional-contact', (req, res) => {
-  const contact = req.query.from === 'notification' ? req.session.gw3v5PendingAssessor : {};
+  const returnUrl = req.query.returnUrl || '';
+  const editIndex = req.query.edit;
+  const contacts = req.session.gw3v5AssessorContacts || [];
+  if (editIndex !== undefined && (!/^(0|[1-9]\d*)$/.test(editIndex) || !contacts[Number(editIndex)])) return res.status(400).send('Invalid assessor');
+  const contact = editIndex !== undefined ? contacts[Number(editIndex)] : req.query.from === 'notification' ? req.session.gw3v5PendingAssessor : {};
   res.render('projects/back-office/manage/GW3/v5/additional-contact', {
     contact: contact || {},
     from: req.query.from || '',
-    cancelUrl: req.query.from === 'notification' ? assessorNotification : assessorOverview
+    editIndex: editIndex === undefined ? '' : editIndex,
+    returnUrl,
+    cancelUrl: req.query.from === 'notification' ? assessorNotification + (returnUrl ? `?returnUrl=${encodeURIComponent(returnUrl)}` : '') : returnUrl || assessorOverview
   });
 });
 
 router.post('/additional-contact', (req, res) => {
   const fullName = (req.body.fullName || '').trim();
   const from = req.body.from;
+  const returnUrl = req.body.returnUrl || '';
+  const notificationUrl = assessorNotification + (returnUrl ? `?returnUrl=${encodeURIComponent(returnUrl)}` : '');
   if (!fullName) {
     return res.render('projects/back-office/manage/GW3/v5/additional-contact', {
-      contact: { fullName }, from,
-      cancelUrl: from === 'notification' ? assessorNotification : assessorOverview,
+      contact: { fullName }, from, editIndex: req.body.editIndex || '', returnUrl,
+      cancelUrl: from === 'notification' ? notificationUrl : returnUrl || assessorOverview,
       error: "Select the assessor's name"
     });
   }
 
   const contacts = Array.isArray(req.session.gw3v5AssessorContacts) ? req.session.gw3v5AssessorContacts : [];
+  if (req.body.editIndex !== undefined && req.body.editIndex !== '') {
+    const index = Number(req.body.editIndex);
+    if (!/^(0|[1-9]\d*)$/.test(req.body.editIndex) || !contacts[index]) return res.status(400).send('Invalid assessor');
+    contacts[index] = { ...contacts[index], fullName };
+    req.session.gw3v5AssessorContacts = contacts;
+    syncOverviewAssessor(req, returnUrl);
+    return res.redirect(returnUrl || assessorOverview);
+  }
   if (from === 'notification' && req.session.gw3v5PendingAssessor) {
     req.session.gw3v5PendingAssessor.fullName = fullName;
     contacts[contacts.length - 1].fullName = fullName;
@@ -657,7 +679,7 @@ router.post('/additional-contact', (req, res) => {
     req.session.gw3v5PendingAssessor = contact;
   }
   req.session.gw3v5AssessorContacts = contacts;
-  res.redirect(assessorNotification);
+  res.redirect(notificationUrl);
 });
 
 router.get('/date-appointed', (req, res) => {
@@ -686,7 +708,8 @@ router.get('/assessor-notification', (req, res) => {
   const contact = req.session.gw3v5PendingAssessor;
   if (!contact) return res.redirect(assessorOverview);
   res.render('projects/back-office/manage/GW3/v5/assessor-notification', {
-    contact: { ...contact, dateAppointedDisplay: formatTimestampForDisplay(contact.dateAppointed) }
+    contact: { ...contact, dateAppointedDisplay: formatTimestampForDisplay(contact.dateAppointed) },
+    returnUrl: req.query.returnUrl || ''
   });
 });
 
@@ -696,24 +719,27 @@ router.post('/assessor-notification', (req, res) => {
     req.session.gw3v5AssessorMessage = `Assessor added`;
     delete req.session.gw3v5PendingAssessor;
   }
-  res.redirect(assessorOverview);
+  const returnUrl = req.body.returnUrl || '';
+  syncOverviewAssessor(req, returnUrl);
+  res.redirect(returnUrl || assessorOverview);
 });
 
 router.get('/remove-assessor', (req, res) => {
   const index = Number(req.query.edit);
   const contact = req.session.gw3v5AssessorContacts?.[index];
   if (!contact || !Number.isInteger(index) || req.query.edit === undefined) return res.redirect(assessorOverview);
-  res.render('projects/back-office/manage/GW3/v5/remove-assessor', { contact, editIndex: index });
+  res.render('projects/back-office/manage/GW3/v5/remove-assessor', { contact, editIndex: index, returnUrl: req.query.returnUrl || '' });
 });
 
 router.post('/remove-assessor', (req, res) => {
   const index = Number(req.body.editIndex);
   const contacts = req.session.gw3v5AssessorContacts;
-  if (Array.isArray(contacts) && Number.isInteger(index) && index >= 0 && index < contacts.length) {
-    contacts.splice(index, 1);
-    req.session.gw3v5AssessorMessage = 'Assessor removed';
-  }
-  res.redirect(assessorOverview);
+  if (!/^(0|[1-9]\d*)$/.test(String(req.body.editIndex)) || !Array.isArray(contacts) || !contacts[index]) return res.status(400).send('Invalid assessor');
+  contacts.splice(index, 1);
+  req.session.gw3v5AssessorMessage = 'Assessor removed';
+  const returnUrl = req.body.returnUrl || '';
+  syncOverviewAssessor(req, returnUrl);
+  res.redirect(returnUrl || assessorOverview);
 });
 
 router.get('/gateway-3-documents', (req, res) => {

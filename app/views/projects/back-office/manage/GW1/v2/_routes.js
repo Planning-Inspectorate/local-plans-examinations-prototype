@@ -485,6 +485,72 @@ router.get('/gateway-1-signed-sla-upload.html', (req, res) => {
 	res.redirect(`/projects/back-office/manage/GW1/v2/gateway-1-signed-sla-upload?returnUrl=${returnUrl}`);
 });
 
+router.get('/gateway-1-signed-sla-manage', (req, res) => {
+	const signedSlaDocuments = Array.isArray(req.session.gw1v2SignedSlaDocuments)
+		? req.session.gw1v2SignedSlaDocuments
+		: [];
+	const notificationMessage = req.session.notificationMessage || '';
+	delete req.session.notificationMessage;
+	const managedDocuments = signedSlaDocuments.map((document) => ({
+		...document,
+		fileHref: `/projects/back-office/manage/documents/download/${encodeURIComponent(document.filename)}`,
+		removeHref: `/projects/back-office/manage/GW1/v2/gateway-1-signed-sla-remove-confirm?filename=${encodeURIComponent(document.filename)}`,
+		uploadedAtDisplay: formatTimestampForDisplay(document.uploadedAt)
+	}));
+
+	res.render('projects/back-office/manage/GW1/v2/gateway-1-signed-sla-manage', {
+		caseRef: req.session.currentCaseRef || '',
+		notificationMessage,
+		managedDocuments,
+		addUrl: '/projects/back-office/manage/GW1/v2/gateway-1-signed-sla-upload?returnUrl=/projects/back-office/manage/GW1/v2/gateway-1-signed-sla-manage',
+		backUrl: '/projects/back-office/manage/GW1/v2/gateway-1'
+	});
+});
+
+router.get('/gateway-1-signed-sla-manage.html', (req, res) => {
+	res.redirect('/projects/back-office/manage/GW1/v2/gateway-1-signed-sla-manage');
+});
+
+router.get('/gateway-1-signed-sla-remove-confirm', (req, res) => {
+	const document = req.session.gw1v2SignedSlaDocuments?.find(item => item.filename === req.query.filename);
+	if (!document) {
+		return res.redirect('/projects/back-office/manage/GW1/v2/gateway-1-signed-sla-manage');
+	}
+
+	res.render('projects/back-office/manage/GW1/v2/gateway-1-signed-sla-remove-confirm', {
+		caseRef: req.session.currentCaseRef || '',
+		documentName: document.originalname,
+		filename: document.filename,
+		cancelUrl: '/projects/back-office/manage/GW1/v2/gateway-1-signed-sla-manage'
+	});
+});
+
+router.post('/gateway-1-signed-sla-remove-confirm', (req, res) => {
+	const documents = Array.isArray(req.session.gw1v2SignedSlaDocuments)
+		? req.session.gw1v2SignedSlaDocuments
+		: [];
+	const documentIndex = documents.findIndex(item => item.filename === req.body.filename);
+	if (req.body.action !== 'remove' || documentIndex === -1) {
+		return res.redirect('/projects/back-office/manage/GW1/v2/gateway-1-signed-sla-manage');
+	}
+
+	const [removedDocument] = documents.splice(documentIndex, 1);
+	req.session.gateway1SignedSlaFilename = documents[0]?.originalname || '';
+	req.session.gw1v2SignedSlaDocuments = documents;
+	req.session.notificationMessage = `${removedDocument.originalname} deleted`;
+
+	if (documents.length === 0) {
+		delete req.session.gateway1SignedSlaFilename;
+		delete req.session.gateway1SlaReceivedDate;
+		delete req.session.gw1v2SignedSlaUploadedAt;
+		delete req.session.gw1v2PendingSlaReceivedDate;
+		delete req.session.gw1v2PendingSignedSlaDocuments;
+		applyStatusEvent(req, 'SLA_PENDING', { source: 'GW1 signed SLA removal' });
+	}
+
+	req.session.save(() => res.redirect('/projects/back-office/manage/GW1/v2/gateway-1-signed-sla-manage'));
+});
+
 router.post('/gateway-1-signed-sla-upload', (req, res) => {
 	const returnUrl = req.body.returnUrl || '/projects/back-office/manage/GW1/v2/gateway-1';
 	const uploadedDocuments = getSignedSlaDocumentsFromFileData(req);

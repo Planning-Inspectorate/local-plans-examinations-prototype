@@ -61,6 +61,49 @@ const paginationDemoPlans = Array.from({ length: 50 }, (_, index) => {
     ...sampleRoles(activeStatuses[index % activeStatuses.length], index)
   };
 });
+
+function getPaginationDemoPlans(sessionPlans) {
+  const lastPlanNumber = sessionPlans.reduce((highest, plan) => {
+    const match = /^PLAN[-\/](\d+)$/i.exec(String(plan.caseRef || ''));
+    return match ? Math.max(highest, Number(match[1])) : highest;
+  }, allLpas.length);
+
+  return paginationDemoPlans
+    .slice(0, Math.max(0, 50 - sessionPlans.length))
+    .map((plan, index) => ({
+      ...plan,
+      caseRef: `PLAN-${String(lastPlanNumber + index + 1).padStart(6, '0')}`
+    }));
+}
+
+function getSearchDemoPlan(caseRef, sessionPlans = []) {
+  const plans = sessionPlans.length ? getPaginationDemoPlans(sessionPlans) : samplePlans;
+  const demoIndex = plans.findIndex(plan => plan.caseRef === String(caseRef || ''));
+  if (demoIndex === -1) return null;
+
+  const plan = plans[demoIndex];
+  const roles = sampleRoles(plan.status, sessionPlans.length + demoIndex);
+  const examiningInspectors = roles.examiningInspectors.map(name => ({ name }));
+  const qaInspectors = roles.qaInspectors.map(name => ({ name }));
+
+  return {
+    ...plan,
+    ...roles,
+    gateway2AssessorName: roles.gateway2Assessors[0] || '',
+    gateway3AssessorName: roles.gateway3Assessors[0] || '',
+    gw2v6AssessorContacts: roles.gateway2Assessors.map(fullName => ({ fullName })),
+    gw3v5AssessorContacts: roles.gateway3Assessors.map(fullName => ({ fullName })),
+    examinationInspectors: examiningInspectors,
+    qaInspectors,
+    examiningInspector1Name: examiningInspectors[0]?.name || '',
+    examiningInspector2Name: examiningInspectors[1]?.name || '',
+    examiningInspector3Name: examiningInspectors[2]?.name || '',
+    qaInspector1Name: qaInspectors[0]?.name || '',
+    qaInspector2Name: qaInspectors[1]?.name || '',
+    qaInspector3Name: qaInspectors[2]?.name || ''
+  };
+}
+
 const sampleDeletedCases = Array.from({ length: 5 }, (_, index) => {
   const lpa = allLpas[index];
   const planNumber = index === 0 ? 0 : allLpas.length + index;
@@ -116,16 +159,7 @@ function getSearchData(req, searchPath, { pageSize = 25, roleFilters = false, se
   const sessionPlans = Array.isArray(req.session.cases) ? req.session.cases : [];
   const selectedStatuses = getSelectedValues(req.query.status);
   const showDeletedCases = getSelectedValues(req.query.showDeletedCases).includes('true');
-  const lastPlanNumber = sessionPlans.reduce((highest, plan) => {
-    const match = /^PLAN[-\/](\d+)$/i.exec(String(plan.caseRef || ''));
-    return match ? Math.max(highest, Number(match[1])) : highest;
-  }, allLpas.length);
-  const demoPlans = paginationDemoPlans
-    .slice(0, Math.max(0, 50 - sessionPlans.length))
-    .map((plan, index) => ({
-      ...plan,
-      caseRef: `PLAN-${String(lastPlanNumber + index + 1).padStart(6, '0')}`
-    }));
+  const demoPlans = getPaginationDemoPlans(sessionPlans);
   const plans = sessionPlans.length
     ? [...sessionPlans, ...demoPlans]
     : samplePlans;
@@ -294,4 +328,4 @@ function getSearchData(req, searchPath, { pageSize = 25, roleFilters = false, se
   };
 }
 
-module.exports = { getSearchData, getRequestedPageSize };
+module.exports = { getSearchData, getRequestedPageSize, getSearchDemoPlan };
