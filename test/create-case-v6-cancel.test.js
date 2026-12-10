@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const router = require('../app/routes/create-case-v6');
+const v4Router = require('../app/routes/create-case-v4');
 
 const base = '/projects/back-office/create-case/v6';
 
@@ -18,6 +19,19 @@ function request(session, method, path, body = {}, query = {}) {
   return result;
 }
 
+function getIndexCases(indexRouter, version) {
+  let cases;
+  const indexBase = `/projects/back-office/create-case/${version}`;
+  indexRouter.handle({ method: 'GET', url: `${indexBase}/index`, query: {}, session: {} }, {
+    render(view, values) { cases = values.cases; }
+  }, error => {
+    if (error) throw error;
+    assert.fail(`No index route handled ${version}`);
+  });
+  assert.ok(cases);
+  return cases;
+}
+
 function sessionWithExistingCase() {
   return {
     cases: [{ caseRef: 'PLAN/000001', planTitle: 'Existing plan', lpas: ['Existing authority'] }],
@@ -29,6 +43,15 @@ function sessionWithExistingCase() {
     save(callback) { if (callback) callback(); }
   };
 }
+
+test('v6 starts with the same demo cases as v4', () => {
+  const v4Cases = getIndexCases(v4Router, 'v4');
+  const v6Cases = getIndexCases(router, 'v6');
+  const withoutCreatedDate = cases => cases.map(({ createdDate, ...item }) => item);
+
+  assert.equal(v6Cases.length, 16);
+  assert.deepEqual(withoutCreatedDate(v6Cases), withoutCreatedDate(v4Cases));
+});
 
 test('continuing requires at least one planning authority', () => {
   const session = sessionWithExistingCase();
