@@ -12,7 +12,7 @@
 {% block content %}
 {% set displayPlanType = 'Local plan' if planType == 'local-plan' else planType %}
   <form method="post" action="/projects/back-office/create-case/v6/check-answers">
-<h1 class="govuk-heading-l">Check details and notify</h1> 
+<h1 class="govuk-heading-l">Check case details</h1> 
       <!-- Overview summary card -->
       <div class="govuk-summary-card" id="overview">
         <div class="govuk-summary-card__title-wrapper">
@@ -156,11 +156,9 @@
         </div>
       </div>
 
-      <p class="govuk-body">We'll let all planning authority contacts know that they can now access the service.</p>
-
       <div class="govuk-button-group">
         <button type="submit" class="govuk-button" data-module="govuk-button" data-govuk-button-init="">
-          Confirm and notify
+          Create case
         </button>
         <a href="/projects/back-office/create-case/v6/cancel" class="govuk-link">Cancel</a>
       </div>

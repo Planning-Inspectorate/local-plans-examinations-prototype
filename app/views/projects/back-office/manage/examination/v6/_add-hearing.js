@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { DateTime } = require("luxon")
 const { getExaminationDateError } = require('./_date-validation');
+const { formatHearingTime } = require('./_hearing-time');
 
 function getAddHearingView(req, page) {
   const baseViewPath = (req.baseUrl || '').replace(/^\//, '');
@@ -973,10 +974,17 @@ router.get('/add-hearing/check', function (req, res) {
     };
   }
   
+  const addHearing = req.session.data.addHearing || {};
+  const formatTimeParts = (time) => time?.hour && time?.minute
+    ? formatHearingTime(`${time.hour}:${time.minute}`)
+    : '';
+
   res.render(getAddHearingView(req, 'check'), {
     caseRef: getHearingCaseRef(req),
     planTitle: req.session.data.planTitle || '',
-    addHearing: req.session.data.addHearing || {},
+    addHearing,
+    startTimeDisplay: formatTimeParts(addHearing.time),
+    endTimeDisplay: formatTimeParts(addHearing.endTime),
     isEditing: getEditingHearingIndex(req) !== null
   })
 })

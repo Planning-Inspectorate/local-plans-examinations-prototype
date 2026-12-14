@@ -15,7 +15,7 @@ function loadRouter(name, stubChildren = false) {
   vm.runInNewContext(fs.readFileSync(filename, 'utf8'), {
     require(moduleName) {
       if (moduleName === 'govuk-prototype-kit') return { requests: { setupRouter: () => express.Router() } };
-      if (stubChildren && moduleName.startsWith('./_') && moduleName !== './_date-validation') {
+      if (stubChildren && moduleName.startsWith('./_') && !['./_date-validation', './_hearing-time'].includes(moduleName)) {
         const child = express.Router();
         child.getMiqDocuments = child.getMainModsDocuments = child.getDocuments = () => [];
         return child;
@@ -54,9 +54,20 @@ function newSession() {
   return { data: {}, save(callback) { if (callback) callback(); } };
 }
 
+test('examination index links each previous version to its own prototype', () => {
+  const index = fs.readFileSync(path.join(directory, '../index.html'), 'utf8');
+  for (const version of [1, 2, 3, 4, 5]) {
+    const block = index.match(new RegExp(`{% set v${version}HTML %}([\\s\\S]*?){% endset -%}`));
+    assert.ok(block, `Missing version ${version} section`);
+    const page = version === 2 ? 'examination-hearings-flat' : 'examination';
+    assert.ok(block[1].includes(`href: '/projects/back-office/manage/examination/v${version}/${page}'`));
+    assert.ok(fs.existsSync(path.join(directory, `../v${version}/${page}.html`)));
+  }
+});
+
 for (const role of [
   { singular: 'inspector', plural: 'inspectors', key: 'examinationInspectors', other: 'qaInspectors', title: 'Inspector', error: "Select the inspector's name" },
-  { singular: 'qa-inspector', plural: 'qa-inspectors', key: 'qaInspectors', other: 'examinationInspectors', title: 'QA inspector', error: "Select the QA inspector's name" }
+  { singular: 'qa-inspector', plural: 'qa-inspectors', key: 'qaInspectors', other: 'examinationInspectors', title: 'QA inspector', error: "Select the inspector's name" }
 ]) {
   test(`${role.title} appointment, editing, confirmation and removal`, () => {
     const session = newSession();
@@ -127,6 +138,44 @@ test('report-issued overview shows the status without a secondary outcome tag', 
     assert.equal(overview.headerOutcomeText, '');
     assert.equal(overview.planSoundness, outcome);
   }
+});
+
+test('examination documents appear in the requested order in one table', () => {
+  const session = newSession();
+  session.examinationV3StatusState = 'submission-received';
+  const documents = request(router, session, 'GET', '/manage-examination-documents').values.examinationDocuments;
+  assert.deepEqual(Array.from(documents, document => document.name), [
+    'Local plan submission for examination',
+    'Map of proposed local plan policies',
+    'Gateway 3 completion statement',
+    'Summary of consultation and engagement activities in preparing the proposed local plan',
+    'Summary of consultation on proposed local plan',
+    'Representations on conformity with an operative spatial development strategy',
+    'Statement of compliance',
+    'Statement of soundness',
+    'Environmental report',
+    'Statement demonstrating that the proposed local plan is unlikely to have significant environmental effects',
+    'Additional evidence documents',
+    'Statement explaining changes made since Gateway 3 assessment and details of any additional consultation.',
+    'Representations required in the Gateway 3 report',
+    'Examination website'
+  ]);
+  assert.equal(documents[0].filename, 'local-plan-submission.pdf');
+  assert.equal(documents[13].href, 'https://www.example.gov.uk/examination-library');
+  assert.equal(request(router, session, 'GET', '/examination').values.examinationDocumentCount, 14);
+
+  const template = fs.readFileSync(path.join(directory, 'manage-examination-documents.html'), 'utf8');
+  assert.equal((template.match(/<table\b/g) || []).length, 1);
+  assert.match(template, /<th scope="col"[^>]*>Document<\/th>/);
+  assert.match(template, /<th scope="col"[^>]*>Name<\/th>/);
+  assert.match(template, /<th scope="row"[^>]*>{{ document\.name }}<\/th>/);
+  assert.match(template, /href="{{ document\.href }}">{{ document\.href }}/);
+  assert.match(template, /application-details-submitted#">{{ document\.filename }}/);
+  assert.doesNotMatch(template, /document\.group|>Required<\/h2>|>Other<\/h2>/);
+
+  session.examinationV3StatusState = 'submission-pending';
+  assert.equal(request(router, session, 'GET', '/manage-examination-documents').values.examinationDocuments.length, 0);
+  assert.equal(request(router, session, 'GET', '/examination').values.examinationDocumentCount, 0);
 });
 
 test('hearing start times show am or pm without changing saved times', () => {

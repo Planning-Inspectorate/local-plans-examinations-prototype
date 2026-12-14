@@ -35,13 +35,13 @@ Check hearing details – {{ serviceName }}
       <div class="govuk-summary-list__row">
         <dt class="govuk-summary-list__key">Start time</dt>
         <dd class="govuk-summary-list__value">
-          {{ addHearing.time.hour }}:{{ addHearing.time.minute }}
+          {{ startTimeDisplay }}
         </dd>
       </div>
       {% if addHearing.endTime and addHearing.endTime.hour and addHearing.endTime.minute %}
       <div class="govuk-summary-list__row">
         <dt class="govuk-summary-list__key">End time</dt>
-        <dd class="govuk-summary-list__value">{{ addHearing.endTime.hour }}:{{ addHearing.endTime.minute }}</dd>
+        <dd class="govuk-summary-list__value">{{ endTimeDisplay }}</dd>
       </div>
       {% endif %}
       <div class="govuk-summary-list__row">

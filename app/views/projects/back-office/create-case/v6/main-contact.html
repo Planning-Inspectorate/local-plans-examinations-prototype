@@ -73,9 +73,9 @@
                   </div>
                 {% endfor %}
                 <div class="govuk-radios__item">
-                  <input class="govuk-radios__input" id="lpa-all" name="contactOrganisation" type="radio" value="Joint"
-                    {% if selectedOrganisation == 'Joint' %}checked{% endif %}>
-                  <label class="govuk-label govuk-radios__label" for="lpa-all">Joint</label>
+                  <input class="govuk-radios__input" id="lpa-all" name="contactOrganisation" type="radio" value="All"
+                    {% if selectedOrganisation == 'All' or selectedOrganisation == 'Joint' %}checked{% endif %}>
+                  <label class="govuk-label govuk-radios__label" for="lpa-all">All</label>
                 </div>
               </div>
             </div>

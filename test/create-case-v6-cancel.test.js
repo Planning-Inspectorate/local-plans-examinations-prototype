@@ -91,6 +91,34 @@ test('planning authority edits retain the check answers return journey', () => {
   assert.equal(request(session, 'POST', '/check-lpa', from).values.fromCheckAnswers, true);
 });
 
+test('removing a planning authority shows a one-time success message', () => {
+  const session = sessionWithExistingCase();
+  session.lpas.push('Second authority');
+  request(session, 'GET', '/remove-LPA', {}, { index: '1' });
+  assert.equal(request(session, 'GET', '/check-lpa').values.notificationMessage, '');
+  request(session, 'POST', '/remove-LPA', { index: '9' });
+  assert.equal(request(session, 'GET', '/check-lpa').values.notificationMessage, '');
+  assert.equal(request(session, 'POST', '/remove-LPA', { index: '1', from: 'check-answers' }).location, `${base}/check-lpa?from=check-answers`);
+  assert.equal(request(session, 'GET', '/check-lpa', {}, { from: 'check-answers' }).values.notificationMessage, 'Planning authority removed');
+  assert.equal(request(session, 'GET', '/check-lpa').values.notificationMessage, '');
+});
+
+test('removing either contact shows a one-time success message', () => {
+  for (const body of [{ isMain: 'true' }, { editIndex: '0' }]) {
+    const session = sessionWithExistingCase();
+    session.mainContact = { firstName: 'Jane' };
+    request(session, 'GET', '/remove-contact-details-page', {}, body.isMain ? { type: 'main' } : { edit: '0' });
+    assert.equal(request(session, 'GET', '/check-contact-details').values.notificationMessage, '');
+    assert.equal(request(session, 'POST', '/remove-contact-details-page', { ...body, returnTo: 'check-answers' }).location, `${base}/check-contact-details?from=check-answers`);
+    assert.equal(request(session, 'GET', '/check-contact-details', {}, { from: 'check-answers' }).values.notificationMessage, 'Contact removed');
+    assert.equal(request(session, 'GET', '/check-contact-details').values.notificationMessage, '');
+  }
+  const session = sessionWithExistingCase();
+  request(session, 'POST', '/remove-contact-details-page', { editIndex: '-1' });
+  assert.equal(session.contacts.length, 1);
+  assert.equal(request(session, 'GET', '/check-contact-details').values.notificationMessage, '');
+});
+
 test('continuing from contacts requires at least one contact', () => {
   const session = sessionWithExistingCase();
   request(session, 'GET', '/0-case-officer-name');

@@ -150,6 +150,27 @@ test('setting up a hearing retains the optional end time through confirmation', 
   assert.equal(session.notificationMessage, 'Hearing set up');
 });
 
+test('check page displays hearing times in 12-hour format without changing the saved values', () => {
+  const template = fs.readFileSync(path.resolve(__dirname, '../app/views/projects/back-office/manage/examination/v6/add-hearing/check.html'), 'utf8');
+  assert.match(template, /Start time<\/dt>\s*<dd[^>]*>\s*{{ startTimeDisplay }}\s*<\/dd>/);
+  assert.match(template, /{% if addHearing\.endTime and addHearing\.endTime\.hour and addHearing\.endTime\.minute %}[\s\S]*?End time<\/dt>\s*<dd[^>]*>{{ endTimeDisplay }}<\/dd>/);
+
+  for (const [start, end, expectedStart, expectedEnd] of [
+    [['00', '00'], ['12', '00'], '12:00am', '12:00pm'],
+    [['9', '5'], ['13', '01'], '9:05am', '1:01pm'],
+    [['23', '59'], null, '11:59pm', null]
+  ]) {
+    const time = { hour: start[0], minute: start[1] };
+    const endTime = end && { hour: end[0], minute: end[1] };
+    const session = { data: { addHearing: { time, endTime } } };
+    const values = request(hearingRouter, session, 'GET', '/add-hearing/check').values;
+    assert.equal(values.startTimeDisplay, expectedStart);
+    assert.equal(values.endTimeDisplay, expectedEnd || '');
+    assert.deepEqual(session.data.addHearing.time, { hour: start[0], minute: start[1] });
+    assert.deepEqual(session.data.addHearing.endTime, end && { hour: end[0], minute: end[1] });
+  }
+});
+
 test('cancelling an edit leaves the saved hearing unchanged', () => {
   const session = sessionWithHearings();
   request(hearingRouter, session, 'GET', '/add-hearing', { edit: '1', step: 'has-address' });

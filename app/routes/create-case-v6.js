@@ -593,8 +593,11 @@ router.post('/projects/back-office/create-case/v6/3-select-LPA', (req, res) => {
 
 // Check LPA list and add another when needed
 router.get('/projects/back-office/create-case/v6/check-lpa', (req, res) => {
+  const notificationMessage = req.session.createCaseV6LpaNotification || '';
+  delete req.session.createCaseV6LpaNotification;
   res.render('projects/back-office/create-case/v6/check-lpa', {
     lpas: req.session.lpas || [],
+    notificationMessage,
     fromCheckAnswers: req.query.from === 'check-answers'
   });
 });
@@ -627,6 +630,7 @@ router.post('/projects/back-office/create-case/v6/remove-LPA', (req, res) => {
   const [removedLpa] = lpas.splice(index, 1);
   req.session.lpas = lpas;
   if (req.session.lpaRegions) delete req.session.lpaRegions[removedLpa];
+  req.session.createCaseV6LpaNotification = 'Planning authority removed';
   req.session.save(() => res.redirect(listUrl));
 });
 
@@ -806,8 +810,11 @@ router.get('/projects/back-office/create-case/v6/check-contact-details', (req, r
       req.session.mainContact = req.session.contacts.splice(firstContact, 1)[0];
     }
   }
+  const notificationMessage = req.session.createCaseV6ContactNotification || '';
+  delete req.session.createCaseV6ContactNotification;
   res.render('projects/back-office/create-case/v6/check-contact-details', {
     ...contactDetailsData(req),
+    notificationMessage,
     fromCheckAnswers: req.query.from === 'check-answers'
   });
 });
@@ -987,18 +994,22 @@ router.get('/projects/back-office/create-case/v6/remove-contact-details-page', (
 router.post('/projects/back-office/create-case/v6/remove-contact-details-page', (req, res) => {
   const editIndex = req.body.editIndex;
   const isMain = req.body.isMain === 'true';
+  let removed = false;
 
-  if (isMain) {
+  if (isMain && req.session.mainContact) {
     req.session.mainContact = undefined;
-  } else if (
-    typeof editIndex !== 'undefined' &&
-    req.session.contacts &&
+    removed = true;
+  } else if (!isMain &&
+    typeof editIndex === 'string' &&
+    /^\d+$/.test(editIndex) &&
     Array.isArray(req.session.contacts) &&
-    !isNaN(Number(editIndex))
+    Number(editIndex) < req.session.contacts.length
   ) {
     req.session.contacts.splice(Number(editIndex), 1);
+    removed = true;
   }
 
+  if (removed) req.session.createCaseV6ContactNotification = 'Contact removed';
   res.redirect(`/projects/back-office/create-case/v6/check-contact-details${req.body.returnTo === 'check-answers' ? '?from=check-answers' : ''}`);
 });
 

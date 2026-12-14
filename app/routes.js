@@ -115,24 +115,29 @@ router.use('/projects/back-office/manage/search/filters/v4', require('./views/pr
 router.use('/projects/back-office/manage/search/filters/v5', require('./views/projects/back-office/manage/search/filters/v5/_routes'));
 
 // Import routes from different prototype folders
-router.use("/:projects/:service/:prototype/:journey/v:version", (req, res, next) => {
+function loadDynamicRoutes(location, req, res, next) {
+  res.locals.location = location;
+  const modulePath = `./views/${location}_routes`;
+  let resolvedPath;
+
   try {
-    res.locals.location = `${req.params.projects}/${req.params.service}/${req.params.prototype}/${req.params.journey}/v${req.params.version}/`
-    return require(`./views/${req.params.projects}/${req.params.service}/${req.params.prototype}/${req.params.journey}/v${req.params.version}/_routes`)(req, res, next)
+    resolvedPath = require.resolve(modulePath);
   } catch (e) {
-    console.log('Dynamic route loader miss (4-level):', e.message)
-    next()
+    if (e.code === 'MODULE_NOT_FOUND') return next();
+    return next(e);
   }
+
+  return require(resolvedPath)(req, res, next);
+}
+
+router.use("/:projects/:service/:prototype/:journey/v:version", (req, res, next) => {
+  const location = `${req.params.projects}/${req.params.service}/${req.params.prototype}/${req.params.journey}/v${req.params.version}/`;
+  return loadDynamicRoutes(location, req, res, next);
 })
 
 router.use("/:projects/:service/:prototype/v:version", (req, res, next) => {
-  try {
-    res.locals.location = `${req.params.projects}/${req.params.service}/${req.params.prototype}/v${req.params.version}/`
-    return require(`./views/${req.params.projects}/${req.params.service}/${req.params.prototype}/v${req.params.version}/_routes`)(req, res, next)
-  } catch (e) {
-    console.log('Dynamic route loader miss (3-level):', e.message)
-    next()
-  }
+  const location = `${req.params.projects}/${req.params.service}/${req.params.prototype}/v${req.params.version}/`;
+  return loadDynamicRoutes(location, req, res, next);
 })
 
 // If you have other feature routers that also export Router objects,

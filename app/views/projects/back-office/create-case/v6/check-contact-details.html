@@ -31,9 +31,11 @@
       </div>
       <div class="govuk-summary-list__actions app-contact-actions app-contact-actions--right">
         <ul class="govuk-summary-list__actions-list">
+          {% if contactCount > 1 %}
           <li class="govuk-summary-list__actions-list-item">
               <a class="govuk-link" href="/projects/back-office/create-case/v6/remove-contact-details-page?type=main{% if fromCheckAnswers %}&amp;returnTo=check-answers{% endif %}">Remove<span class="govuk-visually-hidden">&nbsp;{{ mainContactLabel }}&nbsp;from the list</span></a>
           </li>
+          {% endif %}
           <li class="govuk-summary-list__actions-list-item">
             <a class="govuk-link" href="/projects/back-office/create-case/v6/main-contact?edit=true&amp;from=check-contact-details{% if fromCheckAnswers %}&amp;returnTo=check-answers{% endif %}">Change<span class="govuk-visually-hidden">{{ mainContactLabel }}</span></a>
           </li>
@@ -59,9 +61,11 @@
           </div>
           <div class="govuk-summary-list__actions app-contact-actions app-contact-actions--right">
             <ul class="govuk-summary-list__actions-list">
+              {% if contactCount > 1 %}
               <li class="govuk-summary-list__actions-list-item">
                 <a class="govuk-link" href="/projects/back-office/create-case/v6/remove-contact-details-page?edit={{ loop.index0 }}{% if fromCheckAnswers %}&amp;returnTo=check-answers{% endif %}">Remove<span class="govuk-visually-hidden"> {{ contactLabel }} from the list</span></a>
               </li>
+              {% endif %}
               <li class="govuk-summary-list__actions-list-item">
                 <a class="govuk-link" href="/projects/back-office/create-case/v6/additional-contact?edit={{ loop.index0 }}&amp;from=check-contact-details{% if fromCheckAnswers %}&amp;returnTo=check-answers{% endif %}">Change<span class="govuk-visually-hidden"> {{ contactLabel }}</span></a>
               </li>
@@ -72,6 +76,10 @@
     {%- endfor -%}
   {%- endif -%}
 {% endset %}
+
+{% if notificationMessage %}
+  {{ govukNotificationBanner({ type: "success", text: notificationMessage }) }}
+{% endif %}
 
 {% if error %}
   {{ govukErrorSummary({

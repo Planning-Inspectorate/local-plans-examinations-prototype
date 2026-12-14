@@ -22,6 +22,9 @@
   <div class="<div class="govuk-grid-column-full">
     
   </div>
+    {% if notificationMessage %}
+      {{ govukNotificationBanner({ type: "success", text: notificationMessage }) }}
+    {% endif %}
     {% if error %}
       {{ govukErrorSummary({
         titleText: "There is a problem",
