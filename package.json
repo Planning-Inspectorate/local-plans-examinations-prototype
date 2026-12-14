@@ -6,19 +6,19 @@
     "node": ">=18.0.0"
   },
   "scripts": {
-  "dev": "SASS_PATH=node_modules govuk-prototype-kit dev",
-  "serve": "SASS_PATH=node_modules govuk-prototype-kit serve",
-  "start": "SASS_PATH=node_modules govuk-prototype-kit start"
-},
+    "dev": "SASS_PATH=node_modules govuk-prototype-kit dev",
+    "serve": "SASS_PATH=node_modules govuk-prototype-kit serve",
+    "start": "SASS_PATH=node_modules govuk-prototype-kit start"
+  },
   "dependencies": {
     "@govuk-prototype-kit/common-templates": "3.0.1",
     "@govuk-prototype-kit/step-by-step": "3.0.0",
     "@govuk-prototype-kit/task-list": "2.0.0",
-    "@ministryofjustice/frontend": "12.0.2",
+    "@ministryofjustice/frontend": "13.0.1",
     "express": "^4.19.2",
     "govuk-frontend": "6.6.0",
-    "govuk-prototype-kit": "14.0.5",
-    "hmrc-frontend": "7.48.0",
+    "govuk-prototype-kit": "14.0.6",
+    "hmrc-frontend": "7.52.0",
     "jquery": "4.1.0",
     "lodash": "^4.18.1",
     "luxon": "^3.7.2",
