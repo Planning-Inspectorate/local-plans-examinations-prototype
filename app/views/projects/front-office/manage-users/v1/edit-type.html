@@ -1,0 +1,53 @@
+{% extends "layouts/front-office-v2.html" %}
+{% set userName = ((data['firstName'] or "") + " " + (data['lastName'] or "")) | trim %}
+{% set title = "Which role should " + userName + " have?" if userName else "Which role should they have?" %}
+{% set cancel = true %}
+{% set return = false %}
+{% set activeNav = "manage-users" %}
+
+{% block pageTitle %}
+{{ title}} – {{ serviceName }}
+{% endblock %}
+
+{% block questions %}
+
+{{ govukRadios({
+  classes: "govuk-radios--stacked",
+  name: "userType",
+  value: data['userType'],
+  fieldset: {
+    legend: {
+      text: title,
+      isPageHeading: true,
+      classes: "govuk-fieldset__legend--l"
+    }
+  },
+  hint: {
+    text: "You can have a maximum of 3 admins"
+  },
+  items: [
+    {
+      value: "admin",
+      text: "Admin",
+      hint: {
+        text: "Manage documents and users"
+      }
+    },
+    {
+      value: "editor",
+      text: "Editor",
+      hint: {
+        text: "Manage documents"
+      }
+    }
+  ]
+}) }}
+
+{% endblock %}
+
+{% block buttons %}
+<div class="govuk-button-group">
+  {{ govukButton({ text: "Save and return" }) }}
+  <a class="govuk-link" href="manage-users">Cancel</a>
+</div>
+{% endblock %}

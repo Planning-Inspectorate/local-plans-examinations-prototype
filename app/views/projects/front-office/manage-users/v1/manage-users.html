@@ -6,114 +6,103 @@
 Manage users – {{ serviceName }}
 {% endblock %}
 
-{% block beforeContent %}
-  {{ govukBackLink({
-    text: "Back",
-    href: "#"
-  }) }}
-{% endblock %}
-
 {% block content %}
 
-{% if added %}
-  {% set successMessage = "Sarah Phillips has been added" %}
-{% elif removed %}
-  {% set successMessage = "Ben Johnson has been removed" %}
-{% elif edited %}
-  {% set successMessage = "Ben Johnson’s details have been updated" %}
-{% endif %}
-
-{% set users = [
-  { name: "John Smith", email: "john.smith@camden.gov.uk", access: "Admin", canEdit: false },
-  { name: "Jane Doe", email: "jane.doe@camden.gov.uk", access: "Editor", canEdit: true },
-  { name: "Ben Johnson", email: "ben.johnson@camden.gov.uk", access: "Editor", canEdit: true }
-] %}
+{% set fullName = ((data['firstName'] or "") + " " + (data['lastName'] or "")) | trim %}
+{% set fullName = fullName or "Sarah Phillips" %}
 
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
 
-    {% if successMessage %}
+    {% if added %}
+      {% call govukNotificationBanner({ type: "success" }) %}
+        <p class="govuk-notification-banner__heading">
+          {{ fullName }} has been added as {{ "an admin" if data['userType'] == "admin" else "an editor" }}.
+        </p>
+        <p class="govuk-body">We've emailed them sign-in instructions.</p>
+      {% endcall %}
+    {% elif edited %}
+      {% call govukNotificationBanner({ type: "success" }) %}
+        <p class="govuk-notification-banner__heading">
+          {{ fullName }}’s details have been updated.
+        </p>
+        <p class="govuk-body">We've emailed them confirmation.</p>
+      {% endcall %}
+    {% elif removed %}
       {{ govukNotificationBanner({
         type: "success",
-        text: successMessage
+        text: fullName + " no longer has access to this service"
       }) }}
     {% endif %}
 
     <h1 class="govuk-heading-xl">Manage users</h1>
-    <p class="govuk-body">Add, edit or remove users.</p>
+    <p class="govuk-body">Add, edit or remove users</p>
 
     {{ govukButton({
       text: "Add user",
-      href: "add-name"
+      href: "user-details?firstName=&lastName=&email=&userType=&checking="
     }) }}
 
     <hr class="govuk-section-break govuk-section-break--m">
 
-  </div>
-</div>
-
-<div class="govuk-grid-row">
-  <div class="govuk-grid-column-two-thirds">
+{% set ben = "firstName=Ben&lastName=Johnson&email=ben.johnson@camden.gov.uk&userType=admin" %}
+{% set john = "firstName=John&lastName=Smith&email=john.smith@camden.gov.uk&userType=editor" %}
 
 {{ govukSummaryList({
   card: {
-    title: {
-      text: "Jane Doe"
-    }
+    title: { text: "Jane Doe (you)" }
   },
   rows: [
-    {
-      key: {
-        text: "Email address"
-      },
-      value: {
-        html: "jane.doe@camden.gov.uk"
-      }
+      {
+      key: { text: "Name" },
+      value: { text: "Jane Doe" }
     },
     {
-      key: {
-        text: "Access type"
-      },
-      value: {
-        html: "Admin"
-      }
+      key: { text: "Email address" },
+      value: { text: "jane.doe@camden-council.gov.uk" }
+    },
+    {
+      key: { text: "Role" },
+      value: { text: "Admin" }
     }
   ]
 }) }}
 
 {{ govukSummaryList({
   card: {
-    title: {
-      text: "Ben Johnson"
-    },
+    title: { text: "Ben Johnson" },
     actions: {
       items: [
-        {
-          href: "edit-admin",
-          text: "Edit"
-        },
-        {
-          href: "remove-user",
-          text: "Remove"
-        }
+        { href: "remove-user?" + ben, text: "Remove", visuallyHiddenText: "Ben Johnson" }
       ]
     }
   },
   rows: [
     {
-      key: {
-        text: "Email address"
-      },
-      value: {
-        html: "ben.johnson@camden.gov.uk"
+      key: { text: "Name" },
+      value: { text: "Ben Johnson" },
+      actions: {
+        items: [
+          { href: "edit-details?" + ben, text: "Change", visuallyHiddenText: "name" }
+        ]
       }
     },
     {
-      key: {
-        text: "Access type"
-      },
-      value: {
-        html: "Admin"
+      key: { text: "Email address" },
+      value: { text: "ben.johnson@camden-council.gov.uk" },
+      actions: {
+        items: [
+          { href: "edit-details?" + ben, text: "Change", visuallyHiddenText: "email address" }
+        ]
+      }
+    },
+    {
+      key: { text: "Role" },
+      value: { text: "Admin" },
+      actions: {
+        items: [
+          { href: "edit-type?" + ben, text: "Change", visuallyHiddenText: "role" }
+        ]
       }
     }
   ]
@@ -121,51 +110,44 @@ Manage users – {{ serviceName }}
 
 {{ govukSummaryList({
   card: {
-    title: {
-      text: "John Smith"
-    },
+    title: { text: "John Smith" },
     actions: {
       items: [
-        {
-          href: "edit-user",
-          text: "Edit"
-        },
-        {
-          href: "remove-user",
-          text: "Remove"
-        }
+        { href: "remove-user?" + john, text: "Remove", visuallyHiddenText: "John Smith" }
       ]
     }
   },
   rows: [
     {
-      key: {
-        text: "Email address"
-      },
-      value: {
-        html: "john.smith@camden.gov.uk"
+      key: { text: "Name" },
+      value: { text: "John Smith" },
+      actions: {
+        items: [
+          { href: "edit-details?" + john, text: "Change", visuallyHiddenText: "name" }
+        ]
       }
     },
     {
-      key: {
-        text: "Access type"
-      },
-      value: {
-        html: "Specific plans"
+      key: { text: "Email address" },
+      value: { text: "john.smith@camden-council.gov.uk" },
+      actions: {
+        items: [
+          { href: "edit-details?" + john, text: "Change", visuallyHiddenText: "email address" }
+        ]
       }
     },
     {
-      key: {
-        text: "Access level"
-      },
-      value: {
-        html: '<ul class="govuk-list"><li>East Borough Local Plan: Editor</li><li>East Borough Minerals Plan: View only</li></ul>'
+      key: { text: "Role" },
+      value: { text: "Editor" },
+      actions: {
+        items: [
+          { href: "edit-type?" + john, text: "Change", visuallyHiddenText: "role" }
+        ]
       }
     }
   ]
 }) }}
 
-    
   </div>
 </div>
 

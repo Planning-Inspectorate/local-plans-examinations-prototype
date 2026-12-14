@@ -1,5 +1,7 @@
 {% extends "layouts/front-office-v2.html" %}
-{% set title = "What access should they have?" %}
+{% set userName = ((data['firstName'] or "") + " " + (data['lastName'] or "")) | trim %}
+{% set userName = userName or "Sarah Phillips" %}
+{% set title = "Which role should " + userName + " have?" %}
 {% set cancel = true %}
 {% set return = false %}
 {% set activeNav = "manage-users" %}
@@ -11,8 +13,9 @@
 {% block questions %}
 
 {{ govukRadios({
-  classes: "govuk-radios--inline",
+  classes: "govuk-radios--stacked",
   name: "userType",
+  value: data['userType'],
   fieldset: {
     legend: {
       text: title,
@@ -20,23 +23,25 @@
       classes: "govuk-fieldset__legend--l"
     }
   },
+  hint: {
+    text: "You can have a maximum of 3 admins"
+  },
   items: [
     {
       value: "admin",
       text: "Admin",
       hint: {
-        text: "This means they can access all plans and manage other users."
+        text: "Manage documents and users"
       }
     },
     {
-      value: "other",
-      text: "Access to specific plans only",
+      value: "editor",
+      text: "Editor",
       hint: {
-        text: "This means they can only access the plans you select. You'll decide whether they can edit or only view each plan."
+        text: "Manage documents"
+      }
     }
-  }
   ]
 }) }}
-
 
 {% endblock %}

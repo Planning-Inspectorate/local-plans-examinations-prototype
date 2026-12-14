@@ -1,82 +1,56 @@
 {% extends "layouts/front-office-v2.html" %}
 {% set title = "Check the user's details" %}
-{% set cancel = true %}
 {% set return = false %}
 {% set activeNav = "manage-users" %}
 
 {% block pageTitle %}
-{{ title }}
+{{ title }} – {{ serviceName }}
 {% endblock %}
 
-{% block content %}
+{% block questions %}
 
-<div class="govuk-grid-row">
-    <div class="govuk-grid-column-two-thirds">
-
- <h1 class="govuk-heading-l">{{title}}</h1>
-
-       <form method="post">
+<h1 class="govuk-heading-l">{{ title }}</h1>
 
 {{ govukSummaryList({
   classes: "govuk-!-margin-bottom-9",
   rows: [
     {
       key: { text: "Name" },
-      value: { text: "Sarah Phillips" },
+      value: { text: (data['firstName'] or "Sarah") + " " + (data['lastName'] or "Phillips") },
       actions: {
         items: [
-          { href: "#", text: "Edit", visuallyHiddenText: "name" }
+          { href: "user-details?checking=true", text: "Change", visuallyHiddenText: "name" }
         ]
       }
     },
     {
       key: { text: "Email address" },
-      value: { text: "sarah.phillips@example.com" },
+      value: { text: data['email'] or "sarah.phillips@camdencouncil.gov.uk" },
       actions: {
         items: [
-          { href: "#", text: "Edit", visuallyHiddenText: "email address" }
+          { href: "user-details?checking=true", text: "Change", visuallyHiddenText: "email address" }
         ]
       }
     },
     {
-      key: { text: "Access type" },
-      value: {
-        html: 'Specific plans'
-      },
+      key: { text: "Role" },
+      value: { text: "Admin" if data['userType'] == "admin" else "Editor" },
       actions: {
         items: [
-          { href: "#", text: "Edit", visuallyHiddenText: "plan access" }
-        ]
-      }
-    },
-    {
-      key: { text: "Access level" },
-      value: {
-        html: '<ul class="govuk-list"><li>East Borough Local Plan: Editor</li><li>East Borough Minerals Plan: View only</li></ul>'
-      },
-      actions: {
-        items: [
-          { href: "#", text: "Edit", visuallyHiddenText: "plan access" }
+          { href: "user-type?checking=true", text: "Change", visuallyHiddenText: "role" }
         ]
       }
     }
   ]
 }) }}
 
-      <p class="govuk-body">We'll email them instructions on how to sign in.</p>
+<p class="govuk-body">We'll email them instructions on how to sign in.</p>
 
-      <div class="govuk-button-group">
-        {{ govukButton({
-          text: "Save and return",
-          href:"manage-users?added=true"
-        }) }} 
+{% endblock %}
 
-          <a class="govuk-link" href="#">Cancel</a>
-
-        </div>
-
-        </div>
-     </div>
-
-
+{% block buttons %}
+<div class="govuk-button-group">
+  {{ govukButton({ text: "Save user" }) }}
+  <a class="govuk-link" href="manage-users">Cancel</a>
+</div>
 {% endblock %}

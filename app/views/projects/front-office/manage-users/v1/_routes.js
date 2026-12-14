@@ -8,42 +8,36 @@ router.get('/{*splat}', function(req, res, next){
   next()
 })
 
-router.post('/add-name', function (req, res) {
-  res.redirect('add-email')
-})
-
-router.post('/add-email', function (req, res) {
+// Add user journey
+router.post('/user-details', function (req, res) {
+  if (req.session.data['checking'] === 'true') {
+    return res.redirect('check')
+  }
   res.redirect('user-type')
 })
 
 router.post('/user-type', function (req, res) {
-  if (req.body.userType === 'admin') {
-    res.redirect('check-admin')
-  } else {
-    res.redirect('user-plans')
-  }
-})
-
-router.post('/user-plans', function (req, res) {
-  res.redirect('plan-access')
-})
-
-router.post('/plan-access', function (req, res) {
   res.redirect('check')
 })
 
 router.post('/check', function (req, res) {
+  req.session.data['checking'] = ''
   req.session.data['added'] = true
+  res.redirect('manage-users')
+})
+
+router.post('/edit-details', function (req, res) {
+  req.session.data['edited'] = true
+  res.redirect('manage-users')
+})
+
+router.post('/edit-type', function (req, res) {
+  req.session.data['edited'] = true
   res.redirect('manage-users')
 })
 
 router.post('/remove-user', function (req, res) {
   req.session.data['removed'] = true
-  res.redirect('manage-users')
-})
-
-router.post('/edit-user', function (req, res) {
-  req.session.data['edited'] = true
   res.redirect('manage-users')
 })
 

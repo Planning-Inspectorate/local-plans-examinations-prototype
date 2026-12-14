@@ -1,0 +1,55 @@
+{% extends "layouts/front-office-v3.html" %}
+{% set title = "Cover letter" %}
+
+{% block content %}
+
+<span class="govuk-caption-l">Manage documents</span>
+<h1 class="govuk-heading-l">{{ title }}</h1>
+{{ govukButton({
+  text: "Add document",
+  classes: "govuk-button--secondary",
+  href: "cover-letter-upload"
+}) }}
+
+{% set documents = [
+  "cover-letter-v1.pdf",
+  "cover-letter-v2.pdf",
+  "cover-letter-v3.pdf",
+  "cover-letter-v4.pdf",
+  "cover-letter-v5.pdf",
+  "cover-letter-v6.pdf",
+  "cover-letter-v7.pdf",
+  "cover-letter-v8.pdf"
+] %}
+
+{% set documentRows = [] %}
+{% for doc in documents %}
+  {% set documentRows = (documentRows.push([
+    {
+      html: '<a class="govuk-link" href="#">' + doc + ' (10MB)</a>'
+    },
+    {
+      html: '<a class="govuk-link" href="#">Remove<span class="govuk-visually-hidden"> ' + doc + '</span></a>',
+      classes: "govuk-table__cell--numeric"
+    }
+  ]), documentRows) %}
+{% endfor %}
+
+{{ govukTable({
+  caption: "Documents added",
+  captionClasses: "govuk-table__caption--m",
+  firstCellIsHeader: false,
+  head: [
+    {
+      text: "Name"
+    },
+    {
+      html: '<span class="govuk-visually-hidden">Action</span>',
+      classes: "govuk-table__header--numeric"
+    }
+  ],
+  rows: documentRows
+}) }}
+
+
+{% endblock %}
