@@ -1,0 +1,152 @@
+{# Submissions 2 and 3 only show the new or updated documents. Set showNewDocumentsOnly before including. #}
+{% if not showNewDocumentsOnly %}
+
+<h2 class="govuk-heading-m govuk-!-margin-top-6">Procedural documents</h2>
+
+{{ govukSummaryList({
+  classes: "app-summary-list--narrow-key",
+  rows: [
+    {
+      key: { text: "Statement of compliance" },
+      value: {
+        html: '<ul class="govuk-list"><li><a class="govuk-link" href="#" target="_blank" rel="noopener">compliance-statement.pdf <span class="govuk-visually-hidden">(opens in a new tab)</span></a> (1.2 MB)</li></ul>'
+      }
+    },
+    {
+      key: { text: "Statement of soundness" },
+      value: {
+        html: '<ul class="govuk-list"><li><a class="govuk-link" href="#" target="_blank" rel="noopener">soundness-statement.pdf <span class="govuk-visually-hidden">(opens in a new tab)</span></a> (, 856 KB)</li></ul>'
+      }
+    },
+    {
+      key: { text: "Summary of how Gateway 2 assessor issues have been addressed" },
+      value: {
+        html: '<ul class="govuk-list"><li><a class="govuk-link" href="#" target="_blank" rel="noopener">gateway-2-issues-summary.pdf <span class="govuk-visually-hidden">(opens in a new tab)</span></a> (, 640 KB)</li></ul>'
+      }
+    },
+    {
+      key: { text: "Statement explaining changes since the proposed local plan consultation, reasons for changes, any additional consultation" },
+      value: {
+        html: '<ul class="govuk-list"><li><a class="govuk-link" href="#" target="_blank" rel="noopener">plan-changes-statement.pdf <span class="govuk-visually-hidden">(opens in a new tab)</span></a> (, 2.3 MB)</li></ul>'
+      }
+    },
+    {
+      key: { text: "Summary of consultation on proposed local plan" },
+      value: {
+        html: '<ul class="govuk-list"><li><a class="govuk-link" href="#" target="_blank" rel="noopener">proposed-plan-consultation-summary.pdf <span class="govuk-visually-hidden">(opens in a new tab)</span></a> (1.8 MB)</li></ul>'
+      }
+    }
+  ]
+}) }}
+
+<h2 class="govuk-heading-m govuk-!-margin-top-6">Consultation documents</h2>
+
+{{ govukSummaryList({
+  classes: "app-summary-list--narrow-key",
+  rows: [
+    {
+      key: { text: "Summary of representations and responses on meeting prescribed requirements" },
+      value: {
+        html: "Not provided"
+      }
+    },
+    {
+      key: { text: "Representations" },
+      value: {
+        html: '<ul class="govuk-list"><li><a class="govuk-link" href="#" target="_blank" rel="noopener">representations.pdf <span class="govuk-visually-hidden">(opens in a new tab)</span></a> (14.6 MB)</li></ul>'
+      }
+    },
+    {
+      key: { text: "Summary of consultation and engagement activities in preparing the proposed local plan" },
+      value: {
+        html: '<ul class="govuk-list"><li><a class="govuk-link" href="#" target="_blank" rel="noopener">consultation-engagement-summary.pdf <span class="govuk-visually-hidden">(opens in a new tab)</span></a> (3.1 MB)</li></ul>'
+      }
+    },
+    {
+      key: { text: "Summary of scoping consultation" },
+      value: {
+        html: '<ul class="govuk-list"><li><a class="govuk-link" href="#" target="_blank" rel="noopener">scoping-consultation-summary.pdf <span class="govuk-visually-hidden">(opens in a new tab)</span></a> (920 KB)</li></ul>'
+      }
+    },
+    {
+      key: { text: "Summary of consultation on proposed local plan content and evidence" },
+      value: {
+        html: '<ul class="govuk-list"><li><a class="govuk-link" href="#" target="_blank" rel="noopener">plan-content-evidence-consultation-summary.pdf <span class="govuk-visually-hidden">(opens in a new tab)</span></a> (2.7 MB)</li></ul>'
+      }
+    }
+  ]
+}) }}
+
+<h2 class="govuk-heading-m govuk-!-margin-top-6">Plan content, evidence and background</h2>
+
+{{ govukSummaryList({
+  classes: "app-summary-list--narrow-key",
+  rows: [
+    {
+      key: { text: "Proposed local plan submission for examination" },
+      value: {
+        html: '<ul class="govuk-list"><li><a class="govuk-link" href="#" target="_blank" rel="noopener">proposed-local-plan.pdf <span class="govuk-visually-hidden">(opens in a new tab)</span></a> (18.4 MB)</li></ul>'
+      }
+    },
+    {
+      key: { text: "Examination website" },
+      value: {
+        html: '<a class="govuk-link" href="#" target="_blank" rel="noopener">eastborough.gov.uk/examination-library <span class="govuk-visually-hidden">(opens in a new tab)</span></a>'
+      }
+    },
+    {
+      key: { text: "Practical arrangements demonstrating readiness for examination" },
+      value: {
+        html: '<ul class="govuk-list"><li><a class="govuk-link" href="#" target="_blank" rel="noopener">practical-arrangements-statement.pdf <span class="govuk-visually-hidden">(opens in a new tab)</span></a> (480 KB)</li></ul>'
+      }
+    },
+    {
+      key: { text: "Environmental report" },
+      value: {
+        html: '<ul class="govuk-list"><li><a class="govuk-link" href="#" target="_blank" rel="noopener">environmental-report.pdf <span class="govuk-visually-hidden">(opens in a new tab)</span></a> (9.2 MB)</li></ul>'
+      }
+    },
+    {
+      key: { text: "Statement demonstrating that the proposed local plan is unlikely to have significant environmental effects" },
+      value: {
+        html: '<ul class="govuk-list"><li><a class="govuk-link" href="#" target="_blank" rel="noopener">screening-determination-statement.pdf <span class="govuk-visually-hidden">(opens in a new tab)</span></a> (715 KB)</li></ul>'
+      }
+    },
+    {
+      key: { text: "Supporting material" },
+      value: {
+        html: '<ul class="govuk-list govuk-list--bullet"><li><a class="govuk-link" href="#" target="_blank" rel="noopener">other-document-1.pdf <span class="govuk-visually-hidden">(opens in a new tab)</span></a> (1.1 MB)</li><li><a class="govuk-link" href="#" target="_blank" rel="noopener">other-document-2.pdf <span class="govuk-visually-hidden">(opens in a new tab)</span></a> (540 KB)</li><li><a class="govuk-link" href="#" target="_blank" rel="noopener">other-document-3.pdf <span class="govuk-visually-hidden">(opens in a new tab)</span></a> (2.4 MB)</li></ul>'
+      }
+    },
+    {
+      key: { text: "Map of proposed local plan policies" },
+      value: {
+        html: '<ul class="govuk-list"><li><a class="govuk-link" href="#" target="_blank" rel="noopener">policies-map.pdf <span class="govuk-visually-hidden">(opens in a new tab)</span></a> (12.8 MB)</li></ul>'
+      }
+    },
+    {
+      key: { text: "Supplementary plans statement" },
+      value: {
+        html: '<ul class="govuk-list"><li><a class="govuk-link" href="#" target="_blank" rel="noopener">supplementary-plans-statement.pdf <span class="govuk-visually-hidden">(opens in a new tab)</span></a> (390 KB)</li></ul>'
+      }
+    }
+  ]
+}) }}
+
+{% else %}
+
+<h2 class="govuk-heading-m govuk-!-margin-top-6">New or updated documents</h2>
+
+{{ govukSummaryList({
+  classes: 'govuk-!-margin-bottom-9',
+  rows: [
+    {
+      key: { text: 'Documents' },
+      value: {
+        html: '<ul class="govuk-list govuk-list--bullet"><li><a href="#">new-document-1.pdf</a> (1.4 MB)</li><li><a href="#">new-document-2.pdf</a> (820 KB)</li><li><a href="#">new-document-3.pdf</a> (2.1 MB)</li><li><a href="#">new-document-4.pdf</a> (560 KB)</li><li><a href="#">new-document-5.pdf</a> (3.6 MB)</li></ul>'
+      }
+    }
+  ]
+}) }}
+
+{% endif %}

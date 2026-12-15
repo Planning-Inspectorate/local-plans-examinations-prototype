@@ -18,19 +18,19 @@
             </ul>' } if data['content-upload-complete']
           else { html: '<span class="govuk-hint">Not added</span>' },
         actions: { items: [
-          { href: 'plan-content-documents/content-upload?cya=true', text: 'Change', visuallyHiddenText: 'your plan content' } if data['content-upload-complete']
+          { href: 'plan-content-documents/content-upload?cya=true', html: 'Manage', visuallyHiddenText: 'your plan content' } if data['content-upload-complete']
           else { href: 'plan-content-documents/content-upload', text: 'Add', visuallyHiddenText: 'your plan content' }
         ]}
       },
 
       {
-        key: { text: 'Digital supporting material' },
+        key: { text: 'Evidence library link' },
         value:
           { html: "<a class='govuk-link' href='#'>" + data['supporting-material-link'] + "</a>" } if data['supporting-material-link-complete']
           else { html: '<span class="govuk-hint">Not added</span>' },
         actions: { items: [
-          { href: 'plan-content-documents/examination-library-link?cya=true', html: 'Change', visuallyHiddenText: 'digital or interactive supporting material' } if data['supporting-material-link-complete']
-          else { href: 'plan-content-documents/examination-library-link', html: 'Add', visuallyHiddenText: 'digital or interactive supporting material' }
+          { href: 'plan-content-documents/examination-library-link?cya=true', html: 'Change', visuallyHiddenText: 'evidence library link' } if data['supporting-material-link-complete']
+          else { href: 'plan-content-documents/examination-library-link', html: 'Add', visuallyHiddenText: 'evidence library link' }
         ]}
       },
 
@@ -44,7 +44,7 @@
             </ul>' } if data['evidence-upload-complete']
           else { html: '<span class="govuk-hint">Not added</span>' },
         actions: { items: [
-          { href: 'plan-content-documents/evidence-upload?cya=true', text: 'Change', visuallyHiddenText: 'your evidence and progress documents' } if data['evidence-upload-complete']
+          { href: 'plan-content-documents/evidence-upload?cya=true', html: 'Manage', visuallyHiddenText: 'your evidence and progress documents' } if data['evidence-upload-complete']
           else { href: 'plan-content-documents/evidence-upload', text: 'Add', visuallyHiddenText: 'your evidence and progress documents' }
         ]}
       },
@@ -55,7 +55,7 @@
           { html: "<a class='govuk-link' href='#'>policies-map.pdf</a>" } if data['policies-map-upload-complete']
           else { html: '<span class="govuk-hint">Not added</span>' },
         actions: { items: [
-          { href: 'plan-content-documents/policies-map-upload?cya=true', text: 'Change', visuallyHiddenText: 'your latest policies map' } if data['policies-map-upload-complete']
+          { href: 'plan-content-documents/policies-map-upload?cya=true', html: 'Manage', visuallyHiddenText: 'your latest policies map' } if data['policies-map-upload-complete']
           else { href: 'plan-content-documents/policies-map-upload', text: 'Add', visuallyHiddenText: 'your latest policies map' }
         ]}
       }

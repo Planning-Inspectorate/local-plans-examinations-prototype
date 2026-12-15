@@ -26,38 +26,53 @@
       {{ title }}
     </h1>
  
-    {% set version = "4" %}
+    {# VERSION 5 #}
+
+    {% set version = "5" %}
     <h2 class="govuk-heading-m">
-      Version {{ version }}
+      Version {{ version }} - December 2026
       {{ govukTag({
-        classes: 'govuk-tag--yellow govuk-!-margin-left-2',
-        text: 'Ready for research'
-      }) }}
-      {{ govukTag({
-        classes: 'govuk-tag--grey govuk-!-margin-left-2',
-        text: 'MVP'
+        classes: 'govuk-tag govuk-!-margin-left-2',
+        text: 'In progress'
       }) }}
     </h2>
 
     <p class="govuk-body">Allows LPAs to submit Gateway 2. Users upload required documents, complete a declaration, and confirm submission.</p>
 
-<ul class="govuk-list">
-  <li>
-    <a href="https://app.mural.co/t/allpins6990/m/allpins6990/1765884601123/237bc418b7dd56fd74fe7b0ce600936fbf9aba46" target="_blank" rel="noopener noreferrer">Design Mural board</a>
-  </li>
-  <li>
-    <a href="https://pins-ds.atlassian.net/wiki/spaces/LO/pages/2735341569/Gateway+2+submission+-+changes+after+round+2+testing+and+content+design+review" target="_blank" rel="noopener noreferrer">Related GW2 design history</a>
-  </li>
-  <li>
-    <a href="https://pins-ds.atlassian.net/wiki/spaces/LO/pages/2800353362/Gateway+2+outputs+content+review+and+BO+alignment" target="_blank" rel="noopener noreferrer">Back-office outputs design history</a>
-  </li>
-</ul>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>
+        <a href="https://app.mural.co/t/allpins6990/m/allpins6990/1793203558237/3336c08616e81142934503cfd850c7c09748f951?wid=295-1793203614829" target="_blank" rel="noopener noreferrer">End-to-end content review mural</a>
+      </li>
+      <li>
+        <a href="https://app.mural.co/t/allpins6990/m/allpins6990/1795605944066/75b4e71acb2d3a16bb3f30efedd096a4bc17e984" target="_blank" rel="noopener noreferrer">User research findings mural</a>
+      </li>
+      <li>
+        <a href="" target="_blank" rel="noopener noreferrer">Design workings</a>
+      </li>
+    </ul>
 
     {{ govukButton({
       html: 'View prototype',
       href: '/projects/front-office/gw2/v' ~ version ~ '/application-details?error=',
       isStartButton: true
     }) }}
+
+    {% set v5NotesHtml %}
+
+    <h3 class="govuk-heading-s">Changes</h3>
+
+    <ul class="govuk-list govuk-list--bullet">
+      <li>Content changes based on user research findings and end-to-end content review</li>
+    </ul>
+
+    {% endset %}
+
+    {{ govukDetails({
+      summaryText: "Version 5 notes",
+      html: v5NotesHtml
+    }) }}
+
+    {# VERSION 4 #}
 
     {% set v4NotesHtml %}
 
@@ -75,12 +90,38 @@
       <li>Workshop outputs in submitted page layout restructured</li>
     </ul>
 
-{% endset %}
+    {% endset -%}
 
-    {{ govukDetails({
-      summaryText: "Version 4 notes",
-      html: v4NotesHtml
-    }) }}
+    {% set v4HTML %}
+
+      <p class="govuk-body">Allows LPAs to submit Gateway 2. Users upload required documents, complete a declaration, and confirm submission.</p>
+
+      <ul class="govuk-list govuk-list--bullet">
+        <li>
+          <a href="https://app.mural.co/t/allpins6990/m/allpins6990/1765884601123/237bc418b7dd56fd74fe7b0ce600936fbf9aba46" target="_blank" rel="noopener noreferrer">Design Mural board</a>
+        </li>
+        <li>
+          <a href="https://pins-ds.atlassian.net/wiki/spaces/LO/pages/2735341569/Gateway+2+submission+-+changes+after+round+2+testing+and+content+design+review" target="_blank" rel="noopener noreferrer">Related GW2 design history</a>
+        </li>
+        <li>
+          <a href="https://pins-ds.atlassian.net/wiki/spaces/LO/pages/2800353362/Gateway+2+outputs+content+review+and+BO+alignment" target="_blank" rel="noopener noreferrer">Back-office outputs design history</a>
+        </li>
+      </ul>
+
+      {{ govukButton({
+        html: 'View prototype',
+        href: '/projects/front-office/gw2/v4/application-details?error=',
+        isStartButton: true
+      }) }}
+
+      {{ govukDetails({
+        summaryText: "Version 4 notes",
+        html: v4NotesHtml
+      }) }}
+
+    {% endset -%}
+
+    {# VERSION 3 #}
 
     {% set v3NotesHtml %}
 
@@ -98,36 +139,30 @@
       <li>Read-only submitted view now includes workshop details (date, time, venue and shared documents)</li>
     </ul>
 
-{% endset -%}
+    {% endset -%}
 
     {% set v3HTML %}
-
-      {% set version = "3" %}
 
       <h3 class="govuk-heading-s">Mural board workings and other options</h3>
 
       <ul class="govuk-list govuk-list--bullet">
         <li>
-          <a
-          href="https://app.mural.co/t/allpins6990/m/allpins6990/1776240173187/3c951bd1e9c81a3c6506f51abab0d859c1ff7e10">User research assumption mapping mural board</a>
+          <a href="https://app.mural.co/t/allpins6990/m/allpins6990/1776240173187/3c951bd1e9c81a3c6506f51abab0d859c1ff7e10">User research assumption mapping mural board</a>
         </li>
         <li>
-          <a
-          href="/projects/front-office/gw2/archive/v4/application-details">Option with hybrid mandatory + optional documents</a>
+          <a href="/projects/front-office/gw2/archive/v4/application-details">Option with hybrid mandatory + optional documents</a>
         </li>
         <li>
-          <a
-          href="https://app.mural.co/t/allpins6990/m/allpins6990/1781087329494/450608632532f9f252540e6e24da657510944428">Insights into decisions mural board</a>
+          <a href="https://app.mural.co/t/allpins6990/m/allpins6990/1781087329494/450608632532f9f252540e6e24da657510944428">Insights into decisions mural board</a>
         </li>
         <li>
-          <a
-          href="/projects/front-office/gw2/v3/application-details?error=true">Validation error state</a>
+          <a href="/projects/front-office/gw2/v3/application-details?error=true">Validation error state</a>
         </li>
       </ul>
 
       {{ govukButton({
         html: 'View prototype',
-        href: '/projects/front-office/gw2/v' ~ version ~ '/application-details?error=',
+        href: '/projects/front-office/gw2/v3/application-details?error=',
         isStartButton: true
       }) }}
 
@@ -135,65 +170,67 @@
         summaryText: "Version 3 notes",
         html: v3NotesHtml
       }) }}
+
     {% endset -%}
 
-        {% set v2NotesHtml %}
+    {# VERSION 2 #}
 
-      <h3 class="govuk-heading-s">Changes</h3>
+    {% set v2NotesHtml %}
+
+    <h3 class="govuk-heading-s">Changes</h3>
  
     <ul class="govuk-list govuk-list--bullet">
       <li>Updated application structure to follow the Appeals pattern with individual upload steps</li>
       <li>Merged declaration into a single page</li>
       <li>Added a view-only ‘application submitted’ page</li>
       <li>Added a progress indicator (for example, “You have completed 0 of 2 sections”)</li>
-</ul>
     </ul>
 
     <h3 class="govuk-heading-s">Things to test</h3>
 
-<ul class="govuk-list govuk-list--bullet">
-  <li>Whether users understand what documents they need to upload</li>
-  <li>Whether users need to upload multiple files at once or one file per step</li>
-  <li>Whether the application pattern is easy to follow</li>
-  <li>Whether next steps after submission are clear</li>
-  <li>Where users expect to go after submitting e.g. plan details page or submitted application view</li>
-  <li>Whether users expect to save progress and return later</li>
-  <li>Whether users need to upload additional (optional) documents</li>
-  <li>Whether users need to add comments or supporting information alongside uploads</li>
-  <li>Whether users need to access or download their submitted application</li>
-  <li>Whether users understand what happens when they submit (for example, can they edit after submission)</li>
-</ul>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>Whether users understand what documents they need to upload</li>
+      <li>Whether users need to upload multiple files at once or one file per step</li>
+      <li>Whether the application pattern is easy to follow</li>
+      <li>Whether next steps after submission are clear</li>
+      <li>Where users expect to go after submitting e.g. plan details page or submitted application view</li>
+      <li>Whether users expect to save progress and return later</li>
+      <li>Whether users need to upload additional (optional) documents</li>
+      <li>Whether users need to add comments or supporting information alongside uploads</li>
+      <li>Whether users need to access or download their submitted application</li>
+      <li>Whether users understand what happens when they submit (for example, can they edit after submission)</li>
+    </ul>
 
     <h3 class="govuk-heading-s">Open questions</h3>
 
-<ul class="govuk-list govuk-list--bullet">
-  <li>What documents are mandatory vs optional for each Gateway</li>
-  <li>Whether we need a 'supplementary' documents section for optional uploads</li>
-  <li>Whether document requirements differ by plan type or complexity</li>
-  <li>How validation should work for missing or incorrect documents</li>
-  <li>How multiple users accessing the service should be managed</li>
-</ul>
-{% endset -%}
+    <ul class="govuk-list govuk-list--bullet">
+      <li>What documents are mandatory vs optional for each Gateway</li>
+      <li>Whether we need a 'supplementary' documents section for optional uploads</li>
+      <li>Whether document requirements differ by plan type or complexity</li>
+      <li>How validation should work for missing or incorrect documents</li>
+      <li>How multiple users accessing the service should be managed</li>
+    </ul>
+
+    {% endset -%}
 
     {% set v2HTML %}
- 
-      {% set version = "2" %}
 
-          {{ govukButton({
-      html: 'View prototype',
-      href: '/projects/front-office/gw2/v' ~ version ~ '/application-details',
-      isStartButton: true
-    }) }}
+      {{ govukButton({
+        html: 'View prototype',
+        href: '/projects/front-office/gw2/v2/application-details',
+        isStartButton: true
+      }) }}
 
-    {{ govukDetails({
-  summaryText: "Version 2 notes",
-  html: v2NotesHtml
-}) }}
+      {{ govukDetails({
+        summaryText: "Version 2 notes",
+        html: v2NotesHtml
+      }) }}
+
     {% endset -%}
+
+    {# VERSION 1 #}
  
     {% set v1HTML %}
- 
-      {% set version = "1" %}
  
       <p class="govuk-body">
         A basic task list page with an upload files flow and application submission flow. Not fully end-to-end functional - only key steps were built out and content was not finalised. Built for early demoing purposes only.
@@ -205,7 +242,7 @@
  
       {{ govukButton({
         html: 'View prototype',
-        href: '/projects/front-office/gw2/v' ~ version ~ '/application-details',
+        href: '/projects/front-office/gw2/v1/application-details',
         isStartButton: true
       }) }}
 
@@ -217,6 +254,14 @@
       id: 'previous',
       classes: 'govuk-!-margin-top-9',
       items: [
+        {
+          heading: {
+            html: 'Version 4 - August 2026<strong class="govuk-tag govuk-tag--green govuk-!-margin-left-2">Research complete</strong><strong class="govuk-tag govuk-tag--grey govuk-!-margin-left-2">MVP</strong>'
+          },
+          content: {
+            html: v4HTML
+          }
+        },
         {
           heading: {
             html: 'Version 3 - July 2026<strong class="govuk-tag govuk-tag--green govuk-!-margin-left-2">Research complete</strong>'

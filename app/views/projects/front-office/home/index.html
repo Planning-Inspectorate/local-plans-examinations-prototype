@@ -20,22 +20,18 @@ href: '/front-office'
   <div class="govuk-grid-column-two-thirds">
 
     <span class="govuk-caption-l">
-      Dasboards
+      Dashboards
     </span>
     <h1 class="govuk-heading-l">
       {{ title }}
     </h1>
 
-    {% set version = "3" %}
+    {% set version = "4" %}
     <h2 class="govuk-heading-m">
-      Version {{ version }} - August 2026
+      Version {{ version }} - December 2026
       {{ govukTag({
       classes: 'govuk-tag--yellow govuk-!-margin-left-2',
       text: 'Ready for research'
-      }) }}
-      {{ govukTag({
-        classes: 'govuk-tag--grey govuk-!-margin-left-2',
-        text: 'MVP'
       }) }}
     </h2>
 
@@ -45,7 +41,26 @@ href: '/front-office'
     html: '<a href="https://app.mural.co/t/allpins6990/m/allpins6990/1765884601123/237bc418b7dd56fd74fe7b0ce600936fbf9aba46" target="_blank" rel="noopener noreferrer">Design Mural board</a>'
     }) }}
 
-     <h3 class="govuk-heading-s">Changes</h3>
+    <h3 class="govuk-heading-s">Changes</h3>
+
+    <ul class="govuk-list govuk-list--bullet">
+      <li>Changed heading content from "My plans" to "Development plans"</li>
+    </ul>
+
+    {{ govukButton({
+    html: 'View prototype',
+    href: '/projects/front-office/home/v' ~ version ~ '/homepage',
+    isStartButton: true
+    }) }}
+
+    {% set v3HTML %}
+    <p class="govuk-body">Designed to give LPAs a quick overview of all plans and their current status.</p>
+
+    {{ govukInsetText({
+    html: '<a href="https://app.mural.co/t/allpins6990/m/allpins6990/1765884601123/237bc418b7dd56fd74fe7b0ce600936fbf9aba46" target="_blank" rel="noopener noreferrer">Design Mural board</a>'
+    }) }}
+
+    <h3 class="govuk-heading-s">Changes</h3>
 
     <ul class="govuk-list govuk-list--bullet">
       <li>Removed "Plan" from column headings</li>
@@ -54,9 +69,10 @@ href: '/front-office'
 
     {{ govukButton({
     html: 'View prototype',
-    href: '/projects/front-office/home/v' ~ version ~ '/homepage',
+    href: '/projects/front-office/home/v3/homepage',
     isStartButton: true
     }) }}
+    {% endset %}
 
     {% set v2HTML %}
     {{ govukButton({
@@ -82,12 +98,10 @@ href: '/front-office'
     }) }}
     {% endset %}
 
-    {% set version = "1" %}
-
     {% set v1HTML %}
     {{ govukButton({
     html: 'View prototype',
-    href: '/projects/front-office/home/v' ~ version ~ '/homepage',
+    href: '/projects/front-office/home/v1/homepage',
     isStartButton: true
     }) }}
 
@@ -136,6 +150,14 @@ href: '/front-office'
     id: 'previous',
     classes: 'govuk-!-margin-top-9',
     items: [
+      {
+        heading: {
+          html: 'Version 3 - August 2026<strong class="govuk-tag govuk-tag--green govuk-!-margin-left-2">Research complete</strong><strong class="govuk-tag govuk-tag--grey govuk-!-margin-left-2">MVP</strong>'
+        },
+        content: {
+          html: v3HTML
+        }
+      },
       {
         heading: {
           html: 'Version 2 - July 2026<strong class="govuk-tag govuk-tag--green govuk-!-margin-left-2">Research complete</strong>'

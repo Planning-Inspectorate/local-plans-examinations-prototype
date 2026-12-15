@@ -37,15 +37,8 @@
 
   {% set reportStatus = data['report'] %}
 
-  {% set workshopDocuments %}
-    <ul class="govuk-list">
-      <li><a class="govuk-link" href="#" target="_blank" rel="noopener">workshop-agenda.pdf</a> (shared: 8 Apr 2026)</li>
-      <li><a class="govuk-link" href="#" target="_blank" rel="noopener">workshop-questions.pdf</a> (shared: 8 Apr 2026)</li>
-    </ul>
-  {% endset %}
-
   {% set gw2ReportDocument %}
-    <a class="govuk-link" href="#" target="_blank" rel="noopener">gateway-2-report.pdf</a> (shared: 8 May 2026)
+    <a class="govuk-link" href="#" target="_blank" rel="noopener">Download report</a> (PDF, 34KB, added 8 Apr 2026)
   {% endset %}
 
   {% if reportStatus == 'shared' %}
@@ -75,11 +68,11 @@
   },
   {
     key: { text: "Start time", classes: "govuk-!-width-one-third" },
-    value: { text: "10am, 12 May 2026" }
+    value: { text: "10am on 12 May 2026" }
   },
   {
-    key: { text: "Documents", classes: "govuk-!-width-one-third" },
-    value: { html: workshopDocuments }
+    key: { text: "Agenda", classes: "govuk-!-width-one-third" },
+    value: { html: '<a class="govuk-link" href="#" target="_blank" rel="noopener">Download agenda</a> (PDF, 34KB, added 8 Apr 2026)' }
   }
 ] %}
 

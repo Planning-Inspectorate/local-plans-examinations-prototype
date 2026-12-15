@@ -1,0 +1,34 @@
+<style>
+  .app-header {
+    margin-bottom: 20px;
+  }
+
+  .app-header__title {
+    margin-bottom: 5px;
+  }
+
+  .app-header__tag {
+    margin-top: 15px;
+    margin-bottom: 15px;
+  }
+
+  .app-details .govuk-summary-list__key,
+  .app-details .govuk-summary-list__value {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+</style>
+
+<div class="app-header">
+  <h1 class="govuk-heading-xl app-header__title">
+    <span class="govuk-caption-xl">East Borough local plan</span>
+    {% if data['resubmitted'] == 'true' %}
+      Gateway 3, submission 3
+    {% else %}
+      Gateway 3 submission
+    {% endif %}
+  </h1>
+    <strong class="govuk-tag govuk-tag--yellow app-header__tag">
+      Under review
+    </strong>
+</div>

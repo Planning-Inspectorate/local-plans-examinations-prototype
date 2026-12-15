@@ -1,0 +1,42 @@
+{% from "./_includes/examination-documents.njk" import examinationSections %}
+
+{% for section in examinationSections %}
+<li>
+
+  {% set rows = [] %}
+  {% for doc in section.documents %}
+    {% set label = doc.name | lower %}
+    {% set hintText = 'Required. Check link is correct and update if necessary.' if doc.website else 'Required' %}
+    {% set keyHtml = doc.name + ('<br><span class="govuk-hint govuk-!-margin-bottom-0">' + hintText + '</span>' if not doc.conditional else '') %}
+
+    {% if doc.website %}
+      {% set row = {
+        key: { html: keyHtml },
+        value: { html: "<a href='#'>" + (data['examination-website-link'] or 'https://www.example.gov.uk/examination-library') + "</a>" },
+        actions: { items: [
+          { href: 'documents/examination-website-link?cya=true', html: 'Change', visuallyHiddenText: label }
+        ]}
+      } %}
+    {% else %}
+      {% set complete = data['document-upload-' + doc.id + '-complete'] %}
+      {% set row = {
+        key: { html: keyHtml },
+        value:
+          { html: "<a href='#'>" + doc.id + ".pdf</a>" } if complete
+          else { html: 'Not added' },
+        actions: { items: [
+          { href: 'documents/document-upload?doc=' + doc.id + '&cya=true', html: 'Manage', visuallyHiddenText: label } if complete
+          else { href: 'documents/document-upload?doc=' + doc.id, html: 'Add', visuallyHiddenText: label }
+        ]}
+      } %}
+    {% endif %}
+
+    {% set rows = (rows.push(row), rows) %}
+  {% endfor %}
+
+  {{ govukSummaryList({
+    classes: 'govuk-!-margin-bottom-9',
+    rows: rows
+  }) }}
+</li>
+{% endfor %}

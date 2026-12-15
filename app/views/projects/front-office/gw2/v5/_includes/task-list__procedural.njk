@@ -5,13 +5,13 @@
   <p class="govuk-body">You should aim to include all these documents in your submission. Your assessor may request them if not submitted. They should be final versions except where drafts are specified.</p>
 
   {% set timetableValue = { html: "<a href='#'>timetable.pdf</a>" } if data['timetable-upload-complete'] else { html: '<span class="govuk-hint">Not added</span>' } %}
-  {% set timetableAction = { href: 'procedural-documents/timetable-upload?cya=true', html: 'Change', visuallyHiddenText: 'local plan timetable' } if data['timetable-upload-complete'] else { href: 'procedural-documents/timetable-upload', html: 'Add', visuallyHiddenText: 'local plan timetable' } %}
+  {% set timetableAction = { href: 'procedural-documents/timetable-upload?cya=true', html: 'Manage', visuallyHiddenText: 'local plan timetable' } if data['timetable-upload-complete'] else { href: 'procedural-documents/timetable-upload', html: 'Add', visuallyHiddenText: 'local plan timetable' } %}
 
      <!--{
         key: { text: 'Gateway 2 covering letter' },
         value: { html: 'cover-letter.pdf  <strong class="govuk-tag govuk-tag--yellow">Virus scanning</strong>' },
         actions: { items: [
-          { href: 'procedural-documents/cover-letter-upload?cya=true', html: 'Change' }
+          { href: 'procedural-documents/cover-letter-upload?cya=true', html: 'Manage' }
         ]}
       },
 
@@ -19,7 +19,7 @@
         key: { text: 'Local plan timetable' },
         value: { html: 'timetable.pdf  <strong class="govuk-tag govuk-tag--red">Virus detected</strong>' },
         actions: { items: [
-          { href: 'procedural-documents/timetable-upload?cya=true', html: 'Change' }
+          { href: 'procedural-documents/timetable-upload?cya=true', html: 'Manage' }
         ]}
       },-->
 
@@ -31,10 +31,10 @@
       {
         key: { text: 'Gateway 2 cover letter' },
         value:
-          { html: "11 files" } if data['cover-letter-upload-complete']
+          { html: "<a href='#'>cover-letter.pdf</a>" } if data['cover-letter-upload-complete']
           else { html: '<span class="govuk-hint">Not added</span>' },
         actions: { items: [
-          { href: 'procedural-documents/cover-letter-manage', html: 'Manage', visuallyHiddenText: 'Gateway 2 covering letter' } if data['cover-letter-upload-complete']
+          { href: 'procedural-documents/cover-letter-upload?cya=true', html: 'Manage', visuallyHiddenText: 'Gateway 2 covering letter' } if data['cover-letter-upload-complete']
           else { href: 'procedural-documents/cover-letter-upload', html: 'Add', visuallyHiddenText: 'Gateway 2 covering letter' }
         ]}
       },
@@ -51,7 +51,7 @@
           { html: "<a href='#'>pid.pdf</a>" } if data['pid-upload-complete']
           else { html: '<span class="govuk-hint">Not added</span>' },
         actions: { items: [
-          { href: 'procedural-documents/pid-upload?cya=true', html: 'Change', visuallyHiddenText: 'project initiation document' } if data['pid-upload-complete']
+          { href: 'procedural-documents/pid-upload?cya=true', html: 'Manage', visuallyHiddenText: 'project initiation document' } if data['pid-upload-complete']
           else { href: 'procedural-documents/pid-upload', html: 'Add', visuallyHiddenText: 'project initiation document' }
         ]}
       },
@@ -62,7 +62,7 @@
           { html: "<a href='#'>compliance.pdf</a>" } if data['compliance-upload-complete']
           else { html: '<span class="govuk-hint">Not added</span>' },
         actions: { items: [
-          { href: 'procedural-documents/compliance-upload?cya=true', html: 'Change', visuallyHiddenText: 'draft statement of compliance' } if data['compliance-upload-complete']
+          { href: 'procedural-documents/compliance-upload?cya=true', html: 'Manage', visuallyHiddenText: 'draft statement of compliance' } if data['compliance-upload-complete']
           else { href: 'procedural-documents/compliance-upload', html: 'Add', visuallyHiddenText: 'draft statement of compliance' }
         ]}
       },
@@ -73,7 +73,7 @@
           { html: "<a href='#'>soundness.pdf</a>" } if data['soundness-upload-complete']
           else { html: '<span class="govuk-hint">Not added</span>' },
         actions: { items: [
-          { href: 'procedural-documents/soundness-upload?cya=true', html: 'Change', visuallyHiddenText: 'draft statement of soundness' } if data['soundness-upload-complete']
+          { href: 'procedural-documents/soundness-upload?cya=true', html: 'Manage', visuallyHiddenText: 'draft statement of soundness' } if data['soundness-upload-complete']
           else { href: 'procedural-documents/soundness-upload', html: 'Add', visuallyHiddenText: 'draft statement of soundness' }
         ]}
       }
@@ -88,7 +88,7 @@
           { html: "PO-2026-004817" } if data['purchase-order-upload-complete']
           else { html: '<span class="govuk-hint">Not added</span>' },
         actions: { items: [
-          { href: 'procedural-documents/purchase-order-upload?cya=true', html: 'Change', visuallyHiddenText: 'purchase order number' } if data['purchase-order-upload-complete']
+          { href: 'procedural-documents/purchase-order-upload?cya=true', html: 'Manage', visuallyHiddenText: 'purchase order number' } if data['purchase-order-upload-complete']
           else { href: 'procedural-documents/purchase-order-upload', html: 'Add', visuallyHiddenText: 'purchase order number' }
         ]}
       }

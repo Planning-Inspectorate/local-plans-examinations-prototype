@@ -1,0 +1,25 @@
+{% extends "layouts/front-office-v3.html" %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% set title = "Add a link to your examination website" %}
+
+{% block questions %}
+
+<span class="govuk-caption-l">Plan content, evidence and background</span>
+<h1 class="govuk-heading-l">{{ title }}</h1>
+
+<p class="govuk-body">Include a link to the main public-facing webpage about the development of this plan.</p>
+
+<p class="govuk-body">You must still upload all requested documents separately, including your evidence base.</p>
+
+{{ govukInput({
+  label: {
+    text: "Link",
+    classes: "govuk-label--s"
+  },
+  id: "supporting-material-link",
+  name: "supporting-material-link",
+  type: "url",
+  value: data['supporting-material-link']
+}) }}
+
+{% endblock %}

@@ -1,0 +1,44 @@
+<style>
+  .app-header {
+    margin-bottom: 20px;
+  }
+
+  .app-header__title {
+    margin-bottom: 5px;
+  }
+
+  .app-header__tag {
+    margin-top: 15px;
+    margin-bottom: 15px;
+  }
+
+  .app-details .govuk-summary-list__key,
+  .app-details .govuk-summary-list__value {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+</style>
+
+<div class="app-header">
+  <h1 class="govuk-heading-xl app-header__title">
+    <span class="govuk-caption-xl">East Borough local plan</span>
+    Gateway 3 submission
+  </h1>
+  {% if requiredCompletedCount > 0 %}
+    <strong class="govuk-tag govuk-tag--teal app-header__tag">
+      In progress
+    </strong>
+  {% else %}
+    <strong class="govuk-tag govuk-tag--green app-header__tag">
+      Ready to start
+    </strong>
+  {% endif %}
+</div>
+
+{% call govukInsetText() %}
+  <p class="govuk-body">At Gateway 3, your local plan will be assessed to determine whether you're ready for examination.</p>
+  <p class="govuk-body">You've provided the expected submission date of 12 June 2026. The assessment usually takes 4 to 6 weeks from submission.</p>
+  <p class="govuk-body">Documents marked as required must be added before you can submit. You should also include any other listed documents where possible.</p>
+  <p class="govuk-body">For more information on the gateway and examination process, <a href="/projects/front-office/guidance/v3/guidance-page" class="govuk-link">check the guidance</a>.</p>
+  
+{% endcall %}

@@ -1,0 +1,25 @@
+{% extends "layouts/front-office-v3.html" %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% set title = "Update your examination website link" %}
+
+{% block questions %}
+
+<span class="govuk-caption-l">Plan content, evidence and background</span>
+<h1 class="govuk-heading-l">{{ title }}</h1>
+
+<p class="govuk-body">We've included the web link you provided at Gateway 3. This should be the main public-facing webpage about the development of this plan.</p>
+
+<p class="govuk-body">You must still upload all requested documents separately, including your evidence base.</p>
+
+{{ govukInput({
+  label: {
+    text: "Link",
+    classes: "govuk-label--s"
+  },
+  id: "examination-website-link",
+  name: "examination-website-link",
+  type: "url",
+  value: data['examination-website-link'] or 'https://www.example.gov.uk/examination-library'
+}) }}
+
+{% endblock %}

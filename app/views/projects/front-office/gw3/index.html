@@ -25,40 +25,68 @@
     <h1 class="govuk-heading-l">
       {{ title }}
     </h1>
+
+    {# VERSION 3 #}
  
-    {% set version = "2" %}
+    {% set version = "3" %}
     <h2 class="govuk-heading-m">
-      Version {{ version }} - September 2026
+      Version {{ version }} - December 2026
       {{ govukTag({
-        classes: 'govuk-tag--yellow govuk-!-margin-left-2',
-        text: 'Ready for research'
-      }) }}
-      {{ govukTag({
-        classes: 'govuk-tag--grey govuk-!-margin-left-2',
-        text: 'MVP'
+        classes: 'govuk-tag govuk-!-margin-left-2',
+        text: 'In progress'
       }) }}
     </h2>
 
     <p class="govuk-body">Allows LPAs to submit a Gateway 3 submission. Users upload required documents and confirm their submission. Resubmission allows users to resubmit only new or updated documents.</p>
 
-   <div class="govuk-button-group">
+    <ul class="govuk-list govuk-list--bullet">
+      <li>
+        <a href="https://app.mural.co/t/allpins6990/m/allpins6990/1793203558237/3336c08616e81142934503cfd850c7c09748f951?wid=295-1793203614829" target="_blank" rel="noopener noreferrer">End-to-end content review mural</a>
+      </li>
+      <li>
+        <a href="https://app.mural.co/t/allpins6990/m/allpins6990/1795605944066/75b4e71acb2d3a16bb3f30efedd096a4bc17e984" target="_blank" rel="noopener noreferrer">User research findings mural</a>
+      </li>
+      <li>
+        <a href="" target="_blank" rel="noopener noreferrer">Design workings</a>
+      </li>
+    </ul>
 
-    {{ govukButton({
-      text: "Start prototype",
-      href: "/projects/front-office/gw3/v2/application-details",
-      isStartButton: true
-    }) }}
+    <div class="govuk-button-group">
 
-    {{ govukButton({
-      text: "View resubmission flow",
-      classes: "govuk-button--secondary",
-      href: "/projects/front-office/plan-details/v3/plan-details?status=action-needed&stage=gateway-3"
-   }) }}
-   </div>
+      {{ govukButton({
+        text: "Start prototype",
+        href: "/projects/front-office/gw3/v" ~ version ~ "/application-details",
+        isStartButton: true
+      }) }}
+
+      {{ govukButton({
+        text: "View resubmission flow",
+        classes: "govuk-button--secondary",
+        href: "/projects/front-office/plan-details/v4/plan-details?status=action-needed&stage=gateway-3"
+      }) }}
+
+    </div>
+
+    {% set v3NotesHtml %}
+
+    <h3 class="govuk-heading-s">Changes</h3>
+
+    <ul class="govuk-list govuk-list--bullet">
+      <li>Content changes based on end-to-end content review</li>
+    </ul>
+
+    {% endset %}
 
     {{ govukDetails({
-      summaryText: "Version 2 notes",
-      html: '<h3 class="govuk-heading-s">Related links</h3>
+      summaryText: "Version 3 notes",
+      html: v3NotesHtml
+    }) }}
+
+    {# VERSION 2 #}
+
+    {% set v2NotesHtml %}
+
+    <h3 class="govuk-heading-s">Related links</h3>
 
     <ul class="govuk-list govuk-list--bullet">
       <li><a href="https://pins-ds.atlassian.net/wiki/spaces/LO/pages/2759032886/Gateway+3+resubmission+design+assumptions+and+open+questions">Design assumptions log</a></li>
@@ -88,27 +116,57 @@
       <li>
         <a href="/projects/front-office/gw3/options/v5/application-details">Documents grouped by required and optional</a>
       </li>
-    </ul>'
-    }) }}
+    </ul>
+
+    {% endset -%}
+
+    {% set v2HTML %}
+
+      <p class="govuk-body">Allows LPAs to submit a Gateway 3 submission. Users upload required documents and confirm their submission. Resubmission allows users to resubmit only new or updated documents.</p>
+
+      <div class="govuk-button-group">
+
+        {{ govukButton({
+          text: "Start prototype",
+          href: "/projects/front-office/gw3/v2/application-details",
+          isStartButton: true
+        }) }}
+
+        {{ govukButton({
+          text: "View resubmission flow",
+          classes: "govuk-button--secondary",
+          href: "/projects/front-office/plan-details/v3/plan-details?status=action-needed&stage=gateway-3"
+        }) }}
+
+      </div>
+
+      {{ govukDetails({
+        summaryText: "Version 2 notes",
+        html: v2NotesHtml
+      }) }}
+
+    {% endset -%}
+
+    {# VERSION 1 #}
 
     {% set v1HTML %}
-
-      {% set version = "1" %}
 
       <p class="govuk-body">Allows LPAs to submit a Gateway 3 submission. Users upload required documents and confirm their submission. Resubmission requires users to resubmit all documents.</p>
 
       <div class="govuk-button-group">
 
-      {{ govukButton({
-        text: "Start prototype",
-        href: "/projects/front-office/gw3/v1/application-details",
-        isStartButton: true
-      }) }}
-      {{ govukButton({
-        text: "View resubmission flow",
-        classes: "govuk-button--secondary",
-        href: "/projects/front-office/gw3/v1/application-details-decision?decision=stop&viewOnly=false"
-     }) }}
+        {{ govukButton({
+          text: "Start prototype",
+          href: "/projects/front-office/gw3/v1/application-details",
+          isStartButton: true
+        }) }}
+
+        {{ govukButton({
+          text: "View resubmission flow",
+          classes: "govuk-button--secondary",
+          href: "/projects/front-office/gw3/v1/application-details-decision?decision=stop&viewOnly=false"
+        }) }}
+
       </div>
 
       <h3 class="govuk-heading-s">Other options</h3>
@@ -121,7 +179,7 @@
           <a href="/projects/front-office/gw3/options/v-optional/application-details">All documents optional</a>
         </li>
         <li>
-          <a href="/projects/front-office/gw3/options/v-about-your-plan/application-details">About your plan section added to detemine document requirements</a>
+          <a href="/projects/front-office/gw3/options/v-about-your-plan/application-details">About your plan section added to determine document requirements</a>
         </li>
         <li>
           <a href="/projects/front-office/gw3/options/v-conditional/application-details">Appeals pattern applied for conditional requirements</a>
@@ -145,6 +203,14 @@
       items: [
         {
           heading: {
+            html: 'Version 2 - September 2026<strong class="govuk-tag govuk-tag--green govuk-!-margin-left-2">Research complete</strong><strong class="govuk-tag govuk-tag--grey govuk-!-margin-left-2">MVP</strong>'
+          },
+          content: {
+            html: v2HTML
+          }
+        },
+        {
+          heading: {
             html: 'Version 1 - August 2026<strong class="govuk-tag govuk-tag--green govuk-!-margin-left-2">Research complete</strong>'
           },
           content: {
@@ -154,5 +220,6 @@
       ]
     }) }}
 
+  </div>
 </div>
 {% endblock %}
