@@ -11,7 +11,7 @@ const GW2_V3_UPLOADED_DOCS_KEY = 'gw2v5UploadV3Documents';
 const GW2_V3_RECEIVED_DATE_KEY = 'gw2v5UploadV3ReceivedDate';
 const GW2_V3_REPLACE_DOCUMENT_ID_KEY = 'gw2v5UploadV3ReplaceDocumentId';
 const GW2_CONSULTATION_NOT_PROVIDED_KEY = 'gw2v5ConsultationNotProvided';
-const ISSUE_REPORT_SUCCESS_MESSAGE = 'Gateway 2 report has been issued';
+const ISSUE_REPORT_SUCCESS_MESSAGE = 'Gateway 2 report has been issued.';
 const GW2_DATE_FIELDS = {
   estimated: {
     sessionKey: 'gateway2EstimatedDate',
@@ -1373,12 +1373,13 @@ router.get('/assessor-notification', (req, res) => {
 router.post('/assessor-notification', (req, res) => {
   const contact = req.session.gw2v6PendingNotification;
   if (contact) {
-    req.session.gw2v6NotificationMessage = `Assessor added`;
+    const assessorName = contact.fullName || contact.name || [contact.firstName, contact.lastName].filter(Boolean).join(' ');
+    req.session.gw2v6NotificationMessage = `${assessorName} appointed as a GW2 assessor.`;
     delete req.session.gw2v6PendingNotification;
   }
   const returnUrl = req.body.returnUrl || '';
   syncOverviewAssessor(req, returnUrl);
-  res.redirect(returnUrl || '/projects/back-office/manage/GW2/v5/gateway-2');
+  req.session.save(() => res.redirect(returnUrl || '/projects/back-office/manage/GW2/v5/gateway-2'));
 });
 
 router.get('/remove-assessor', (req, res) => {
@@ -1394,15 +1395,16 @@ router.get('/remove-assessor', (req, res) => {
 router.post('/remove-assessor', (req, res) => {
   const editIndex = Number(req.body.editIndex);
   if (!/^(0|[1-9]\d*)$/.test(String(req.body.editIndex)) || !req.session.gw2v6AssessorContacts?.[editIndex]) return res.status(400).send('Invalid assessor');
+  const assessorName = req.session.gw2v6AssessorContacts[editIndex].fullName || req.session.gw2v6AssessorContacts[editIndex].name || [req.session.gw2v6AssessorContacts[editIndex].firstName, req.session.gw2v6AssessorContacts[editIndex].lastName].filter(Boolean).join(' ');
   req.session.gw2v6AssessorContacts.splice(editIndex, 1);
-  req.session.gw2v6NotificationMessage = 'Assessor removed';
+  req.session.gw2v6NotificationMessage = `${assessorName} removed as a GW2 assessor.`;
   const returnUrl = req.body.returnUrl || '';
   syncOverviewAssessor(req, returnUrl);
-  res.redirect(returnUrl || '/projects/back-office/manage/GW2/v5/gateway-2');
+  req.session.save(() => res.redirect(returnUrl || '/projects/back-office/manage/GW2/v5/gateway-2'));
 });
 
 router.get('/gateway-2-alt', (req, res) => {
-  let notificationMessage = req.session.notificationMessage || req.session.gw2v6NotificationMessage || '';
+  let notificationMessage = req.session.gw2v6NotificationMessage || req.session.notificationMessage || '';
   if (req.query.issueReportSubmitted === '1') notificationMessage = ISSUE_REPORT_SUCCESS_MESSAGE;
   delete req.session.notificationMessage;
   delete req.session.gw2v6NotificationMessage;
@@ -1411,7 +1413,7 @@ router.get('/gateway-2-alt', (req, res) => {
 });
 
 router.get('/gateway-2', (req, res) => {
-  let notificationMessage = req.session.notificationMessage || req.session.gw2v6NotificationMessage || '';
+  let notificationMessage = req.session.gw2v6NotificationMessage || req.session.notificationMessage || '';
   if (req.query.issueReportSubmitted === '1') {
     notificationMessage = ISSUE_REPORT_SUCCESS_MESSAGE;
   }
@@ -1787,7 +1789,7 @@ router.post('/upload/v3/check-answers', (req, res) => {
     const newDocumentId = replaceV3UploadedDocumentFile(req, replacementDocumentId, selectedType);
     delete req.session[GW2_V3_REPLACE_DOCUMENT_ID_KEY];
     const lpaName = req.session.lpas && req.session.lpas.length ? req.session.lpas[0] : (req.session.lpaName || 'the relevant LPA');
-    req.session.gateway2DocumentsNotificationMessage = `Document added to GW2 submission for ${lpaName}.`;
+    req.session.gateway2DocumentsNotificationMessage = `Document added to GW2 submission for ${lpaName}`;
 
     if (req.session.data) {
       delete req.session.data.fileData;
@@ -1804,7 +1806,7 @@ router.post('/upload/v3/check-answers', (req, res) => {
   const uploadedDocuments = getUploadedDocumentsFromFileData(req);
   mergeV3UploadedDocuments(req, selectedType);
   const safeCount = uploadedDocuments.length;
-  req.session.gateway2DocumentsNotificationMessage = `${safeCount} document${safeCount === 1 ? '' : 's'} uploaded`;
+  req.session.gateway2DocumentsNotificationMessage = `${safeCount} document${safeCount === 1 ? '' : 's'} added to this plan`;
 
   if (req.session.data) {
     delete req.session.data.fileData;
@@ -1880,7 +1882,7 @@ router.post('/upload/v3/document/:documentId/remove-confirm', (req, res) => {
       .consultation.concat(getV3UploadedDocumentsByCategory(req).procedural, getV3UploadedDocumentsByCategory(req).planContent, getV3UploadedDocumentsByCategory(req).planEvidence)
       .find((document) => getV3UploadedDocumentId(document) === req.params.documentId);
     removeV3UploadedDocumentById(req, req.params.documentId);
-    req.session.gateway2DocumentsNotificationMessage = `${uploadedDocument.originalname} removed`;
+    req.session.gateway2DocumentsNotificationMessage = `${uploadedDocument.originalname} removed from this plan.`;
 
     return req.session.save(() => {
       res.redirect(uploadedDocument && uploadedDocument.documentType

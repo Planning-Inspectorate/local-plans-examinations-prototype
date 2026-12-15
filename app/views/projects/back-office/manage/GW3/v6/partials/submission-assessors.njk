@@ -1,0 +1,36 @@
+{% if submissionAssessors.length %}
+  <h4 class="govuk-heading-s">Assessor{{ 's' if submissionAssessors.length > 1 else '' }}</h4>
+  {% for assessor in submissionAssessors %}
+    <dl class="govuk-summary-list govuk-summary-list-timetable">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Assessor{{ ' ' ~ loop.index if submissionAssessors.length > 1 else '' }}</dt>
+        <dd class="govuk-summary-list__value">{{ assessor.assessorName }}</dd>
+        <dd class="govuk-summary-list__actions">
+          <a class="govuk-link" href="/projects/back-office/manage/GW3/v6/remove-assessor?submissionVersion={{ submissionNumber }}&edit={{ loop.index0 }}&returnUrl=/projects/back-office/manage/GW3/v6/gateway-3">Remove<span class="govuk-visually-hidden"> {{ assessor.assessorName }}</span></a>
+        </dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Appointed</dt>
+        <dd class="govuk-summary-list__value">{{ assessor.dateAppointedDisplay }}</dd>
+        <dd class="govuk-summary-list__actions"></dd>
+      </div>
+    </dl>
+  {% endfor %}
+{% else %}
+  <h4 class="govuk-heading-s">Assessor </h4>
+  <dl class="govuk-summary-list govuk-summary-list-timetable">
+    <div class="govuk-summary-list__row">
+      <dt class="govuk-summary-list__key">Assessor</dt>
+      <dd class="govuk-summary-list__value">Not provided</dd>
+      <dd class="govuk-summary-list__actions"></dd>
+    </div>
+    <div class="govuk-summary-list__row">
+      <dt class="govuk-summary-list__key">Appointed</dt>
+      <dd class="govuk-summary-list__value">Not provided</dd>
+      <dd class="govuk-summary-list__actions"></dd>
+    </div>
+  </dl>
+{% endif %}
+<p class="govuk-body">
+  <a class="govuk-link" href="/projects/back-office/manage/GW3/v6/additional-contact?submissionVersion={{ submissionNumber }}">Add assessor<span class="govuk-visually-hidden"> for Submission {{ submissionNumber }}</span></a>
+</p>

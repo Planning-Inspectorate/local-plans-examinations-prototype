@@ -44,6 +44,13 @@ test('assessor name validation uses the GW2 wording without creating an assessor
   assert.equal(session.gw3v5AssessorContacts, undefined);
 });
 
+test('assessor section heading is singular for zero or one assessor and plural for multiple', () => {
+  const templatePath = path.resolve(__dirname, '../app/views/projects/back-office/manage/GW3/v5/gateway-3.html');
+  const overviewTemplate = fs.readFileSync(templatePath, 'utf8');
+
+  assert.match(overviewTemplate, /<h3 class="govuk-heading-l" id="assessors">Assessor\{\{ 's' if assessorContacts and assessorContacts\.length > 1 else '' \}\}<\/h3>/);
+});
+
 test('assessors can be appointed, changed before notification, and removed independently of GW2', () => {
   const gw2Contacts = [{ fullName: 'GW2 assessor' }];
   const session = { data: {}, gw2v6AssessorContacts: gw2Contacts };

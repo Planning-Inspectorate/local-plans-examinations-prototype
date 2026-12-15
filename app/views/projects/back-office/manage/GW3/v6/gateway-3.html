@@ -1,0 +1,203 @@
+{% extends "layouts/back-office.html" %}
+
+{% block pageTitle %}
+Gateway 3 overview {{ serviceName }}
+{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+  text: "Back",
+  href: "javascript:window.history.back()"
+}) }}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    {% if notificationMessage %}
+    <div class="govuk-notification-banner govuk-notification-banner--success" role="region" aria-labelledby="gw3-notification-banner-title" data-module="govuk-notification-banner">
+      <div class="govuk-notification-banner__header">
+        <h2 class="govuk-notification-banner__title" id="gw3-notification-banner-title">Success</h2>
+      </div>
+      <div class="govuk-notification-banner__content">
+        {% for line in notificationMessageLines %}
+          {% if loop.first %}
+            <p class="govuk-notification-banner__heading">{{ line }}</p>
+          {% else %}
+            <p class="govuk-body">{{ line }}</p>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% include "includes/back-office/plan-header.njk" %}
+    {% set currentSection = "GW3" %}
+    {% include "includes/back-office/secondary-nav.njk" %}
+
+    <h2 class="govuk-heading-l">Gateway 3</h2>
+    <h3 class="govuk-heading-m">Gateway-level information</h3>
+    <dl class="govuk-summary-list govuk-summary-list-timetable">
+       <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Programme officer</dt>
+        <dd class="govuk-summary-list__value">
+          {% if gateway3PoContact.firstName or gateway3PoContact.lastName %}
+            {{ gateway3PoContact.firstName }} {{ gateway3PoContact.lastName }}<br>
+            {% if gateway3PoContact.email %}{{ gateway3PoContact.email }}<br>{% endif %}
+            {% if gateway3PoContact.phone %}{{ gateway3PoContact.phone }}{% endif %}
+          {% else %}
+            Not provided
+          {% endif %}
+        </dd>
+        <dd class="govuk-summary-list__actions">
+          <a class="govuk-link" href="/projects/back-office/manage/GW3/v6/gateway-3-po-details?returnUrl=/projects/back-office/manage/GW3/v6/gateway-3">{{ 'Change' if gateway3PoContact.firstName or gateway3PoContact.lastName else 'Add' }}<span class="govuk-visually-hidden"> {{ 'Change' if gateway3PoContact.firstName or gateway3PoContact.lastName else 'Add' }} Gateway 3 programme officer details</span></a>
+        </dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Examination website</dt>
+        <dd class="govuk-summary-list__value">
+          {% if examinationWebsite and examinationWebsite != 'Not provided' %}
+            <a class="govuk-link" href="{{ examinationWebsiteHref }}" target="_blank" rel="noopener noreferrer">{{ examinationWebsite }}<span class="govuk-visually-hidden"> (opens in a new tab)</span></a>
+          {% else %}
+            Not provided
+          {% endif %}
+        </dd>
+        <dd class="govuk-summary-list__actions">
+          <a class="govuk-link" href="/projects/back-office/manage/GW3/v6/examination-website?returnUrl=/projects/back-office/manage/GW3/v6/gateway-3">Change<span class="govuk-visually-hidden"> examination website</span></a>
+        </dd>
+      </div>
+</dl>
+
+
+<h3 class="govuk-heading-m">Submission 1</h3>
+<h4 class="govuk-heading-s">Submission details</h4>
+{% set submissionNumber = 1 %}
+{% set submissionExpectedDate = submission1ExpectedDate %}
+{% set submissionReceivedDate = submission1ReceivedDate %}
+{% set submissionDocumentsDisplay = 'Not provided' if gateway3OverviewState == 'initial' else submission1DocumentsCount ~ ' documents' %}
+{% set submissionDocumentsAction = 'View' if gateway3OverviewState != 'initial' else '' %}
+{% set submissionDocumentsHref = '/projects/back-office/manage/GW3/v6/gateway-3-submission-1-documents' %}
+{% set submissionAssessors = submission1Assessors %}
+{% include "projects/back-office/manage/GW3/v6/partials/submission-metadata.njk" %}
+{% include "projects/back-office/manage/GW3/v6/partials/submission-assessors.njk" %}
+{% if submission1DocumentsCount > 0 or submission1DecisionIssued %}
+  {% if submission1DocumentsCount > 0 %}
+    <h4 class="govuk-heading-s">Outcome and report</h4>
+  {% endif %}
+  <dl class="govuk-summary-list govuk-summary-list-timetable">
+    {% if submission1DocumentsCount > 0 %}
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Outcome</dt>
+        <dd class="govuk-summary-list__value">{{ submission1DecisionDisplay if submission1DecisionIssued else 'Not provided' }}</dd>
+        <dd class="govuk-summary-list__actions">
+          {% if not submission1DecisionIssued and gateway3OverviewState != 'initial' %}
+            <a class="govuk-link" href="/projects/back-office/manage/GW3/v6/gateway-3-decision.html?submissionVersion=1&returnUrl=/projects/back-office/manage/GW3/v6/gateway-3">Add<span class="govuk-visually-hidden"> submission 1 decision</span></a>
+          {% endif %}
+        </dd>
+      </div>
+    {% endif %}
+    {% if submission1DecisionIssued %}
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Report</dt>
+        <dd class="govuk-summary-list__value">{% if submission1ReportStoredFilename %}<a class="govuk-link" href="{{ submission1ReportHref }}">{{ 'View submission 1 report' if isResubmissionRequired else 'View report' }}</a>{% else %}Not provided{% endif %}</dd>
+        <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/projects/back-office/manage/GW3/v6/gateway-3-report/manage?submissionVersion=1">Manage<span class="govuk-visually-hidden"> submission 1 report</span></a></dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">{{ 'Issued on' if (submission1Decision | lower) == 'ready' else 'Issued' }}</dt>
+        <dd class="govuk-summary-list__value">{{ submission1DecisionDate }}</dd>
+        <dd class="govuk-summary-list__actions"></dd>
+      </div>
+    {% endif %}
+  </dl>
+{% endif %}
+
+    {% if isResubmissionRequired %}
+    <h3 class="govuk-heading-m">Submission 2</h3>
+    {% set submissionNumber = 2 %}
+    {% set submissionExpectedDate = submission2ExpectedDate %}
+    {% set submissionReceivedDate = submission2ReceivedDate %}
+    {% set submissionDocumentsDisplay = 'Not provided' if isResubmissionNoDocs else submission2DocumentsCount ~ ' documents' %}
+    {% set submissionDocumentsAction = 'View' if not isResubmissionNoDocs else '' %}
+    {% set submissionDocumentsHref = '/projects/back-office/manage/GW3/v6/gateway-3-submission-2-documents' %}
+    {% set submissionAssessors = submission2Assessors %}
+    {% include "projects/back-office/manage/GW3/v6/partials/submission-metadata.njk" %}
+    {% include "projects/back-office/manage/GW3/v6/partials/submission-assessors.njk" %}
+    {% if submission2DocumentsCount > 0 or submission2DecisionIssued %}
+      <dl class="govuk-summary-list govuk-summary-list-timetable">
+        {% if submission2DocumentsCount > 0 %}
+          <div class="govuk-summary-list__row">
+            <dt class="govuk-summary-list__key">Outcome</dt>
+            <dd class="govuk-summary-list__value">{{ submission2DecisionDisplay if submission2DecisionIssued else 'Not provided' }}</dd>
+            <dd class="govuk-summary-list__actions">
+              {% if not submission2DecisionIssued and not isResubmissionNoDocs %}
+                <a class="govuk-link" href="/projects/back-office/manage/GW3/v6/gateway-3-decision.html?submissionVersion=2&returnUrl=/projects/back-office/manage/GW3/v6/gateway-3">Add<span class="govuk-visually-hidden"> submission 2 decision</span></a>
+              {% endif %}
+            </dd>
+          </div>
+        {% endif %}
+        {% if submission2DecisionIssued %}
+          <div class="govuk-summary-list__row">
+            <dt class="govuk-summary-list__key">Report</dt>
+            <dd class="govuk-summary-list__value">{% if submission2ReportStoredFilename %}<a class="govuk-link" href="{{ submission2ReportHref }}">View submission 2 report</a>{% else %}Not provided{% endif %}</dd>
+            <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/projects/back-office/manage/GW3/v6/gateway-3-report/manage?submissionVersion=2">Manage<span class="govuk-visually-hidden"> submission 2 report</span></a></dd>
+          </div>
+          <div class="govuk-summary-list__row">
+            <dt class="govuk-summary-list__key">Issued on</dt>
+            <dd class="govuk-summary-list__value">{{ submission2DecisionDate }}</dd>
+            <dd class="govuk-summary-list__actions"></dd>
+          </div>
+        {% endif %}
+      </dl>
+    {% endif %}
+    {% endif %}
+
+    {% if isSubmission3Required %}
+    <h3 class="govuk-heading-m">Submission 3</h3>
+    {% set submissionNumber = 3 %}
+    {% set submissionExpectedDate = submission3ExpectedDate %}
+    {% set submissionReceivedDate = submission3ReceivedDate %}
+    {% set submissionDocumentsDisplay = submission3DocumentsCount ~ ' documents' %}
+    {% set submissionDocumentsAction = 'View' if submission3DecisionIssued else 'Review' %}
+    {% set submissionDocumentsHref = '/projects/back-office/manage/GW3/v6/gateway-3-submission-3-documents' %}
+    {% set submissionAssessors = submission3Assessors %}
+    {% include "projects/back-office/manage/GW3/v6/partials/submission-metadata.njk" %}
+    {% include "projects/back-office/manage/GW3/v6/partials/submission-assessors.njk" %}
+    <dl class="govuk-summary-list govuk-summary-list-timetable">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Outcome</dt>
+        <dd class="govuk-summary-list__value">{{ submission3DecisionDisplay if submission3DecisionIssued else 'Not provided' }}</dd>
+        <dd class="govuk-summary-list__actions">
+          {% if not submission3DecisionIssued %}
+            <a class="govuk-link" href="/projects/back-office/manage/GW3/v6/gateway-3-decision.html?submissionVersion=3&returnUrl=/projects/back-office/manage/GW3/v6/gateway-3">Add<span class="govuk-visually-hidden"> submission 3 decision</span></a>
+          {% endif %}
+        </dd>
+      </div>
+      {% if submission3DecisionIssued %}
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Report</dt>
+          <dd class="govuk-summary-list__value">{% if submission3ReportStoredFilename %}<a class="govuk-link" href="{{ submission3ReportHref }}">View submission 3 report</a>{% else %}Not provided{% endif %}</dd>
+          <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/projects/back-office/manage/GW3/v6/gateway-3-report/manage?submissionVersion=3">Manage<span class="govuk-visually-hidden"> submission 3 report</span></a></dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Issued</dt>
+          <dd class="govuk-summary-list__value">{{ submission3DecisionDate }}</dd>
+          <dd class="govuk-summary-list__actions"></dd>
+        </div>
+      {% endif %}
+    </dl>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
+{% block footer %}
+  {% set footerLinks = [
+    { href: '/projects/back-office/manage/GW3/v6/set-status?state=initial&returnUrl=/projects/back-office/manage/GW3/v6/gateway-3', text: 'GW3 pending' },
+    { href: '/projects/back-office/manage/GW3/v6/set-status?state=submitted&returnUrl=/projects/back-office/manage/GW3/v6/gateway-3', text: 'GW3 received' },
+    { href: '/projects/back-office/manage/GW3/v6/set-status?state=resubmission-no-docs&returnUrl=/projects/back-office/manage/GW3/v6/gateway-3', text: 'GW3 resubmission' },
+    { href: '/projects/back-office/manage/GW3/v6/set-status?state=resubmission&returnUrl=/projects/back-office/manage/GW3/v6/gateway-3', text: 'GW3 resubmitted' },
+    { href: '/projects/back-office/manage/GW3/v6/set-status?state=ready&returnUrl=/projects/back-office/manage/GW3/v6/gateway-3', text: 'Submission 1 Ready' },
+    { href: '/projects/back-office/manage/GW3/v6/set-status?state=pass&returnUrl=/projects/back-office/manage/GW3/v6/gateway-3', text: 'Submission 2 Ready' }
+  ] %}
+  {% include "includes/footer.njk" %}
+{% endblock %}

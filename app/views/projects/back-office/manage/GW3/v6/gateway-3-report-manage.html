@@ -1,0 +1,56 @@
+{% extends "layouts/back-office.html" %}
+
+{% block pageTitle %}Manage Gateway 3 report - {{ serviceName }}{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: "/projects/back-office/manage/GW3/v6/gateway-3"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <style>
+    .app-document-management-table .app-document-actions { text-align: right; }
+  </style>
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      {% if notificationMessage %}
+        {{ govukNotificationBanner({
+          type: "success",
+          text: notificationMessage
+        }) }}
+      {% endif %}
+      <span class="govuk-caption-l">{{ caseRef or 'PLAN-000001' }} - Gateway 3, submission {{ submissionVersion }}</span>
+      <h1 class="govuk-heading-l">Manage report</h1>
+        <p class="govuk-body">
+      <a class="govuk-button govuk-button--secondary" href="{{ addUrl }}">Add document</a>
+    </p>
+      {% if issuedDecision.reportStoredFilename %}
+      <table class="govuk-table app-document-management-table">
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            <th scope="col" class="govuk-table__header">Report</th>
+            <th scope="col" class="govuk-table__header">Issued</th>
+            <th scope="col" class="govuk-table__header app-document-actions"><span class="govuk-visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          <tr class="govuk-table__row">
+            <td class="govuk-table__cell"><a class="govuk-link" href="{{ issuedDecision.reportHref }}">{{ issuedDecision.reportFilename }}</a></td>
+            <td class="govuk-table__cell">{{ issuedDecision.date }}</td>
+            <td class="govuk-table__cell app-document-actions"><a class="govuk-link" href="/projects/back-office/manage/GW3/v6/gateway-3-report/remove-confirm?submissionVersion={{ submissionVersion }}&filename={{ issuedDecision.reportStoredFilename }}">Delete<span class="govuk-visually-hidden"> submission {{ submissionVersion }} report</span></a></td>
+          </tr>
+        </tbody>
+      </table>
+      {% else %}
+        <p class="govuk-body">No report has been added.</p>
+        
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
+
+{% block footer %}
+  {% include "includes/footer.njk" %}
+{% endblock %}

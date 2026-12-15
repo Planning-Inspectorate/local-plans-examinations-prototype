@@ -166,6 +166,105 @@ test('adding documents from agenda management shows an upload confirmation there
   assert.equal(session.gateway2DocumentsNotificationMessage, undefined);
 });
 
+test('adding documents from document management reports singular and plural counts', () => {
+  const getSuccessMessage = files => {
+    const session = {
+      data: { fileData: files },
+      gw2v5UploadV3DocumentType: 'procedural',
+      gw2v5UploadV3DocumentKey: 'gateway-2-covering-letter',
+      save(callback) { callback(); }
+    };
+
+    routeModule.exports.handle({
+      method: 'POST',
+      url: '/upload/v3/check-answers',
+      body: {},
+      session
+    }, {
+      locals: {},
+      redirect(url) {
+        assert.equal(url, '/projects/back-office/manage/GW2/v5/document-type/gateway-2-covering-letter');
+      }
+    }, error => {
+      if (error) throw error;
+      assert.fail('Expected the document upload route to handle the request');
+    });
+
+    let notificationMessage;
+    routeModule.exports.handle({
+      method: 'GET',
+      url: '/document-type/gateway-2-covering-letter',
+      query: {},
+      session
+    }, {
+      locals: {},
+      render(view, values) {
+        assert.equal(view, 'projects/back-office/manage/GW2/v5/document-management');
+        notificationMessage = values.notificationMessage;
+      }
+    }, error => {
+      if (error) throw error;
+      assert.fail('Expected the document management route to handle the request');
+    });
+
+    return notificationMessage;
+  };
+
+  assert.equal(getSuccessMessage([{ id: 'cover-letter.pdf', name: 'Cover letter.pdf' }]), '1 document added to this plan');
+  assert.equal(getSuccessMessage([
+    { id: 'cover-letter.pdf', name: 'Cover letter.pdf' },
+    { id: 'policy-map.pdf', name: 'Policy map.pdf' }
+  ]), '2 documents added to this plan');
+});
+
+test('removing a document from document management shows a removal confirmation', () => {
+  const session = {
+    data: {},
+    gw2v5UploadV3Documents: {
+      procedural: [{
+        filename: 'cover-letter.pdf',
+        originalname: 'Cover letter.pdf',
+        documentType: 'gateway-2-covering-letter'
+      }]
+    },
+    save(callback) { callback(); }
+  };
+
+  let redirect;
+  routeModule.exports.handle({
+    method: 'POST',
+    url: '/upload/v3/document/v3-upload-cover-letter.pdf/remove-confirm',
+    body: { action: 'remove' },
+    session
+  }, {
+    locals: {},
+    redirect(url) { redirect = url; }
+  }, error => {
+    if (error) throw error;
+    assert.fail('Expected the document removal route to handle the request');
+  });
+  assert.equal(redirect, '/projects/back-office/manage/GW2/v5/document-type/gateway-2-covering-letter');
+
+  let notificationMessage;
+  routeModule.exports.handle({
+    method: 'GET',
+    url: '/document-type/gateway-2-covering-letter',
+    query: {},
+    session
+  }, {
+    locals: {},
+    render(view, values) {
+      assert.equal(view, 'projects/back-office/manage/GW2/v5/document-management');
+      notificationMessage = values.notificationMessage;
+    }
+  }, error => {
+    if (error) throw error;
+    assert.fail('Expected the document management route to handle the request');
+  });
+
+  assert.equal(notificationMessage, 'Document removed from this plan');
+});
+
 test('deleting a report confirms its name once and cancelling leaves it intact', () => {
   const session = {
     data: {},

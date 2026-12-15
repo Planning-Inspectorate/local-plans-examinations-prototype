@@ -47,7 +47,12 @@ for (const [url, view] of [
 }
 
 test('GW2 assessor journey returns to overview and keeps its legacy name in sync', () => {
-  const session = { data: {}, gw2v6AssessorContacts: [{ fullName: 'First' }] };
+  const session = {
+    data: {},
+    gw2v6AssessorContacts: [{ fullName: 'First' }],
+    notificationMessage: 'An older message',
+    save(callback) { callback(); }
+  };
   const returnUrl = '/projects/back-office/manage/overview/v2/index';
   let result;
   const request = (method, url, body = {}, query = {}) => {
@@ -67,9 +72,41 @@ test('GW2 assessor journey returns to overview and keeps its legacy name in sync
   assert.equal(request('POST', '/additional-contact', { fullName: 'Second', returnUrl }).location,
     `/projects/back-office/manage/GW2/v5/assessor-notification?returnUrl=${encodeURIComponent(returnUrl)}`);
   assert.equal(request('POST', '/assessor-notification', { returnUrl }).location, returnUrl);
+  assert.equal(session.gw2v6NotificationMessage, 'Second appointed as a GW2 assessor.');
+  assert.equal(request('GET', '/gateway-2').values.notificationMessage, 'Second appointed as a GW2 assessor.');
+  session.notificationMessage = 'An older message';
   assert.equal(request('POST', '/additional-contact', { fullName: 'Updated', editIndex: '0', returnUrl }).location, returnUrl);
   assert.equal(session.gateway2AssessorName, 'Updated');
   assert.equal(request('POST', '/remove-assessor', { editIndex: '0', returnUrl }).location, returnUrl);
+  assert.equal(session.gw2v6NotificationMessage, 'Updated removed as a GW2 assessor');
+  assert.equal(request('GET', '/gateway-2').values.notificationMessage, 'Updated removed as a GW2 assessor');
   assert.equal(session.gateway2AssessorName, 'Second');
 });
 
+test('assessor appointment message appears after returning to the GW2 overview', () => {
+  const session = {
+    data: {},
+    gw2v6AssessorContacts: [],
+    notificationMessage: 'An older message',
+    save(callback) { callback(); }
+  };
+  const request = (method, url, body = {}) => {
+    let result;
+    routeModule.exports.handle({ method, url, body, query: {}, session }, {
+      locals: {},
+      render(view, values) { result = { view, values }; },
+      redirect(location) { result = { location }; }
+    }, error => {
+      if (error) throw error;
+      assert.fail(`Expected ${method} ${url} to be handled`);
+    });
+    return result;
+  };
+
+  assert.equal(request('POST', '/additional-contact', { fullName: 'Alex Morgan' }).location,
+    '/projects/back-office/manage/GW2/v5/assessor-notification');
+  assert.equal(request('POST', '/assessor-notification').location,
+    '/projects/back-office/manage/GW2/v5/gateway-2');
+  assert.equal(request('GET', '/gateway-2').values.notificationMessage,
+    'Alex Morgan appointed as a GW2 assessor.');
+});

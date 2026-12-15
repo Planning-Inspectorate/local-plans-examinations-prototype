@@ -1,0 +1,23 @@
+<dl class="govuk-summary-list govuk-summary-list-timetable">
+  <div class="govuk-summary-list__row">
+    <dt class="govuk-summary-list__key">Submission expected</dt>
+    <dd class="govuk-summary-list__value">{{ submissionExpectedDate }}</dd>
+    <dd class="govuk-summary-list__actions">
+      <a class="govuk-link" href="/projects/back-office/manage/GW3/v6/gateway-3-date/estimated?submissionVersion={{ submissionNumber }}&returnUrl=/projects/back-office/manage/GW3/v6/gateway-3">{{ 'Change' if submissionExpectedDate != 'Not provided' else 'Add' }}<span class="govuk-visually-hidden"> expected date for Submission {{ submissionNumber }}</span></a>
+    </dd>
+  </div>
+  <div class="govuk-summary-list__row">
+    <dt class="govuk-summary-list__key">Submission received</dt>
+    <dd class="govuk-summary-list__value">{{ submissionReceivedDate }}</dd>
+    <dd class="govuk-summary-list__actions"></dd>
+  </div>
+  <div class="govuk-summary-list__row">
+    <dt class="govuk-summary-list__key">Documents</dt>
+    <dd class="govuk-summary-list__value">{{ submissionDocumentsDisplay }}</dd>
+    <dd class="govuk-summary-list__actions">
+      {% if submissionDocumentsAction %}
+        <a class="govuk-link" href="{{ submissionDocumentsHref }}">{{ submissionDocumentsAction }}</a>
+      {% endif %}
+    </dd>
+  </div>
+</dl>
