@@ -24,14 +24,67 @@
 
     <h1 class="govuk-heading-l">{{ title }}</h1>
 
-    {# ===================== VERSION 3 ===================== #}
+    {# v4 notes #}
+
+    {% set v4NotesHtml %}
+    <h3 class="govuk-heading-s">Prototype states</h3>
+      <ul class="govuk-list govuk-list--bullet">
+        <li><a class="govuk-link" href="/projects/front-office/plan-details/v4/plan-details?status=ready">GW2 ready to start</a></li>
+        <li><a class="govuk-link" href="/projects/front-office/plan-details/v4/plan-details?status=ready&stage=gateway-3">GW3 ready to start</a></li>
+        <li><a class="govuk-link" href="/projects/front-office/plan-details/v4/plan-details?status=action-needed&stage=gateway-3">GW3 action needed</a></li>
+        <li><a class="govuk-link" href="/projects/front-office/plan-details/v4/plan-details?status=ready&stage=examination">Examination ready to start</a></li>
+    </ul>
+
+      <h3 class="govuk-heading-s">End-to-end content review changes</h3>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>"Back to my plans" changed to "Back"</li>
+        <li>"Joint planning authorities" changed to "Planning authorities"</li>
+      </ul>
+
+    {% endset %}
+
+    <h2 class="govuk-heading-m">
+      Version 4 - December 2026
+      {{ govukTag({
+        classes: 'govuk-tag--yellow govuk-!-margin-left-2',
+        text: 'Ready for research'
+      }) }}
+    </h2>
+
+    <p class="govuk-body">
+      Designed to give LPAs a clear understanding of the current stage of a plan, its status, and what comes next.
+    </p>
+
+    <p class="govuk-body">
+      Page states:
+    </p>
+
+    <ul class="govuk-list govuk-list--bullet">
+      <li><a class="govuk-link" href="/projects/front-office/plan-details/v4/plan-details?status=paused&stage=examination">Plan paused</a></li>
+      <li><a class="govuk-link" href="/projects/front-office/plan-details/v4/plan-details?status=withdrawn&stage=gateway-3">Plan withdrawn</a></li>
+      <li><a class="govuk-link" href="/projects/front-office/plan-details/v4/plan-details?status=completed&stage=examination">Report issued</a></li>
+      <li><a class="govuk-link" href="/projects/front-office/plan-details/v4/plan-details?status=adopted&stage=examination">Plan adopted</a></li>
+    </ul>
+
+    {{ govukButton({
+      text: "View prototype",
+      href: '/projects/front-office/plan-details/v4/plan-details?stage=gateway-2&status=ready',
+      isStartButton: true
+    }) }}
+
+    {{ govukDetails({
+      summaryText: "Version 4 notes",
+      html: v4NotesHtml
+    }) }}
+
+    <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
+
+    {# v3 main content #}
 
     {% set v3NotesHtml %}
     <h3 class="govuk-heading-s">Prototype states</h3>
       <ul class="govuk-list govuk-list--bullet">
         <li><a class="govuk-link" href="/projects/front-office/plan-details/v3/plan-details?status=ready">GW2 ready to start</a></li>
-        <!--<li><a class="govuk-link" href="/projects/front-office/plan-details/v3/plan-details?status=validated&stage=gateway-2">GW2 workshop scheduled</a></li>
-        <li><a class="govuk-link" href="/projects/front-office/plan-details/v3/plan-details?status=workshop-docs-added&stage=gateway-2">GW2 workshop documents added</a></li>-->
         <li><a class="govuk-link" href="/projects/front-office/plan-details/v3/plan-details?status=ready&stage=gateway-3">GW3 ready to start</a></li>
         <li><a class="govuk-link" href="/projects/front-office/plan-details/v3/plan-details?status=action-needed&stage=gateway-3">GW3 action needed</a></li>
         <li><a class="govuk-link" href="/projects/front-office/plan-details/v3/plan-details?status=ready&stage=examination">Examination ready to start</a></li>
@@ -48,47 +101,37 @@
 
     {% endset %}
 
-    <h2 class="govuk-heading-m">
-      Version 3 - August 2026
-      {{ govukTag({
-        classes: 'govuk-tag--yellow govuk-!-margin-left-2',
-        text: 'Ready for research'
+    {% set v3HTML %}
+
+      <p class="govuk-body">
+        Designed to give LPAs a clear understanding of the current stage of a plan, its status, and what comes next.
+      </p>
+
+      <p class="govuk-body">
+        V3 includes the following states:
+      </p>
+
+      <ul class="govuk-list govuk-list--bullet">
+        <li><a class="govuk-link" href="/projects/front-office/plan-details/v3/plan-details?status=paused&stage=examination">Plan paused</a></li>
+        <li><a class="govuk-link" href="/projects/front-office/plan-details/v3/plan-details?status=withdrawn&stage=gateway-3">Plan withdrawn</a></li>
+        <li><a class="govuk-link" href="/projects/front-office/plan-details/v3/plan-details?status=completed&stage=examination">Report issued</a></li>
+        <li><a class="govuk-link" href="/projects/front-office/plan-details/v3/plan-details?status=adopted&stage=examination">Plan adopted</a></li>
+      </ul>
+
+      {{ govukButton({
+        text: "View prototype",
+        href: '/projects/front-office/plan-details/v3/plan-details?status=ready',
+        isStartButton: true
       }) }}
-      {{ govukTag({
-        classes: 'govuk-tag--grey govuk-!-margin-left-2',
-        text: 'MVP'
+
+      {{ govukDetails({
+        summaryText: "Version 3 notes",
+        html: v3NotesHtml
       }) }}
-    </h2>
 
-    <p class="govuk-body">
-      Designed to give LPAs a clear understanding of the current stage of a plan, its status, and what comes next.
-    </p>
+    {% endset %}
 
-    <p class="govuk-body">
-      V3 includes the following states:
-    </p>
-
-    <ul class="govuk-list govuk-list--bullet">
-      <li><a class="govuk-link" href="/projects/front-office/plan-details/v3/plan-details?status=paused&stage=examination">Plan paused</a></li>
-      <li><a class="govuk-link" href="/projects/front-office/plan-details/v3/plan-details?status=withdrawn&stage=gateway-3">Plan withdrawn</a></li>
-      <li><a class="govuk-link" href="/projects/front-office/plan-details/v3/plan-details?status=completed&stage=examination">Report issued</a></li>
-      <li><a class="govuk-link" href="/projects/front-office/plan-details/v3/plan-details?status=adopted&stage=examination">Plan adopted</a></li>
-    </ul>
-
-    {{ govukButton({
-      text: "View prototype",
-      href: '/projects/front-office/plan-details/v3/plan-details?status=ready',
-      isStartButton: true
-    }) }}
-
-    {{ govukDetails({
-      summaryText: "Version 3 notes",
-      html: v3NotesHtml
-    }) }}
-
-    <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
-
-    {# ===================== VERSION 2 ===================== #}
+    {# v2 main content #}
 
     {% set v2NotesHtml %}
     <h3 class="govuk-heading-s">Prototype states</h3>
@@ -136,7 +179,7 @@
 
     {% endset %}
 
-    {# ===================== VERSION 1 NOTES (DEFINE FIRST) ===================== #}
+    {# v1 notes #}
 
     {% set v1NotesHtml %}
 
@@ -181,7 +224,7 @@
 
     {% endset %}
 
-    {# ===================== VERSION 1 MAIN CONTENT ===================== #}
+    {# v1 main content #}
 
     {% set v1HTML %}
 
@@ -201,6 +244,14 @@
     {{ govukAccordion({
       id: "plan-details-accordion",
       items: [
+        {
+          heading: {
+            html: 'Version 3 - August 2026<strong class="govuk-tag govuk-tag--green govuk-!-margin-left-2">Research complete</strong><strong class="govuk-tag govuk-tag--grey govuk-!-margin-left-2">MVP</strong>'
+          },
+          content: {
+            html: v3HTML
+          }
+        },
         {
           heading: {
             html: 'Version 2 - July 2026<strong class="govuk-tag govuk-tag--green govuk-!-margin-left-2">Research complete</strong>'

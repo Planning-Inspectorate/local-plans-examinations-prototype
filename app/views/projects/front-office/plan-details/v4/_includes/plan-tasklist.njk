@@ -1,0 +1,435 @@
+{#<h2 class="govuk-heading-m">Plan progress</h2> #}
+
+<hr class="govuk-section-break govuk-section-break--m" aria-hidden="true">
+
+{% from "govuk/components/task-list/macro.njk" import govukTaskList %}
+
+{# Gateway 2 is current stage #}
+
+{% if currentStage == 'gateway-2' %}
+
+  {% if planStatus == 'ready' %}
+    {{ govukTaskList({
+      idPrefix: "plan-details",
+      items: [
+        {
+          title: { text: "Gateway 2" },
+          hint: { text: "Submission expected: 25 April 2026" },
+          href: "../../gw2/v4/application-details?error=",
+          status: { tag: { text: "Ready to start", classes: "govuk-tag--green" } }
+        },
+        {
+          title: { text: "Gateway 3" },
+          hint: { html: "Submission expected: 12 June 2026" },
+          status: { text: "Cannot start yet", classes: "govuk-task-list__status--cannot-start-yet" }
+        },
+        {
+          title: { text: "Examination" },
+          hint: { html: "Submission expected: 8 August 2026" },
+          status: { text: "Cannot start yet", classes: "govuk-task-list__status--cannot-start-yet" }
+        }
+      ]
+    }) }}
+
+  {% elif planStatus == 'in-progress' %}
+    {{ govukTaskList({
+      idPrefix: "plan-details",
+      items: [
+        {
+          title: { text: "Gateway 2" },
+          hint: { text: "Submission expected: 25 April 2026" },
+          href: "../../gw2/v4/application-details?error=",
+          status: { tag: { text: "In progress", classes: "govuk-tag--teal" } }
+        },
+        {
+          title: { text: "Gateway 3" },
+          hint: { html: "Submission expected: 12 June 2026" },
+          status: { text: "Cannot start yet", classes: "govuk-task-list__status--cannot-start-yet" }
+        },
+        {
+          title: { text: "Examination" },
+          hint: { html: "Submission expected: 8 August 2026" },
+          status: { text: "Cannot start yet", classes: "govuk-task-list__status--cannot-start-yet" }
+        }
+      ]
+    }) }}
+
+  {% elif planStatus == 'with-pins'%}
+    {{ govukTaskList({
+      idPrefix: "plan-details",
+      items: [
+        {
+          title: { text: "Gateway 2" },
+          hint: { text: "Submitted: 25 April 2026" },
+          href: "../../gw2/v4/application-details-submitted",
+          status: { tag: { text: "Under review", classes: "govuk-tag--yellow" } }
+        },
+        {
+          title: { text: "Gateway 3" },
+          hint: { html: "Submission expected: 12 June 2026" },
+          status: { text: "Cannot start yet", classes: "govuk-task-list__status--cannot-start-yet" }
+        },
+        {
+          title: { text: "Examination" },
+          hint: { html: "Submission expected: 8 August 2026" },
+          status: { text: "Cannot start yet", classes: "govuk-task-list__status--cannot-start-yet" }
+        }
+      ]
+    }) }}
+
+      {% elif planStatus == 'validated' or planStatus == 'workshop-docs-added'%}
+    {{ govukTaskList({
+      idPrefix: "plan-details",
+      items: [
+        {
+          title: { text: "Gateway 2" },
+          hint: { text: "Submitted: 25 April 2026" },
+          href: "../../gw2/v4/application-details-submitted",
+          status: { tag: { text: "Under review", classes: "govuk-tag--yellow" } }
+        },
+        {
+          title: { text: "Gateway 3" },
+          hint: { html: "Submission expected: 12 June 2026" },
+          status: { text: "Cannot start yet", classes: "govuk-task-list__status--cannot-start-yet" }
+        },
+        {
+          title: { text: "Examination" },
+          hint: { html: "Submission expected: 8 August 2026" },
+          status: { text: "Cannot start yet", classes: "govuk-task-list__status--cannot-start-yet" }
+        }
+      ]
+    }) }}
+
+  {% elif planStatus == 'completed' %}
+    {{ govukTaskList({
+      idPrefix: "plan-details",
+      items: [
+        {
+          title: { text: "Gateway 2" },
+          hint: { text: "Completed: 10 June 2026" },
+          href: "../../gw2/v4/application-details-submitted?report=shared",
+          status: { text: "Completed" }
+        },
+        {
+          title: { text: "Gateway 3" },
+          hint: { text: "Submission expected: 12 June 2026" },
+          status: { text: "Cannot start yet", classes: "govuk-task-list__status--cannot-start-yet" }
+        },
+        {
+          title: { text: "Examination" },
+          hint: { text: "Submission expected: 8 August 2026" },
+          status: { text: "Cannot start yet", classes: "govuk-task-list__status--cannot-start-yet" }
+        }
+      ]
+    }) }}
+
+  {% endif %}
+
+
+{# Gateway 3 is current stage #}
+
+{% elif currentStage == 'gateway-3' %}
+
+  {% if planStatus == 'ready' %}
+    {{ govukTaskList({
+      idPrefix: "plan-details",
+      items: [
+        {
+          title: { text: "Gateway 2" },
+          hint: { text: "Completed: 10 June 2026" },
+          href: "../../gw2/v4/application-details-submitted?report=shared",
+          status: { text: "Completed" }
+        },
+        {
+          title: { text: "Gateway 3" },
+          hint: { text: "Submission expected: 12 June 2026" },
+          href: "../../gw3/v2/application-details",
+          status: { tag: { text: "Ready to start", classes: "govuk-tag--green" } }
+        },
+        {
+          title: { text: "Examination" },
+          hint: { text: "Submission expected: 8 August 2026" },
+          status: { text: "Cannot start yet", classes: "govuk-task-list__status--cannot-start-yet" }
+        }
+      ]
+    }) }}
+
+  {% elif planStatus == 'in-progress' %}
+    {{ govukTaskList({
+      idPrefix: "plan-details",
+      items: [
+        {
+          title: { text: "Gateway 2" },
+          hint: { text: "Completed: 10 June 2026" },
+          href: "../../gw2/v4/application-details-submitted?report=shared",
+          status: { text: "Completed" }
+        },
+        {
+          title: { text: "Gateway 3" },
+          hint: { text: "Submission expected: 12 June 2026" },
+          href: "../../gw3/v2/application-details",
+          status: { tag: { text: "In progress", classes: "govuk-tag--teal" } }
+        },
+        {
+          title: { text: "Examination" },
+          hint: { text: "Submission expected: 8 August 2026" },
+          status: { text: "Cannot start yet", classes: "govuk-task-list__status--cannot-start-yet" }
+        }
+      ]
+    }) }}
+
+  {% elif planStatus == 'with-pins' %}
+    {{ govukTaskList({
+      idPrefix: "plan-details",
+      items: [
+        {
+          title: { text: "Gateway 2" },
+          hint: { text: "Completed: 10 June 2026" },
+          href: "../../gw2/v4/application-details-submitted?report=shared",
+          status: { text: "Completed" }
+        },
+        {
+          title: { text: "Gateway 3" },
+          hint: { text: "Submitted: 20 June 2026" },
+          href: "../../gw3/v2/application-details-submitted?report=",
+          status: { tag: { text: "Under review", classes: "govuk-tag--yellow" } }
+        },
+        {
+          title: { text: "Examination" },
+          hint: { text: "Submission expected: 8 August 2026" },
+          status: { text: "Cannot start yet", classes: "govuk-task-list__status--cannot-start-yet" }
+        }
+      ]
+    }) }}
+
+  {% elif planStatus == 'action-needed' %}
+    {{ govukTaskList({
+      idPrefix: "plan-details",
+      items: [
+        {
+          title: { text: "Gateway 2" },
+          hint: { text: "Completed: 10 June 2026" },
+          href: "../../gw2/v4/application-details-submitted?report=shared",
+          status: { text: "Completed" }
+        },
+        {
+          title: { text: "Gateway 3" },
+          hint: { text: "Submitted: 20 June 2026" },
+          href: "../../gw3/v2/resubmission-application-details",
+          status: { tag: { text: "Resubmission required", classes: "govuk-tag--red" } }
+        },
+        {
+          title: { text: "Examination" },
+          hint: { text: "Submission expected: 8 August 2026" },
+          status: { text: "Cannot start yet", classes: "govuk-task-list__status--cannot-start-yet" }
+        }
+      ]
+    }) }}
+
+  {% elif planStatus == 'completed' %}
+    {{ govukTaskList({
+      idPrefix: "plan-details",
+      items: [
+        {
+          title: { text: "Gateway 2" },
+          hint: { text: "Completed: 10 June 2026" },
+          href: "../../gw2/v4/application-details-submitted?report=shared",
+          status: { text: "Completed" }
+        },
+        {
+          title: { text: "Gateway 3" },
+          hint: { text: "Completed: 5 July 2026" },
+          href: "../../gw3/v2/application-details-submitted?report=shared",
+          status: { text: "Completed" }
+        },
+        {
+          title: { text: "Examination" },
+          hint: { text: "Submission expected: 8 August 2026" },
+          status: { text: "Cannot start yet", classes: "govuk-task-list__status--cannot-start-yet" }
+        }
+      ]
+    }) }}
+
+  {% elif planStatus == 'withdrawn' %}
+    {{ govukTaskList({
+      idPrefix: "plan-details",
+      items: [
+        {
+          title: { text: "Gateway 2" },
+          hint: { text: "Completed: 10 June 2026" },
+          href: "../../gw2/v4/application-details-submitted?report=shared",
+          status: { text: "Completed" }
+        },
+        {
+          title: { text: "Gateway 3" },
+          hint: { text: "Withdrawn: 22 September 2026" },
+          href: "../../gw3/v2/application-details-submitted?report=",
+          status: { tag: { text: "Withdrawn", classes: "govuk-tag--grey" } }
+        },
+        {
+          title: { text: "Examination" },
+          status: { text: "Not proceeding", classes: "govuk-task-list__status--cannot-start-yet" }
+        }
+      ]
+    }) }}
+
+  {% endif %}
+
+
+{# Examination is current stage #}
+
+{% elif currentStage == 'examination' %}
+
+  {% if planStatus == 'ready' %}
+    {{ govukTaskList({
+      idPrefix: "plan-details",
+      items: [
+        {
+          title: { text: "Gateway 2" },
+          hint: { text: "Completed: 10 June 2026" },
+          href: "../../gw2/v4/application-details-submitted?report=shared",
+          status: { text: "Completed" }
+        },
+        {
+          title: { text: "Gateway 3" },
+          hint: { text: "Completed: 5 July 2026" },
+          href: "../../gw3/v2/application-details-submitted?report=shared",
+          status: { text: "Completed" }
+        },
+        {
+          title: { text: "Examination" },
+          hint: { text: "Submission expected: 8 August 2026" },
+          href: "../../examination/v1/application-details",
+          status: { tag: { text: "Ready to start", classes: "govuk-tag--green" } }
+        }
+      ]
+    }) }}
+
+  {% elif planStatus == 'in-progress' %}
+    {{ govukTaskList({
+      idPrefix: "plan-details",
+      items: [
+        {
+          title: { text: "Gateway 2" },
+          hint: { text: "Completed: 10 June 2026" },
+          href: "../../gw2/v4/application-details-submitted?report=shared",
+          status: { text: "Completed" }
+        },
+        {
+          title: { text: "Gateway 3" },
+          hint: { text: "Completed: 5 July 2026" },
+          href: "../../gw3/v2/application-details-submitted?report=shared",
+          status: { text: "Completed" }
+        },
+        {
+          title: { text: "Examination" },
+          hint: { text: "Submission expected: 8 August 2026" },
+          href: "../../examination/v1/application-details",
+          status: { tag: { text: "In progress", classes: "govuk-tag--teal" } }
+        }
+      ]
+    }) }}
+
+  {% elif planStatus == 'with-pins' %}
+    {{ govukTaskList({
+      idPrefix: "plan-details",
+      items: [
+        {
+          title: { text: "Gateway 2" },
+          hint: { text: "Completed: 10 June 2026" },
+          href: "../../gw2/v4/application-details-submitted?report=shared",
+          status: { text: "Completed" }
+        },
+        {
+          title: { text: "Gateway 3" },
+          hint: { text: "Completed: 5 July 2026" },
+          href: "../../gw3/v2/application-details-submitted?report=shared",
+          status: { text: "Completed" }
+        },
+        {
+          title: { text: "Examination" },
+          hint: { text: "Submitted: 8 August 2026" },
+          href: "../../examination/v1/application-details-submitted",
+          status: { tag: { text: "Submitted", classes: "govuk-tag--yellow" } }
+        }
+      ]
+    }) }}
+
+    {% elif planStatus == 'completed' %}
+    {{ govukTaskList({
+      idPrefix: "plan-details",
+      items: [
+        {
+          title: { text: "Gateway 2" },
+          hint: { text: "Completed: 10 June 2026" },
+          href: "../../gw2/v4/application-details-submitted?report=shared",
+          status: { text: "Completed" }
+        },
+        {
+          title: { text: "Gateway 3" },
+          hint: { text: "Completed: 5 July 2026" },
+          href: "../../gw3/v2/application-details-submitted?report=shared",
+          status: { text: "Completed" }
+        },
+        {
+          title: { text: "Examination" },
+          hint: { text: "Report issued: 30 July 2026" },
+          href: "../../examination/v1/application-details-completed",
+          status: { tag: { text: "Report issued", classes: "govuk-tag--blue" } }
+        }
+      ]
+    }) }}
+
+  {% elif planStatus == 'adopted' %}
+    {{ govukTaskList({
+      idPrefix: "plan-details",
+      items: [
+        {
+          title: { text: "Gateway 2" },
+          hint: { text: "Completed: 10 June 2026" },
+          href: "../../gw2/v4/application-details-submitted?report=shared",
+          status: { text: "Completed" }
+        },
+        {
+          title: { text: "Gateway 3" },
+          hint: { text: "Completed: 5 July 2026" },
+          href: "../../gw3/v2/application-details-submitted?report=shared",
+          status: { text: "Completed" }
+        },
+        {
+          title: { text: "Examination" },
+          hint: { text: "Adopted: 15 September 2026" },
+          href: "../../examination/v1/application-details-completed",
+          status: { tag: { text: "Plan adopted", classes: "govuk-tag--purple" } }
+        }
+      ]
+    }) }}
+
+  {% elif planStatus == 'paused' %}
+    {{ govukTaskList({
+      idPrefix: "plan-details",
+      items: [
+        {
+          title: { text: "Gateway 2" },
+          hint: { text: "Completed: 10 June 2026" },
+          href: "../../gw2/v4/application-details-submitted?report=shared",
+          status: { text: "Completed" }
+        },
+        {
+          title: { text: "Gateway 3" },
+          hint: { text: "Completed: 5 July 2026" },
+          href: "../../gw3/v2/application-details-submitted?report=shared",
+          status: { text: "Completed" }
+        },
+        {
+          title: { text: "Examination" },
+          hint: { html: "Paused: 1 September 2026 <br> Due to restart: Not provided" },
+          href: "../../examination/v1/application-details-submitted",
+          status: { tag: { text: "Paused", classes: "govuk-tag--grey" } }
+        }
+      ]
+    }) }}
+
+  {% endif %}
+
+{% endif %}

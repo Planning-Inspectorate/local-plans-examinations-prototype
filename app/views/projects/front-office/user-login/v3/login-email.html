@@ -1,0 +1,28 @@
+{% extends "layouts/front-office-login-v2.html" %}
+{% block pageTitle %}
+  Email address – {{ serviceName }} 
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    {{ govukInput({
+        label: {
+          text: "Email address",
+          isPageHeading: true,
+          classes: "govuk-label--l"
+        },
+        classes: "govuk-input",
+        id: "email",
+        name: "email"      
+      }) }}
+
+      {{ govukButton({
+        text: "Continue",
+        href: "login-otp"
+      }) }}
+
+    </div>
+</div>
+{% endblock %}

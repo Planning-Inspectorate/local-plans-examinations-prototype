@@ -1,0 +1,64 @@
+{% extends "layouts/front-office-v2.html" %}
+
+{% set reportStatus = data['report'] %}
+{% set planStatus = data['status'] or (reportStatus == 'shared' and 'with-pins') or 'ready' %}
+{% set currentStage = data['stage'] or 'gateway-2' %}
+
+{% set prototypeLinks =
+[
+{
+href: 'plan-details?status=ready&stage=gateway-2&report=',
+text: 'GW2 ready to start (default)'
+},
+{
+href: 'plan-details?status=ready&stage=gateway-3&report=',
+text: 'GW3 ready to start'
+},
+{
+href: 'plan-details?status=action-needed&stage=gateway-3&report=',
+text: 'GW3 resubmission required'
+},
+{
+href: 'plan-details?status=ready&stage=examination&report=',
+text: 'Examination ready to start'
+},
+{
+href: 'plan-details?status=completed&stage=examination&report=',
+text: 'Report issued'
+},
+{
+href: 'plan-details?status=adopted&stage=examination&report=',
+text: 'Plan adopted'
+},
+{
+href: 'plan-details?status=paused&stage=examination&report=',
+text: 'Plan paused'
+},
+{
+href: 'plan-details?status=withdrawn&stage=gateway-3&report=',
+text: 'Plan withdrawn'
+}
+]
+%}
+
+{% block pageTitle %}East Borough Local Plan – Local Plans Portal{% endblock %}
+
+{% block beforeContent %}
+{{ govukBackLink({
+text: "Back",
+href: "/projects/front-office/home/v3/homepage"
+}) }}
+{% endblock %}
+
+{% block content %}
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+
+    {% include "./_includes/plan-heading.njk" %}
+    {% include "./_includes/plan-metadata.njk" %}
+    {% include "./_includes/plan-tasklist.njk" %}
+  </div>
+</div>
+{% endblock %}

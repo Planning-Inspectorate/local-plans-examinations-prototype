@@ -2,7 +2,7 @@
 
 {% set title = "Guidance" %}
 {% set activeNav = 'front-office' %}
-{% set version = "2" %}
+{% set version = "3" %}
 
 {% block header %}
   {% include "includes/PINS-header--internal.html" %}
@@ -26,38 +26,43 @@
     <h1 class="govuk-heading-l">{{ title }}</h1>
 
     <h2 class="govuk-heading-m">
-      Version {{ version }} - October 2026
+      Version {{ version }} - December 2026
       {{ govukTag({
         classes: 'govuk-tag--yellow govuk-!-margin-left-2',
         text: 'Ready for research'
       }) }}
-      {{ govukTag({
-        classes: 'govuk-tag--grey govuk-!-margin-left-2',
-        text: 'MVP'
-      }) }}
     </h2>
 
     <p class="govuk-body">
-      Removed in-service guidance content, as research found users rely on MHCLG guidance instead. This also means guidance can be updated without changing the service. Reuses the Crown, NSIP Applications and s62a pattern, without the green hero. Kept 'Guidance' as the tab name. Content is placeholder for now.
+      Content changes made based on end-to-end content review.
     </p>
-
-    <ul class="govuk-list govuk-list--bullet">
-      <li>
-              <a href="https://pins-ds.atlassian.net/wiki/spaces/LO/pages/2810150943/Guidance+page+changes" class="govuk-link">
-          Design history
-      </a>
-      </li>
-      <li>
-        <a href="https://pins-ds.atlassian.net/browse/LPBO-401?search_id=b2d0c8e8-8f21-4122-ad8d-480363fe4442&xpis=eyJicmlkZ2UiOiJxdWlja0ZpbmQiLCJpZCI6IjE3OTM3MjI5NTQ4NTMiLCJzb3VyY2UiOiJqaXJhLXNvZnR3YXJlIn0%3D" class="govuk-link">Jira ticket</a>
-      </li>
-    </ul>
-
 
     {{ govukButton({
       text: "View prototype",
       href: "/projects/front-office/guidance/v" ~ version ~ "/guidance-page",
       isStartButton: true
     }) }}
+
+    {% set v2HTML %}
+    <p class="govuk-body">
+      Removed in-service guidance content, as research found users rely on MHCLG guidance instead. This also means guidance can be updated without changing the service. Reuses the Crown, NSIP Applications and s62a pattern, without the green hero. Kept 'Guidance' as the tab name. Content is placeholder for now.
+    </p>
+
+    <ul class="govuk-list govuk-list--bullet">
+      <li>
+        <a href="https://pins-ds.atlassian.net/wiki/spaces/LO/pages/2810150943/Guidance+page+changes" class="govuk-link">Design history</a>
+      </li>
+      <li>
+        <a href="https://pins-ds.atlassian.net/browse/LPBO-401?search_id=b2d0c8e8-8f21-4122-ad8d-480363fe4442&xpis=eyJicmlkZ2UiOiJxdWlja0ZpbmQiLCJpZCI6IjE3OTM3MjI5NTQ4NTMiLCJzb3VyY2UiOiJqaXJhLXNvZnR3YXJlIn0%3D" class="govuk-link">Jira ticket</a>
+      </li>
+    </ul>
+
+    {{ govukButton({
+      text: "View prototype",
+      href: "/projects/front-office/guidance/v2/guidance-page",
+      isStartButton: true
+    }) }}
+    {% endset %}
 
     {% set v1HTML %}
     <p class="govuk-body">
@@ -75,6 +80,14 @@
       id: 'previous',
       classes: 'govuk-!-margin-top-9',
       items: [
+        {
+          heading: {
+            html: 'Version 2 - October 2026<strong class="govuk-tag govuk-tag--green govuk-!-margin-left-2">Research complete</strong><strong class="govuk-tag govuk-tag--grey govuk-!-margin-left-2">MVP</strong>'
+          },
+          content: {
+            html: v2HTML
+          }
+        },
         {
           heading: {
             html: 'Version 1 - July 2026<strong class="govuk-tag govuk-tag--green govuk-!-margin-left-2">Research complete</strong>'

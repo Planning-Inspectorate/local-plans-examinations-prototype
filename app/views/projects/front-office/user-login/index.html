@@ -26,24 +26,20 @@
       {{ title }}
     </h1>
  
-    {% set version = "2" %}
+    {% set version = "3" %}
     <h2 class="govuk-heading-m">
-      Version {{ version }} - May 2026
+      Version {{ version }} - December 2026
       {{ govukTag({
         classes: 'govuk-tag--yellow govuk-!-margin-left-2',
         text: 'Ready for research'
       }) }}
-      {{ govukTag({
-        classes: 'govuk-tag--grey govuk-!-margin-left-2',
-        text: 'MVP'
-      }) }}
     </h2>
  
-    <p class="govuk-!-margin-bottom-2">Changes:</p>
+    <p class="govuk-!-margin-bottom-2">End-to-end content review changes:</p>
  
     <ul class="govuk-list govuk-list--bullet">
-      <li>Removed CBOS reference number question</li>
-     <li>Tidied up styling on email address and OTP question pages</li>
+      <li>Small content changes including changing "OTP" to "security code"</li>
+      <li>Removed details component on security code page</li>
     </ul>
  
     {{ govukButton({
@@ -51,6 +47,25 @@
       href: '/projects/front-office/user-login/v' ~ version ~ '/login-email',
       isStartButton: true
     }) }}
+ 
+    {% set v2HTML %}
+ 
+      {% set version = "2" %}
+ 
+      <p class="govuk-!-margin-bottom-2">Changes:</p>
+ 
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Removed CBOS reference number question</li>
+        <li>Tidied up styling on email address and OTP question pages</li>
+      </ul>
+ 
+      {{ govukButton({
+        html: 'View prototype',
+        href: '/projects/front-office/user-login/v' ~ version ~ '/login-email',
+        isStartButton: true
+      }) }}
+ 
+    {% endset -%}
  
     {% set v1HTML %}
  
@@ -76,6 +91,14 @@
       id: 'previous',
       classes: 'govuk-!-margin-top-9',
       items: [
+        {
+          heading: {
+            html: 'Version 2 - May 2026<strong class="govuk-tag govuk-tag--grey govuk-!-margin-left-2">Superseded</strong><strong class="govuk-tag govuk-tag--grey govuk-!-margin-left-2">MVP</strong>'
+          },
+          content: {
+            html: v2HTML
+          }
+        },
         {
           heading: {
             html: 'Version 1 - March 2026<strong class="govuk-tag govuk-tag--grey govuk-!-margin-left-2">Superseded</strong>'
