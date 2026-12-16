@@ -18,7 +18,7 @@ Application details – {{ serviceName }}
 {% block beforeContent %}
 {{ govukBackLink({
 text: "Back",
-href: "/projects/front-office/plan-details/v3/plan-details?stage=examination&status=with-pins"
+href: "/projects/front-office/plan-details/v4/plan-details?stage=examination&status=with-pins"
 }) }}
 {% endblock %}
 
@@ -42,17 +42,17 @@ href: "/projects/front-office/plan-details/v3/plan-details?stage=examination&sta
       Examination submission: 8 August 2026 by Laura Thornton
     </p>
 
-    {% from "./_includes/examination-documents.njk" import examinationSections %}
+     {% from "./_includes/examination-documents.njk" import examinationSections %}
 
     {% for section in examinationSections %}
-    <h2 class="govuk-heading-m govuk-!-margin-top-6" id="{{ section.id }}">{{ section.heading }}</h2>
+    <h2 class="govuk-heading-m govuk-!-margin-top-6" id="{{ section.id }}">{{ section.title }}</h2>
 
     {% set rows = [] %}
     {% for doc in section.documents %}
       {% if doc.website %}
-        {% set valueHtml = "<a class='govuk-link' href='#' target='_blank' rel='noopener'>" + (data['examination-website-link'] or 'https://www.example.gov.uk/examination-library') + "</a>" %}
+        {% set valueHtml = "<a class='govuk-link' href='#'>" + (data['examination-website-link'] or 'https://www.example.gov.uk/examination-library') + "</a>" %}
       {% else %}
-        {% set valueHtml = "<a class='govuk-link' href='#' target='_blank' rel='noopener'>" + doc.id + ".pdf</a>" %}
+        {% set valueHtml = "<a class='govuk-link' href='#'>" + doc.id + ".pdf</a>" + (" (" + doc.size + ")" if doc.size else "") %}
       {% endif %}
       {% set rows = (rows.push({ key: { text: doc.name }, value: { html: valueHtml } }), rows) %}
     {% endfor %}

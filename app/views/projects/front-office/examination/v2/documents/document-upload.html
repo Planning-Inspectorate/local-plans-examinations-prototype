@@ -1,19 +1,28 @@
 {% extends "layouts/front-office-v3.html" %}
-{% from "macros/multi-file-upload.njk" import uploadArea %}
+{% from "macros/multi-file-upload-v2.njk" import uploadArea %}
 {% from "../_includes/examination-documents.njk" import examinationSections %}
 
 {% set matches = [] %}
 {% for section in examinationSections %}
   {% for doc in section.documents %}
-    {% if doc.id == data['doc'] %}{% set matches = (matches.push(doc.name), matches) %}{% endif %}
+    {% if doc.id == data['doc'] %}
+      {% set matches = (matches.push({ name: doc.name, section: section.title }), matches) %}
+    {% endif %}
   {% endfor %}
 {% endfor %}
-{% set documentName = matches[0] or "document" %}
+
+{% set match = matches[0] %}
+{% set documentName = match.name if match else "document" %}
+{% set sectionTitle = match.section if match else "" %}
 {% set title = "Upload " + documentName | lower %}
 
 {% block questions %}
 
 <input type="hidden" name="doc" value="{{ data['doc'] }}">
+
+{% if sectionTitle %}
+  <span class="govuk-caption-l">{{ sectionTitle }}</span>
+{% endif %}
 
 <h1 class="govuk-heading-l">{{ title }}</h1>
 

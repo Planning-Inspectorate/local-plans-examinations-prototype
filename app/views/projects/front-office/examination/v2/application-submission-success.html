@@ -14,12 +14,23 @@ Application complete – {{ serviceName }}
     {{ govukPanel({
     titleText: "Submission complete"    }) }}
 
-    <p class="govuk-body">We have sent you a confirmation email.</p>
+    <p class="govuk-body">We've sent you a confirmation email.</p>
+
+    <h2 class="govuk-heading-m">What happens next</h2>
+
+    <p class="govuk-body">We'll appoint one or more inspectors to your case, who will:
+
+      <ul class="govuk-list govuk-list--bullet">
+        <li>
+          review your submission documents
+        </li>
+        <li>
+          let you know if they need any additional information
+        </li>
+      </ul>
+
+  <p class="govuk-body">At any point you can <a class="govuk-link" href="/projects/front-office/plan-details/v4/plan-details?status=with-pins&stage=examination">check your submission status</a>.</p>
 
   </div>
 </div>
-{% endblock %}
-
-{% block footer %}
-{% include "includes/front-office/pins-footer.njk" %}
 {% endblock %}

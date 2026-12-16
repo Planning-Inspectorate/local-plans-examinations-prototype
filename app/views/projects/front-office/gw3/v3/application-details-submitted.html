@@ -26,7 +26,7 @@ Application details – {{ serviceName }}
 {% block beforeContent %}
 {{ govukBackLink({
 text: "Back",
-href: "/projects/front-office/plan-details/v3/plan-details?status=with-pins"
+href: "/projects/front-office/plan-details/v4/plan-details?status=with-pins"
 }) }}
 {% endblock %}
 
@@ -79,10 +79,6 @@ href: "/projects/front-office/plan-details/v3/plan-details?status=with-pins"
 
     {% set showNewDocumentsOnly = (data['resubmitted'] == 'true') %}
     {% include "./_includes/submitted-documents.njk" %}
-
-    <!--<h2 class="govuk-heading-m govuk-!-margin-top-6">Version history</h2>
-
-    <p class="govuk-body"><a class="govuk-link" href="version-history">View version history</a></p>-->
 
   </div>
 </div>

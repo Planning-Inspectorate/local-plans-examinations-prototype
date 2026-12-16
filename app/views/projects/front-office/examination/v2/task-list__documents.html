@@ -1,7 +1,8 @@
 {% from "./_includes/examination-documents.njk" import examinationSections %}
 
 {% for section in examinationSections %}
-<li>
+
+  <h2 class="govuk-heading-m govuk-!-margin-top-6">{{ section.title }}</h2>
 
   {% set rows = [] %}
   {% for doc in section.documents %}
@@ -12,7 +13,7 @@
     {% if doc.website %}
       {% set row = {
         key: { html: keyHtml },
-        value: { html: "<a href='#'>" + (data['examination-website-link'] or 'https://www.example.gov.uk/examination-library') + "</a>" },
+        value: { html: "<a class='govuk-link' href='#'>" + (data['examination-website-link'] or 'https://www.example.gov.uk/examination-library') + "</a>" },
         actions: { items: [
           { href: 'documents/examination-website-link?cya=true', html: 'Change', visuallyHiddenText: label }
         ]}
@@ -22,7 +23,7 @@
       {% set row = {
         key: { html: keyHtml },
         value:
-          { html: "<a href='#'>" + doc.id + ".pdf</a>" } if complete
+          { html: "<a class='govuk-link' href='#'>" + doc.id + ".pdf</a>" } if complete
           else { html: 'Not added' },
         actions: { items: [
           { href: 'documents/document-upload?doc=' + doc.id + '&cya=true', html: 'Manage', visuallyHiddenText: label } if complete
@@ -38,5 +39,5 @@
     classes: 'govuk-!-margin-bottom-9',
     rows: rows
   }) }}
-</li>
+
 {% endfor %}
