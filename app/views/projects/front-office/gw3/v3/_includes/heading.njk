@@ -28,7 +28,14 @@
       Gateway 3 submission
     {% endif %}
   </h1>
+
+    {% if data['decision'] == 'go' %}
+    <strong class="govuk-tag govuk-tag app-header__tag">
+      Completed
+    </strong>
+  {% else %}
     <strong class="govuk-tag govuk-tag--yellow app-header__tag">
       Under review
     </strong>
+  {% endif %}
 </div>
