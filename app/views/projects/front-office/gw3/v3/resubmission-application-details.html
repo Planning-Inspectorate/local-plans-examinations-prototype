@@ -33,7 +33,7 @@ href: "javascript:history.back()"
 {% block content %}
 
 <div class="govuk-grid-row">
-  <div class="govuk-grid-column-two-thirds">
+  <div class="govuk-grid-column-three-quarters-from-desktop">
 
     <div class="app-header">
       <h1 class="govuk-heading-xl app-header__title">
@@ -48,7 +48,10 @@ href: "javascript:history.back()"
     </div>
     {% set showSubmissionHistory = true %}
     {% include "./_includes/decision-metadata.njk" %}
-
+  </div>
+</div>
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
     <hr class="govuk-section-break govuk-section-break--m govuk-section-break" />
     <p class="govuk-body"><a href="javascript:history.back()">Save and come back later</a></p>
     <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible" />
