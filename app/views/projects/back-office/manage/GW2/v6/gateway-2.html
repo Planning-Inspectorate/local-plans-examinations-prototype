@@ -27,7 +27,7 @@
       {% include "includes/back-office/secondary-nav.njk" %}
 
       <h1 class="govuk-heading-l">Gateway 2</h1>
-      <h2 class="govuk-heading-m">Assessors</h2>
+      <h2 class="govuk-heading-m">Assessor{{multipleAssessors ? 's' : ''}}</h2>
 
       {% if assessorContacts and assessorContacts.length %}
       <table class="govuk-table govuk-table--assessors">

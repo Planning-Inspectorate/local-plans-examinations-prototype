@@ -56,8 +56,8 @@ Manage {{ document.title }} - {{ serviceName }}
         <thead class="govuk-table__head">
           <tr class="govuk-table__row">
             <th scope="col" class="govuk-table__header">{% if document.isAgenda %}Agenda{% elif document.isReport %}Report{% else %}Name{% endif %}</th>
-            <th scope="col" class="govuk-table__header">{% if document.isAgenda %}Added{% elif document.isReport %}Issued{% elif document.isWorkshop %}Date{% else %}Added by{% endif %}</th>
-            {% if not document.isWorkshop %}<th scope="col" class="govuk-table__header">Uploaded by</th>{% endif %}
+            <th scope="col" class="govuk-table__header">{% if document.isAgenda %}Added{% elif document.isReport %}Issued{% elif document.isWorkshop %}Date{% else %}Added{% endif %}</th>
+            {% if not document.isWorkshop %}<th scope="col" class="govuk-table__header">Added by</th>{% endif %}
             <th scope="col" class="govuk-table__header app-document-actions"><span class="govuk-visually-hidden">Actions</span></th>
           </tr>
         </thead>

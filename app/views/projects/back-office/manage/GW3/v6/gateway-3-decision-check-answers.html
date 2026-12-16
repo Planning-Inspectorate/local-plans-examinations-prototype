@@ -1,0 +1,63 @@
+{% extends "layouts/back-office.html" %}
+
+{% block pageTitle %}
+  Check your answers - {{ serviceName }}
+{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: "/projects/back-office/manage/GW3/v6/gateway-3-decision-upload?submissionVersion=" ~ (submissionVersion or '1') ~ "&returnUrl=" ~ (returnUrl or '/projects/back-office/manage/GW3/v6/gateway-3')
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ caseRef or 'PLAN-000001' }} - Gateway 3, submission {{ submissionNumber or '1' }}</span>
+      <h1 class="govuk-heading-l">Check details and notify<!--{% if hasMultipleSubmissions %} for {{ submissionLabel }}{% endif %}--></h1>
+
+      <dl class="govuk-summary-list">
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Outcome</dt>
+          <dd class="govuk-summary-list__value">{{ gateway3DecisionOutcome if gateway3DecisionOutcome and gateway3DecisionOutcome != '-' else 'Not provided' }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="/projects/back-office/manage/GW3/v6/gateway-3-decision.html?submissionVersion={{ submissionVersion }}&returnUrl={{ returnUrl }}">Change<span class="govuk-visually-hidden"> outcome</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Report</dt>
+          <dd class="govuk-summary-list__value">
+            {% if uploadedDocuments and uploadedDocuments.length > 0 %}
+              {% for doc in uploadedDocuments %}
+                <a class="govuk-link" href="/projects/back-office/manage/documents/download/{{ doc.filename }}">{{ doc.originalname }}</a>{% if not loop.last %}<br>{% endif %}
+              {% endfor %}
+            {% else %}
+              {% if gateway3DecisionReportFilename and gateway3DecisionReportFilename != '-' and gateway3DecisionReportStoredFilename %}
+                <a class="govuk-link" href="{{ gateway3DecisionReportHref }}">{{ gateway3DecisionReportFilename }}</a>
+              {% else %}
+                {{ gateway3DecisionReportFilename if gateway3DecisionReportFilename and gateway3DecisionReportFilename != '-' else 'Not provided' }}
+              {% endif %}
+            {% endif %}
+          </dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="/projects/back-office/manage/GW3/v6/gateway-3-decision-upload?submissionVersion={{ submissionVersion }}&returnUrl={{ returnUrl }}">Change<span class="govuk-visually-hidden"> report</span></a>
+          </dd>
+        </div>
+      </dl>
+
+     
+
+      <p class="govuk-body"> We'll let the planning authority know the outcome and that the report is available.</p>
+
+      <form class="form" method="post" action="/projects/back-office/manage/GW3/v6/gateway-3-decision-check-answers">
+        <input type="hidden" name="returnUrl" value="{{ returnUrl }}">
+        <input type="hidden" name="submissionVersion" value="{{ submissionVersion }}">
+        <div class="govuk-button-group">
+          <button class="govuk-button" data-module="govuk-button" type="submit">Confirm and notify</button>
+          <a class="govuk-link" href="{{ returnUrl or '/projects/back-office/manage/GW3/v6/gateway-3' }}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

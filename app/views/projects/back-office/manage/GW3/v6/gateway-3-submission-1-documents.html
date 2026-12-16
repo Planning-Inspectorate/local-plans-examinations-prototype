@@ -1,0 +1,189 @@
+{% extends "layouts/back-office.html" %}
+
+{% block pageTitle %}
+Gateway 3 submission 1 documents - {{ serviceName }}
+{% endblock %}
+{% block beforeContent %}
+  {{ govukBackLink({
+  text: "Back",
+  href: "/projects/back-office/manage/GW3/v6/gateway-3"
+}) }}
+{% endblock %}
+
+{% block content %}
+
+<style>
+  .app-gw3-submission-docs .app-document-table .app-document-type {
+    width: 50%;
+  }
+
+  .app-gw3-submission-docs .app-document-table .app-document-name {
+    width: 50%;
+    overflow-wrap: anywhere;
+  }
+
+  .app-gw3-submission-docs .app-other-documents-list {
+    margin: 0;
+    padding-left: 20px;
+  }
+
+  .app-gw3-submission-docs .app-other-documents-list li {
+    margin-bottom: 5px;
+  }
+</style>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full app-gw3-submission-docs">
+    
+ 
+    <span class="govuk-caption-l">{{ caseRef or 'PLAN-000001' }}</span>
+    <h1 class="govuk-heading-xl">Gateway 3, submission {{ submissionNumber or '1' }}</h1>
+
+    <h2 class="govuk-heading-m">Procedural documents</h2>
+    <table class="govuk-table app-document-table">
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header app-document-type">Document</th>
+          <th scope="col" class="govuk-table__header app-document-name">Name</th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+      <tr class="govuk-table__row">
+        <th scope="row" class="govuk-table__header app-document-type">Statement of compliance</th>
+         <td class="govuk-table__cell app-document-name"><a class="govuk-link" href="#">statement-of-compliance.pdf</a></td>
+        
+      </tr>
+       <tr class="govuk-table__row">
+        <th scope="row" class="govuk-table__header app-document-type">Statement of soundness</th>
+         <td class="govuk-table__cell app-document-name"><a class="govuk-link" href="#">statement-of-soundness.pdf</a></td>
+        
+      </tr>
+     <tr class="govuk-table__row">
+        <th scope="row" class="govuk-table__header app-document-type">Summary of how Gateway 2 assessor issues have been addressed</th>
+         <td class="govuk-table__cell app-document-name"><a class="govuk-link" href="#">gateway-2-assessor-issues-response.pdf</a></td>
+       
+      </tr>
+      <tr class="govuk-table__row">
+        <th scope="row" class="govuk-table__header app-document-type">Statement explaining changes since the proposed local plan consultation, reasons for changes, any additional consultation</th>
+         <td class="govuk-table__cell app-document-name"><a class="govuk-link" href="#">local-plan-changes-statement.pdf</a></td>
+       
+      </tr>
+      <tr class="govuk-table__row">
+        <th scope="row" class="govuk-table__header app-document-type">Summary of consultation on proposed local plan</th>
+        <td class="govuk-table__cell app-document-name"><a class="govuk-link" href="#">proposed-local-plan-consultation-summary.pdf</a></td>
+      </tr>
+    </tbody>
+    </table>
+    <h2 class="govuk-heading-m">Consultation documents</h2>
+        <table class="govuk-table app-document-table">
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header app-document-type">Document</th>
+          <th scope="col" class="govuk-table__header app-document-name">Name</th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+          <tr class="govuk-table__row">
+        <th scope="row" class="govuk-table__header app-document-type">Summary of representations and responses on meeting prescribed requirements</th>
+         <td class="govuk-table__cell app-document-name"><a class="govuk-link" href="#">prescribed-requirements-responses-summary.pdf</a></td>
+      </tr>
+      <tr class="govuk-table__row">
+        <th scope="row" class="govuk-table__header app-document-type">Representations</th>
+         <td class="govuk-table__cell app-document-name"><a class="govuk-link" href="#">representations.pdf</a></td>
+       
+      </tr>
+      <tr class="govuk-table__row">
+        <th scope="row" class="govuk-table__header app-document-type">Summary of consultation and engagement activities in preparing the proposed local plan</th>
+        <td class="govuk-table__cell app-document-name"><a class="govuk-link" href="#">plan-preparation-consultation-and-engagement-summary.pdf</a></td>
+       
+      </tr>
+      <tr class="govuk-table__row">
+        <th scope="row" class="govuk-table__header app-document-type">Summary of scoping consultation</th>
+         <td class="govuk-table__cell app-document-name"><a class="govuk-link" href="#">scoping-consultation-summary.pdf</a></td>
+      </tr>
+       <tr class="govuk-table__row">
+        <th scope="row" class="govuk-table__header app-document-type">Summary of consultation on proposed local plan content and evidence</th>
+         <td class="govuk-table__cell app-document-name"><a class="govuk-link" href="#">plan-content-and-evidence-consultation-summary.pdf</a></td>
+      </tr>
+    </tbody>
+    </table>
+
+      <h2 class="govuk-heading-m">Plan content, evidence and background</h2>
+      <table class="govuk-table app-document-table">
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header app-document-type">Document</th>
+          <th scope="col" class="govuk-table__header app-document-name">Name</th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+      
+          <tr class="govuk-table__row">
+        <th scope="row" class="govuk-table__header app-document-type">Proposed local plan submission for examination</th>
+         <td class="govuk-table__cell app-document-name"><a class="govuk-link" href="#">proposed-local-plan-submission.pdf</a></td>
+        
+      </tr>
+       
+      <tr class="govuk-table__row">
+        <th scope="row" class="govuk-table__header app-document-type">Examination website</th>
+        <td class="govuk-table__cell app-document-name"><a class="govuk-link" href="https://eastborough.gov.uk/examination-library">eastborough.gov.uk/examination-library</a></td>
+        
+      </tr>
+      <tr class="govuk-table__row">
+        <th scope="row" class="govuk-table__header app-document-type">Practical arrangements demonstrating readiness for examination</th>
+        <td class="govuk-table__cell app-document-name"><a class="govuk-link" href="#">examination-practical-arrangements.pdf</a></td>
+       
+      </tr>
+      <tr class="govuk-table__row">
+        <th scope="row" class="govuk-table__header app-document-type">Environmental report</th>
+         <td class="govuk-table__cell app-document-name"><a class="govuk-link" href="#">environmental-report.pdf</a></td>
+       
+      </tr>
+    
+      
+      <tr class="govuk-table__row">
+        <th scope="row" class="govuk-table__header app-document-type">Statement demonstrating that the proposed local plan is unlikely to have significant environmental effects</th>
+         <td class="govuk-table__cell app-document-name"><a class="govuk-link" href="#">environmental-effects-statement.pdf</a></td>
+        
+      </tr>
+      <tr class="govuk-table__row">
+        <th scope="row" class="govuk-table__header app-document-type">Supporting material</th>
+         <td class="govuk-table__cell app-document-name">
+           <ul class="govuk-list govuk-list--bullet">
+             <li><a class="govuk-link" href="#">supporting-material.pdf</a></li>
+             <li><a class="govuk-link" href="#">housing-needs-assessment.pdf</a></li>
+             <li><a class="govuk-link" href="#">transport-evidence-report.pdf</a></li>
+           </ul>
+         </td>
+        
+      </tr>
+   
+    
+      
+      <tr class="govuk-table__row">
+        <th scope="row" class="govuk-table__header app-document-type">Map of proposed local plan policies</th>
+         <td class="govuk-table__cell app-document-name"><a class="govuk-link" href="#">proposed-local-plan-policies-map.pdf</a></td>
+       
+      </tr>
+      <tr class="govuk-table__row">
+        <th scope="row" class="govuk-table__header app-document-type">Supplementary plans statement</th>
+         <td class="govuk-table__cell app-document-name"><a class="govuk-link" href="#">supplementary-plans-statement.pdf</a></td>
+       
+      </tr>
+    </tbody>
+    </table>
+
+    {% if not hasDecisionOutcome %}
+      <div class="govuk-button-group">
+        <a class="govuk-button" data-module="govuk-button" href="/projects/back-office/manage/GW3/v6/gateway-3-decision.html?submissionVersion=1&returnUrl={{ returnUrl or '/projects/back-office/manage/GW3/v6/gateway-3-submission-1-documents' }}">
+          Select GW3 outcome
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
+{% block footer %}
+  {% include "includes/footer.njk" %}
+{% endblock %}
