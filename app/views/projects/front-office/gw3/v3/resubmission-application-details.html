@@ -101,10 +101,10 @@ href: "javascript:history.back()"
     {
     key: { text: 'Documents' },
     value:
-    { html: '<ul class="govuk-list govuk-list--bullet"><li><a href="#">new-document-1.pdf</a></li><li><a href="#">new-document-2.pdf</a></li><li><a href="#">new-document-3.pdf</a></li><li><a href="#">new-document-4.pdf</a></li><li><a href="#">new-document-5.pdf</a></li></ul>' } if data['resubmission-upload-complete']
+    { html: '<ul class="govuk-list govuk-list--bullet"><li><a href="#">new-document-1.pdf</a> (2KB)</li><li><a href="#">new-document-2.pdf</a> (3KB)</li><li><a href="#">new-document-3.pdf</a> (4KB)</li><li><a href="#">new-document-4.pdf</a> (5KB)</li><li><a href="#">new-document-5.pdf</a> (6KB)</li></ul>' } if data['resubmission-upload-complete']
     else { html: '<span class="govuk-hint">Not added</span>' },
     actions: { items: [
-    { href: 'supplementary-documents/resubmission-upload?cya=true', html: 'Change', visuallyHiddenText: 'resubmission documents' } if data['resubmission-upload-complete']
+    { href: 'supplementary-documents/resubmission-upload?cya=true', html: 'Manage', visuallyHiddenText: 'resubmission documents' } if data['resubmission-upload-complete']
     else { href: 'supplementary-documents/resubmission-upload', html: 'Add', visuallyHiddenText: 'resubmission documents' }
     ]}
     }
