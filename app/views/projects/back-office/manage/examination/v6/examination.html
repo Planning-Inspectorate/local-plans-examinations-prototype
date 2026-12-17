@@ -124,7 +124,7 @@ Examination overview– {{ serviceName }}
         <h4 class="govuk-heading-m">Inspector {{ loop.index }}</h4>
         <dl class="govuk-summary-list govuk-summary-list-timetable">
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Inspector</dt>
+          <dt class="govuk-summary-list__key">Inspector name</dt>
           <dd class="govuk-summary-list__value">{{ inspector.name }}</dd>
           <dd class="govuk-summary-list__actions"><a class="govuk-link" href="{{ basePath }}/inspector/{{ loop.index0 }}/remove?returnUrl={{ basePath }}/examination">Remove<span class="govuk-visually-hidden"> {{ inspector.name }}</span></a></dd>
         </div>
@@ -282,7 +282,7 @@ Examination overview– {{ serviceName }}
           <h4 class="govuk-heading-m">QA inspector {{ loop.index }}</h4>
           <dl class="govuk-summary-list govuk-summary-list-timetable">
           <div class="govuk-summary-list__row">
-            <dt class="govuk-summary-list__key">Inspector</dt>
+            <dt class="govuk-summary-list__key">Inspector name</dt>
             <dd class="govuk-summary-list__value">{{ inspector.name }}</dd>
             <dd class="govuk-summary-list__actions"><a class="govuk-link" href="{{ basePath }}/qa-inspector/{{ loop.index0 }}/remove?returnUrl={{ basePath }}/examination">Remove<span class="govuk-visually-hidden"> {{ inspector.name }}</span></a></dd>
           </div>
