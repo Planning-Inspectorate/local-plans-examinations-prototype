@@ -489,6 +489,7 @@ router.post('/examination-website', (req, res) => {
 		});
 	}
 	req.session.examinationWebsite = examinationWebsite;
+	req.session.notificationMessage = 'Examination website link updated.';
 	req.session.save(() => res.redirect(req.body.returnUrl || `${req.baseUrl}/examination`));
 });
 

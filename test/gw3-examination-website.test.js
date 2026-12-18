@@ -48,13 +48,24 @@ test('empty and invalid website addresses show the GW2 validation message', () =
     assert.equal(result.values.error, 'Enter a valid link');
     assert.equal(result.values.examinationWebsite, value);
     assert.equal(session.examinationWebsite, 'https://existing.example/');
+    assert.equal(session.notificationMessage, undefined);
   }
 });
 
-test('a valid website is saved and returns to GW3 without an added success banner', () => {
+test('a valid website is saved and shows a one-time GW3 success banner', () => {
   const session = { data: {}, save(callback) { callback(); } };
   const result = submit('example.gov.uk/examination', session);
   assert.equal(result.location, '/projects/back-office/manage/GW3/v5/gateway-3');
   assert.equal(session.examinationWebsite, 'https://example.gov.uk/examination');
-  assert.equal(session.notificationMessage, undefined);
+  for (const expected of ['Examination website link updated.', '']) {
+    let view;
+    routeModule.exports.handle({ method: 'GET', url: '/gateway-3', query: {}, session }, {
+      locals: {},
+      render(template, values) { view = values; }
+    }, error => {
+      if (error) throw error;
+      assert.fail('Expected the GW3 overview route to handle the request');
+    });
+    assert.equal(view.notificationMessage, expected);
+  }
 });

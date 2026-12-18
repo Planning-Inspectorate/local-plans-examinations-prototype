@@ -15,6 +15,7 @@ function loadRouter(name, stubChildren = false) {
   vm.runInNewContext(fs.readFileSync(filename, 'utf8'), {
     require(moduleName) {
       if (moduleName === 'govuk-prototype-kit') return { requests: { setupRouter: () => express.Router() } };
+      if (stubChildren && moduleName === '../v6/_routes') return router;
       if (stubChildren && moduleName.startsWith('./_') && !['./_date-validation', './_hearing-time'].includes(moduleName)) {
         const child = express.Router();
         child.getMiqDocuments = child.getMainModsDocuments = child.getDocuments = () => [];
@@ -30,6 +31,7 @@ function loadRouter(name, stubChildren = false) {
 }
 
 const router = loadRouter('_routes', true);
+const v7Router = loadRouter('../v7/_routes', true);
 const pauseRouter = loadRouter('_plan-pause');
 const pauseV7Router = loadRouter('../v7/_plan-pause');
 const hearingRouter = loadRouter('_add-hearing');
@@ -53,6 +55,27 @@ function request(target, session, method, url, body = {}, query = {}) {
 
 function newSession() {
   return { data: {}, save(callback) { if (callback) callback(); } };
+}
+
+for (const [version, target] of [['v6', router], ['v7', v7Router]]) {
+  test(`${version} examination website updates show a one-time success message`, () => {
+    const session = newSession();
+    const returnUrl = '/exam/examination';
+    const invalid = request(target, session, 'POST', '/examination-website', {
+      'examination-website': 'not-a-domain', returnUrl
+    });
+    assert.equal(invalid.status, 400);
+    assert.equal(session.notificationMessage, undefined);
+    const saved = request(target, session, 'POST', '/examination-website', {
+      'examination-website': 'example.gov.uk/examination', returnUrl
+    });
+    assert.equal(saved.location, returnUrl);
+    assert.equal(session.examinationWebsite, 'https://example.gov.uk/examination');
+    const overview = request(target, session, 'GET', '/examination');
+    assert.equal(overview.view, `projects/back-office/manage/examination/${version}/examination`);
+    assert.equal(overview.values.notificationMessage, 'Examination website link updated.');
+    assert.equal(request(target, session, 'GET', '/examination').values.notificationMessage, '');
+  });
 }
 
 test('examination index links each previous version to its own prototype', () => {

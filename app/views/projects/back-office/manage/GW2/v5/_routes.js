@@ -1454,6 +1454,11 @@ router.post('/examination-website', (req, res) => {
   }
 
   req.session.examinationWebsite = examinationWebsite || '-';
+  if (returnUrl === GW2_DOCUMENTS_URL) {
+    req.session.gateway2DocumentsNotificationMessage = 'Evidence library link updated.';
+  } else {
+    req.session.notificationMessage = 'Evidence library link updated.';
+  }
   req.session.save(() => res.redirect(returnUrl));
 });
 

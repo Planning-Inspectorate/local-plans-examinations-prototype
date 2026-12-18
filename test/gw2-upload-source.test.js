@@ -53,7 +53,8 @@ test('GW2 documents show and edit the evidence library link', () => {
     let result;
     routeModule.exports.handle({ method, url, body, query, session }, {
       locals: {},
-      render(view, values) { result = { view, values }; },
+      status(code) { this.statusCode = code; return this; },
+      render(view, values) { result = { view, values, status: this.statusCode }; },
       redirect(location) { result = { location }; }
     }, error => {
       if (error) throw error;
@@ -69,12 +70,17 @@ test('GW2 documents show and edit the evidence library link', () => {
   assert.equal(editExample.returnUrl, returnUrl);
   assert.equal(editExample.examinationWebsite, emptyDocuments.exampleEvidenceLibrary);
   assert.equal(request('GET', '/examination-website').values.examinationWebsite, '');
+  const invalid = request('POST', '/examination-website', { 'examination-website': '', returnUrl });
+  assert.equal(invalid.status, 400);
+  assert.equal(session.gateway2DocumentsNotificationMessage, undefined);
   assert.equal(request('POST', '/examination-website', {
     'examination-website': 'example.gov.uk/evidence', returnUrl
   }).location, returnUrl);
   const documents = request('GET', '/gateway-2-documents').values;
   assert.equal(documents.examinationWebsite, 'https://example.gov.uk/evidence');
   assert.equal(documents.examinationWebsiteHref, 'https://example.gov.uk/evidence');
+  assert.equal(documents.notificationMessage, 'Evidence library link updated.');
+  assert.equal(request('GET', '/gateway-2-documents').values.notificationMessage, '');
   assert.equal(request('GET', '/examination-website', {}, { returnUrl }).values.examinationWebsite, documents.examinationWebsite);
 
   session.examinationWebsite = 'javascript:alert(1)';
