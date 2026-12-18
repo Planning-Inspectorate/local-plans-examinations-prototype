@@ -69,7 +69,7 @@ Examination overview– {{ serviceName }}
         <div class="govuk-summary-list__row">
           <dt class="govuk-summary-list__key">Submission received</dt>
           <dd class="govuk-summary-list__value">{{ examinationActualDate if examinationActualDate and examinationActualDate != '-' else 'Not provided' }}</dd>
-          <dd class="govuk-summary-list__actions"></dd>
+          <dd class="govuk-summary-list__actions"><a class="govuk-link" href="{{ basePath }}/examination-actual?returnUrl={{ basePath }}/examination">Change<span class="govuk-visually-hidden"> examination submission received date</span></a></dd>
         </div>
         <div class="govuk-summary-list__row">
           <dt class="govuk-summary-list__key">Programme officer</dt>
@@ -278,20 +278,15 @@ Examination overview– {{ serviceName }}
       
          
           {% if qaInspectors and qaInspectors.length %}
-          {% for inspector in qaInspectors %}
-          <h4 class="govuk-heading-m">QA inspector {{ loop.index }}</h4>
           <dl class="govuk-summary-list govuk-summary-list-timetable">
+          {% for inspector in qaInspectors %}
           <div class="govuk-summary-list__row">
-            <dt class="govuk-summary-list__key">Inspector name</dt>
+            <dt class="govuk-summary-list__key">QA inspector</dt>
             <dd class="govuk-summary-list__value">{{ inspector.name }}</dd>
             <dd class="govuk-summary-list__actions"><a class="govuk-link" href="{{ basePath }}/qa-inspector/{{ loop.index0 }}/remove?returnUrl={{ basePath }}/examination">Remove<span class="govuk-visually-hidden"> {{ inspector.name }}</span></a></dd>
           </div>
-          <div class="govuk-summary-list__row">
-            <dt class="govuk-summary-list__key">Appointed</dt>
-            <dd class="govuk-summary-list__value">{{ inspector.dateAppointed or 'Not provided' }}</dd>
-          </div>
-          </dl>
           {% endfor %}
+          </dl>
         {% endif %} 
       
         <p><a class="govuk-link" href="/projects/back-office/manage/examination/v6/qa-inspector?returnUrl=/projects/back-office/manage/examination/v6/examination">Add QA inspector</a></p>
@@ -299,19 +294,20 @@ Examination overview– {{ serviceName }}
       <dl class="govuk-summary-list govuk-summary-list-timetable">
         <div class="govuk-summary-list__row">
           <dt class="govuk-summary-list__key">Report expected</dt>
+          <dd class="govuk-summary-list__value">{{ qaReportSentDate if qaReportSentDate and qaReportSentDate != '-' else 'Not provided' }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="{{ basePath }}/qa-sent-to-panel-date.html?returnUrl={{ basePath }}/examination.html">Change<span class="govuk-visually-hidden">Inspector Report Sent to QA Panel Date</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Report sent for QA</dt>
           <dd class="govuk-summary-list__value">{{ qaDate if qaDate and qaDate != '-' else 'Not provided' }}</dd>
           <dd class="govuk-summary-list__actions">
             <a class="govuk-link" href="{{ basePath }}/qa-date.html?returnUrl={{ basePath }}/examination.html">Change<span class="govuk-visually-hidden">QA Date</span></a>
           </dd>
         </div>
       
-        <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Report sent for QA</dt>
-          <dd class="govuk-summary-list__value">{{ qaReportSentDate if qaReportSentDate and qaReportSentDate != '-' else 'Not provided' }}</dd>
-          <dd class="govuk-summary-list__actions">
-            <a class="govuk-link" href="{{ basePath }}/qa-sent-to-panel-date.html?returnUrl={{ basePath }}/examination.html">Change<span class="govuk-visually-hidden">Inspector Report Sent to QA Panel Date</span></a>
-          </dd>
-        </div>
+        
         <div class="govuk-summary-list__row">
           <dt class="govuk-summary-list__key">Response received</dt>
           <dd class="govuk-summary-list__value">{{ qaPanelResponseDate if qaPanelResponseDate and qaPanelResponseDate != '-' else 'Not provided' }}</dd>
@@ -388,20 +384,20 @@ Examination overview– {{ serviceName }}
         </div>
         {% endif %}
         {% if finalReportIssueDate and finalReportIssueDate != '-' %}
-        <div class="govuk-summary-list__row">
+       <!--<div class="govuk-summary-list__row">
           <dt class="govuk-summary-list__key">Adopted</dt>
           <dd class="govuk-summary-list__value">{{ adoptionDate if adoptionDate and adoptionDate != '-' else 'Not provided' }}</dd>
           <dd class="govuk-summary-list__actions">
             <a class="govuk-link" href="{{ basePath }}/adoption-date.html?returnUrl={{ basePath }}/examination.html">Change<span class="govuk-visually-hidden">Adoption Date</span></a>
           </dd>
-        </div>
+        </div> 
         <div class="govuk-summary-list__row">
           <dt class="govuk-summary-list__key">Approved for CIL</dt>
           <dd class="govuk-summary-list__value">{{ approvedForCilDate if approvedForCilDate and approvedForCilDate != '-' else 'Not provided' }}</dd>
           <dd class="govuk-summary-list__actions">
             <a class="govuk-link" href="{{ basePath }}/approved-for-CIL-date.html?returnUrl={{ basePath }}/examination.html">Change<span class="govuk-visually-hidden">Approved for CIL Date</span></a>
           </dd>
-        </div>
+        </div>-->
         {% endif %}
         </dl>
       <h2 class="govuk-heading-l" id="plan-pause-section">Pause examination</h2>
@@ -457,14 +453,14 @@ Examination overview– {{ serviceName }}
           </dd>
         </div>
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Pause reason</dt>
+          <dt class="govuk-summary-list__key">Reason</dt>
           <dd class="govuk-summary-list__value">{{ planPauseReason if planPauseReason and planPauseReason != '-' else 'Not provided' }}</dd>
           <dd class="govuk-summary-list__actions">
             <a class="govuk-link" href="{{ basePath }}/plan-pause-reason.html?returnUrl={{ basePath }}/examination.html">Change<span class="govuk-visually-hidden">Reason For Pause</span></a>
           </dd>
         </div>
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Restarted</dt>
+          <dt class="govuk-summary-list__key">Restart date</dt>
           <dd class="govuk-summary-list__value">{{ planPauseActualEndDate if planPauseActualEndDate and planPauseActualEndDate != '-' else 'Not provided' }}</dd>
           <dd class="govuk-summary-list__actions">
             <a class="govuk-link" href="{{ basePath }}/plan-pause-actual-end.html?returnUrl={{ basePath }}/examination.html">Change<span class="govuk-visually-hidden">Plan Pause Actual End Date</span></a>

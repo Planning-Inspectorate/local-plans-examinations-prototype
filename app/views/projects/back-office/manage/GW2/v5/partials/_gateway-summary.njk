@@ -29,7 +29,9 @@
   <div class="govuk-summary-list__row">
     <dt class="govuk-summary-list__key">Submission received</dt>
     <dd class="govuk-summary-list__value">{{ gateway2ActualDate or 'Not provided' }}</dd>
-    <dd class="govuk-summary-list__actions"></dd>
+    <dd class="govuk-summary-list__actions">
+      <a class="govuk-link" href="/projects/back-office/manage/GW2/v5/gateway-2-date/actual?returnUrl=/projects/back-office/manage/GW2/v5/gateway-2">Change<span class="govuk-visually-hidden"> Gateway 2 submission received date</span></a>
+    </dd>
     </div>
     <div class="govuk-summary-list__row">
         <dt class="govuk-summary-list__key" style="width: 42%;">
@@ -48,7 +50,7 @@
     </dd>
   </div>
    <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Examination website</dt>
+          <dt class="govuk-summary-list__key">Evidence library link</dt>
           <dd class="govuk-summary-list__value">
             {% if examinationWebsite and examinationWebsite != '-' %}
               <a class="govuk-link" href="{{ examinationWebsite }}" target="_blank" rel="noopener noreferrer">{{ examinationWebsite }}</a>
@@ -57,7 +59,7 @@
             {% endif %}
           </dd>
           <dd class="govuk-summary-list__actions">
-            <a class="govuk-link" href="{{ basePath }}/examination-website.html?returnUrl=/projects/back-office/manage/GW2/v5/gateway-2">Change<span class="govuk-visually-hidden">Examination Website</span></a>
+            <a class="govuk-link" href="{{ basePath }}/examination-website.html?returnUrl=/projects/back-office/manage/GW2/v5/gateway-2">Change<span class="govuk-visually-hidden">Evidence library link</span></a>
           </dd>
     </div>
 </dl>

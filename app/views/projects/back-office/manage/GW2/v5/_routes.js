@@ -12,6 +12,8 @@ const GW2_V3_RECEIVED_DATE_KEY = 'gw2v5UploadV3ReceivedDate';
 const GW2_V3_REPLACE_DOCUMENT_ID_KEY = 'gw2v5UploadV3ReplaceDocumentId';
 const GW2_CONSULTATION_NOT_PROVIDED_KEY = 'gw2v5ConsultationNotProvided';
 const ISSUE_REPORT_SUCCESS_MESSAGE = 'Gateway 2 report has been issued.';
+const GW2_DOCUMENTS_URL = '/projects/back-office/manage/GW2/v5/gateway-2-documents';
+const EXAMPLE_EVIDENCE_LIBRARY = 'https://www.example.gov.uk/evidence-library';
 const GW2_DATE_FIELDS = {
   estimated: {
     sessionKey: 'gateway2EstimatedDate',
@@ -1374,7 +1376,7 @@ router.post('/assessor-notification', (req, res) => {
   const contact = req.session.gw2v6PendingNotification;
   if (contact) {
     const assessorName = contact.fullName || contact.name || [contact.firstName, contact.lastName].filter(Boolean).join(' ');
-    req.session.gw2v6NotificationMessage = `${assessorName} appointed as a GW2 assessor.`;
+    req.session.gw2v6NotificationMessage = `${assessorName} appointed as a GW2 assessor for this plan.`;
     delete req.session.gw2v6PendingNotification;
   }
   const returnUrl = req.body.returnUrl || '';
@@ -1424,9 +1426,12 @@ router.get('/gateway-2', (req, res) => {
 });
 
 router.get(['/examination-website', '/examination-website.html'], (req, res) => {
+  const returnUrl = req.query.returnUrl || '/projects/back-office/manage/GW2/v5/gateway-2';
   res.render('projects/back-office/manage/GW2/v5/examination-website', {
-    examinationWebsite: (req.session.examinationWebsite && req.session.examinationWebsite !== '-') ? req.session.examinationWebsite : '',
-    returnUrl: req.query.returnUrl || '/projects/back-office/manage/GW2/v5/gateway-2'
+    examinationWebsite: (req.session.examinationWebsite && req.session.examinationWebsite !== '-')
+      ? req.session.examinationWebsite
+      : returnUrl === GW2_DOCUMENTS_URL ? EXAMPLE_EVIDENCE_LIBRARY : '',
+    returnUrl
   });
 });
 
@@ -1462,6 +1467,9 @@ router.get('/gateway-2-documents', (req, res) => {
   const uploadedByCategory = getV3UploadedDocumentsByCategory(req);
   const notificationMessage = req.session.gateway2DocumentsNotificationMessage || '';
   delete req.session.gateway2DocumentsNotificationMessage;
+  const examinationWebsite = req.session.examinationWebsite && req.session.examinationWebsite !== '-'
+    ? req.session.examinationWebsite
+    : '';
   const notProvidedDocumentIds = req.session[GW2_CONSULTATION_NOT_PROVIDED_KEY]
     ? ['notice-of-intention', 'scoping-consultation-documents', 'scoping-feedback-summary']
     : [];
@@ -1471,6 +1479,9 @@ router.get('/gateway-2-documents', (req, res) => {
     submissionDate: formatDateForDisplay(req.session.submissionDate),
     serviceName: 'Manage a local plan',
     notificationMessage,
+    examinationWebsite,
+    exampleEvidenceLibrary: EXAMPLE_EVIDENCE_LIBRARY,
+    examinationWebsiteHref: normalizeExaminationWebsite(examinationWebsite),
     proceduralDocuments: documents.filter((doc) => doc.category === 'procedural'),
     consultationDocuments: documents.filter((doc) => doc.category === 'consultation'),
     planContentDocuments: documents.filter((doc) => doc.category === 'planContent'),
@@ -1806,7 +1817,7 @@ router.post('/upload/v3/check-answers', (req, res) => {
   const uploadedDocuments = getUploadedDocumentsFromFileData(req);
   mergeV3UploadedDocuments(req, selectedType);
   const safeCount = uploadedDocuments.length;
-  req.session.gateway2DocumentsNotificationMessage = `${safeCount} document${safeCount === 1 ? '' : 's'} added to this plan`;
+  req.session.gateway2DocumentsNotificationMessage = `${safeCount} document${safeCount === 1 ? '' : 's'} added to this plan.`;
 
   if (req.session.data) {
     delete req.session.data.fileData;
@@ -1882,7 +1893,7 @@ router.post('/upload/v3/document/:documentId/remove-confirm', (req, res) => {
       .consultation.concat(getV3UploadedDocumentsByCategory(req).procedural, getV3UploadedDocumentsByCategory(req).planContent, getV3UploadedDocumentsByCategory(req).planEvidence)
       .find((document) => getV3UploadedDocumentId(document) === req.params.documentId);
     removeV3UploadedDocumentById(req, req.params.documentId);
-    req.session.gateway2DocumentsNotificationMessage = `${uploadedDocument.originalname} removed from this plan.`;
+    req.session.gateway2DocumentsNotificationMessage = `${uploadedDocument.originalname} deleted.`;
 
     return req.session.save(() => {
       res.redirect(uploadedDocument && uploadedDocument.documentType
@@ -2062,17 +2073,18 @@ router.post('/upload/v1/check-answers', (req, res) => {
   const returnTo = getReturnTo(req);
   req.session.gw2v5UploadReturnTo = returnTo;
   if (!req.session.data) req.session.data = {};
-  const currentBatchCount = getUploadedDocumentsFromFileData(req).length;
-  const uploadedDocuments = mergeWorkshopDocuments(req);
-  const uploadedCount = uploadedDocuments.length;
+  const currentBatch = getUploadedDocumentsFromFileData(req);
+  const confirmedDocuments = currentBatch.length ? currentBatch : getUploadedDocuments(req);
+  mergeWorkshopDocuments(req);
 
-  const safeCount = uploadedCount > 0 ? uploadedCount : 0;
-  if (returnTo === 'workshop-documents') {
-    if (currentBatchCount > 0) {
-      req.session.gateway2DocumentsNotificationMessage = `${currentBatchCount} agenda${currentBatchCount === 1 ? '' : 's'} uploaded`;
+  if (confirmedDocuments.length && (returnTo !== 'workshop-documents' || currentBatch.length)) {
+    const names = confirmedDocuments.map(document => document.originalname).join(', ');
+    const message = `${names} ${confirmedDocuments.length === 1 ? 'has' : 'have'} been added to this plan.`;
+    if (returnTo === 'workshop-documents') {
+      req.session.gateway2DocumentsNotificationMessage = message;
+    } else {
+      req.session.notificationMessage = message;
     }
-  } else {
-    req.session.notificationMessage = `${safeCount} agenda${safeCount === 1 ? '' : 's'} uploaded`;
   }
 
   delete req.session.data.fileData;

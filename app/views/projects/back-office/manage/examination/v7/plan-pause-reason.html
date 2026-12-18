@@ -1,0 +1,35 @@
+{% extends "layouts/back-office.html" %}
+
+{% block pageTitle %}
+	Reason for pause – {{ serviceName }}
+{% endblock %}
+
+{% block beforeContent %}
+	{{ govukBackLink({
+		text: "Back",
+		href: (basePath + "/plan-pause.html?returnUrl=" + (returnUrl or (basePath + "/examination.html")) + "&pauseFlow=true" + ("&newPause=true" if newPause else "")) if pauseFlow else returnUrl
+	}) }}
+{% endblock %}
+
+{% block content %}
+	<div class="govuk-grid-row">
+		<div class="govuk-grid-column-two-thirds">
+			{% include "includes/back-office/examination-reference-caption.njk" %}
+			<h1 class="govuk-heading-l">Why is the examination being paused?</h1>
+			<form class="form" method="post" action="{{ basePath }}/plan-pause-reason">
+				<input type="hidden" name="pauseIndex" value="{{ pauseIndex }}">
+				<input type="hidden" name="newPause" value="{{ 'true' if newPause else 'false' }}">
+				<input type="hidden" name="pauseFlow" value="{{ 'true' if pauseFlow else 'false' }}">
+				<input type="hidden" name="returnUrl" value="{{ returnUrl }}">
+
+				<label class="govuk-label" for="plan-pause-reason">Add a short description of why the examination is being paused.</label>
+				<textarea class="govuk-textarea" id="plan-pause-reason" name="plan-pause-reason" rows="8">{{ planPauseReason }}</textarea>
+
+				<div class="govuk-button-group">
+					<button type="submit" class="govuk-button" data-module="govuk-button">{{ 'Continue' if pauseFlow else 'Save and return' }}</button>
+					<a href="{{ returnUrl or (basePath + '/examination.html') }}" class="govuk-link">Cancel</a>
+				</div>
+			</form>
+		</div>
+	</div>
+{% endblock %}

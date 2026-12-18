@@ -19,6 +19,7 @@
 			{% include "includes/back-office/examination-reference-caption.njk" %}
 			<h1 class="govuk-heading-l">When was the examination received?</h1>
 			<form class="form" method="post" action="{{ basePath }}/examination-actual">
+				<input type="hidden" name="returnUrl" value="{{ returnUrl }}">
 				{% set dateParts = examinationActualDate.split('/') if examinationActualDate else ['', '', ''] %}
 				<fieldset class="govuk-fieldset govuk-!-margin-bottom-2{% if error %} govuk-form-group--error{% endif %}" role="group" aria-describedby="{% if error %}date-error{% else %}examination-actual-date-hint{% endif %}">
 					{% if error %}<p class="govuk-error-message" id="date-error"><span class="govuk-visually-hidden">Error:</span> {{ error }}</p>{% endif %}

@@ -660,10 +660,13 @@ router.post('/plan-band', (req, res) => {
 });
 
 router.get(['/check-lpa', '/check-lpa.html'], (req, res) => {
+  const notificationMessage = req.session.overviewV2LpaNotification || '';
+  delete req.session.overviewV2LpaNotification;
   res.render('projects/back-office/manage/overview/v2/check-lpa', {
     caseRef: req.session.currentCaseRef || '',
     lpas: Array.isArray(req.session.lpas) ? req.session.lpas : [],
     lpaRegions: req.session.lpaRegions || {},
+    notificationMessage,
     returnUrl: overviewIndexUrl
   });
 });
@@ -700,6 +703,7 @@ router.post('/remove-LPA', (req, res) => {
     });
   }
 
+  req.session.overviewV2LpaNotification = `${removedLpa} was removed from this plan.`;
   req.session.save(() => res.redirect(overviewPlanningAuthoritiesUrl));
 });
 

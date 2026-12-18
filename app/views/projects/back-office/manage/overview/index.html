@@ -26,26 +26,35 @@
       {{ title }}
     </h1>
  
-   {% set version = "2" %}
+  <!-- {% set version = "3" %}
     <h2 class="govuk-heading-m">
       Version {{ version }}
-     <!-- {{ govukTag({
+     {{ govukTag({
         classes: 'govuk-tag--yellow govuk-!-margin-left-2',
         text: 'In progress'
-      }) }}-->
+      }) }}
     </h2>
-     <h3 class="govuk-heading-s">Last updated: 16 December 2026</h3>
+     <h3 class="govuk-heading-s">Last updated: 17 December 2026</h3>
     <p class="govuk-!-margin-bottom-2">Changes:</p>
  
     <ul class="govuk-list govuk-list--bullet">
-      <li>Updated based on E2E content review</li>
+      <li>Add a plan adoption date when the plan is found sound</li>
     </ul>
  
     {{ govukButton({
       html: 'View prototype',
-      href: '/projects/back-office/manage/overview/v' ~ version ~ '/index',
+      href: '/projects/back-office/manage/overview/v' ~ version ~ '/index?nav-overview=v3',
       isStartButton: true
-  }) }}
+  }) }} -->
+
+      <h2 class="govuk-heading-m">Version 2 </h2>
+        <h3 class="govuk-heading-s">Last updated: 18 December 2026</h3>
+      <p class="govuk-body">Updated based on E2E content review.</p>
+     {{ govukButton({
+        html: 'View prototype',
+        href: '/projects/back-office/manage/overview/v2/index?nav-overview=v2',
+        isStartButton: true
+      }) }}
  
     {% set v1HTML %}
  
@@ -60,7 +69,7 @@
  
       {{ govukButton({
         html: 'View prototype',
-        href: '/projects/back-office/manage/overview/v' ~ version ~ '/index',
+        href: '/projects/back-office/manage/overview/v' ~ version ~ '/index?nav-overview=v1',
         isStartButton: true
       }) }}
 

@@ -1,0 +1,78 @@
+{% extends "layouts/back-office.html" %}
+
+{% block pageTitle %}
+  Case notes - {{ currentCase.reference }}
+{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: "javascript:window.history.back()"
+  }) }}
+{% endblock %}
+
+{% block content %}
+<style>
+  .case-notes-table-container {
+    overflow-x: auto;
+  }
+
+  .case-notes-timestamp {
+    white-space: nowrap;
+  }
+</style>
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    {% include "includes/back-office/plan-reference-caption.njk" %}
+    <h1 class="govuk-heading-l" data-cy="page-heading">
+        Case notes
+    </h1>
+
+    <div class="case-notes-table-container" role="region" aria-label="Case notes" tabindex="0">
+    <table class="govuk-table" data-cy="case-notes-table">
+      <caption class="govuk-visually-hidden">Case notes</caption>
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header">Date and time</th>
+          <th scope="col" class="govuk-table__header">Note</th>
+          <th scope="col" class="govuk-table__header govuk-!-width-one-quarter">Added by</th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+        
+        {% if currentCase.caseNotes and currentCase.caseNotes.length > 0 %}
+          {% for note in currentCase.caseNotes %}
+          <tr class="govuk-table__row">
+            
+            <td class="govuk-table__cell">
+              {% if note.timestamp %}
+                <time class="case-notes-timestamp" datetime="{{ note.timestamp }}">{{ note.tableDate or note.timestamp }}{% if note.tableTime %} at {{ note.tableTime }}{% endif %}</time>
+              {% elif note.tableDate or note.tableTime %}
+                <time class="case-notes-timestamp">{% if note.tableDate %}{{ note.tableDate }}{% endif %}{% if note.tableDate and note.tableTime %} at {% endif %}{% if note.tableTime %}{{ note.tableTime }}{% endif %}</time>
+              {% else %}
+                {{ note.meta or 'Not provided' }}
+              {% endif %}
+            </td>
+            
+            <td class="govuk-table__cell govuk-!-text-break-word">
+              {{ note.text }}
+            </td>
+            
+            <td class="govuk-table__cell">
+              {{ note.tableUser | default("Alex Morgan") }}
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr class="govuk-table__row">
+            <td class="govuk-table__cell" colspan="3">No case notes found.</td>
+          </tr>
+        {% endif %}
+
+      </tbody>
+    </table>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

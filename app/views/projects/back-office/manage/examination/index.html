@@ -25,22 +25,22 @@
     <h1 class="govuk-heading-l">
       {{ title }}
     </h1>
-     {% set version = "6" %}
-    <h2 class="govuk-heading-m">
+     {% set version = "7" %}
+   <!-- <h2 class="govuk-heading-m">
       Version {{ version }}
-     <!-- {{ govukTag({
+     {{ govukTag({
         classes: 'govuk-tag--blue govuk-!-margin-left-2',
         text: 'In progress'
-      }) }} -->
+      }) }} 
     </h2>
-     <h3 class="govuk-heading-s">Last updated: 16 December 2026</h3>
+     <h3 class="govuk-heading-s">Last updated: 18 December 2026</h3>
     <p class="govuk-!-margin-bottom-2">Changes:</p>
  
     <ul class="govuk-list govuk-list--bullet">
  
       
        
-       <li>Updated based on E2E content review</li>
+       <li>Updated pause journey with an optional restart date</li>
        </ul>
 
  
@@ -48,9 +48,18 @@
       html: 'View prototype',
       href: '/projects/back-office/manage/examination/v' ~ version ~ '/examination',
       isStartButton: true
+    }) }} -->
+  
+    <h2 class="govuk-heading-m">Version 6</h2>
+     <h3 class="govuk-heading-s">Last updated: 18 December 2026</h3>
+    <p>Updated based on E2E content review.</p>
+    {{ govukButton({
+      html: 'View prototype',
+      href: '/projects/back-office/manage/examination/v6/examination',
+      isStartButton: true
     }) }}
     {{ govukDetails({
-      summaryText: "Version 5 notes",
+      summaryText: "Version 6 notes",
       html: '
 
     <li>Ability to pause and resume plan multiple times</li>

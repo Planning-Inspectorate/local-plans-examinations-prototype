@@ -404,7 +404,7 @@ router.post('/add-workshop/actual-duration', function (req, res) {
   syncLatestHearingFields(req.session);
   clearWorkingWorkshopData(req.session.data);
   delete req.session.data.editWorkshopIndex;
-  req.session.notificationMessage = 'Workshop set up';
+  req.session.notificationMessage = 'Workshop has been set up.';
 
   req.session.save(() => {
     res.redirect(`${req.baseUrl}/gateway-2`);
@@ -461,7 +461,7 @@ router.post('/add-workshop/end-date', function (req, res) {
   syncLatestHearingFields(req.session);
   clearWorkingWorkshopData(req.session.data);
   delete req.session.data.editWorkshopIndex;
-  req.session.notificationMessage = 'Workshop set up';
+  req.session.notificationMessage = 'Workshop has been set up.';
 
   req.session.save(() => {
     res.redirect(`${req.baseUrl}/gateway-2`);

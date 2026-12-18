@@ -150,6 +150,21 @@ GW2 submission - {{ serviceName }}
         <dd class="govuk-summary-list__actions">{% if document.hasDocuments %}<a class="govuk-link" href="/projects/back-office/manage/GW2/v5/document-type/{{ document.id }}">Manage</a> <span aria-hidden="true">|</span> {% endif %}<a class="govuk-link" href="/projects/back-office/manage/GW2/v5/document-type/{{ document.id }}/add">Add</a></dd>
       </div>
       {%- endfor -%}
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Evidence library link</dt>
+        <dd class="govuk-summary-list__value">
+          {% if examinationWebsiteHref %}
+            <a class="govuk-link" href="{{ examinationWebsiteHref }}" target="_blank" rel="noopener noreferrer">{{ examinationWebsite }}<span class="govuk-visually-hidden"> (opens in a new tab)</span></a>
+          {% elif examinationWebsite %}
+            {{ examinationWebsite }}
+          {% else %}
+            <a class="govuk-link" href="#">{{ exampleEvidenceLibrary }}</a>
+          {% endif %}
+        </dd>
+        <dd class="govuk-summary-list__actions">
+          <a class="govuk-link" href="/projects/back-office/manage/GW2/v5/examination-website?returnUrl=/projects/back-office/manage/GW2/v5/gateway-2-documents">Change<span class="govuk-visually-hidden"> evidence library link</span></a>
+        </dd>
+      </div>
     </dl>
     
   </div>

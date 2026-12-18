@@ -1,0 +1,56 @@
+{% extends "layouts/back-office.html" %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+
+{% block pageTitle %}
+	When was the plan adopted? – {{ serviceName }}
+{% endblock %}
+
+{% block beforeContent %}
+	{{ govukBackLink({
+		text: "Back",
+		href: "/projects/back-office/manage/overview/v3/index"
+	}) }}
+{% endblock %}
+
+{% block content %}
+	<div class="govuk-grid-row">
+		<div class="govuk-grid-column-two-thirds">
+			{% if error %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: [{ text: error, href: "#adoption-date-day" }] }) }}{% endif %}
+			{% include "includes/back-office/plan-reference-caption.njk" %}
+			<h1 class="govuk-heading-l">When was the plan adopted?</h1>
+			<form class="form" method="post" action="/projects/back-office/manage/overview/v3/adoption-date">
+				{% set dateParts = adoptionDate.split('/') if adoptionDate else ['', '', ''] %}
+				<fieldset class="govuk-fieldset govuk-!-margin-bottom-2{% if error %} govuk-form-group--error{% endif %}" role="group" aria-describedby="{% if error %}adoption-date-error{% else %}adoption-date-hint{% endif %}">
+					<legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
+						<span class="govuk-visually-hidden">Adoption date</span>
+					</legend>
+					{% if error %}<p class="govuk-error-message" id="adoption-date-error"><span class="govuk-visually-hidden">Error:</span> {{ error }}</p>{% endif %}
+					<div class="govuk-date-input" id="adoption-date">
+						<div class="govuk-date-input__item">
+							<div class="govuk-form-group">
+								<label class="govuk-label govuk-date-input__label" for="adoption-date-day">Day</label>
+								<input class="govuk-input govuk-date-input__input govuk-input--width-2{% if error %} govuk-input--error{% endif %}" id="adoption-date-day" name="adoption-date-day" type="text" inputmode="numeric" value="{{ dateParts[0] }}"{% if error %} aria-describedby="adoption-date-error"{% endif %}>
+							</div>
+						</div>
+						<div class="govuk-date-input__item">
+							<div class="govuk-form-group">
+								<label class="govuk-label govuk-date-input__label" for="adoption-date-month">Month</label>
+								<input class="govuk-input govuk-date-input__input govuk-input--width-2{% if error %} govuk-input--error{% endif %}" id="adoption-date-month" name="adoption-date-month" type="text" inputmode="numeric" value="{{ dateParts[1] }}"{% if error %} aria-describedby="adoption-date-error"{% endif %}>
+							</div>
+						</div>
+						<div class="govuk-date-input__item">
+							<div class="govuk-form-group">
+								<label class="govuk-label govuk-date-input__label" for="adoption-date-year">Year</label>
+								<input class="govuk-input govuk-date-input__input govuk-input--width-4{% if error %} govuk-input--error{% endif %}" id="adoption-date-year" name="adoption-date-year" type="text" inputmode="numeric" value="{{ dateParts[2] }}"{% if error %} aria-describedby="adoption-date-error"{% endif %}>
+							</div>
+						</div>
+					</div>
+				</fieldset>
+			<div class="govuk-button-group">
+				<button type="submit" class="govuk-button" data-module="govuk-button">Save and return</button>
+				<a href="/projects/back-office/manage/overview/v3/index" class="govuk-link">Cancel</a>
+			</div>
+			</form>
+		</div>
+	</div>
+{% endblock %}

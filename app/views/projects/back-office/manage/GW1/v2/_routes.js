@@ -706,7 +706,7 @@ router.post('/gateway-1-signed-sla-check', (req, res) => {
 	delete req.session.gw1v2PendingSlaReceivedDate;
 	applyStatusEvent(req, 'SLA_CONFIRMED', { res, source: 'GW1 signed SLA confirmation POST' });
 
-	req.session.notificationMessage = 'Signed SLA uploaded';
+	req.session.notificationMessage = 'Signed SLA has been added to this plan.';
 
 	if (req.session && req.session.data) {
 		req.session.data.fileData = '';

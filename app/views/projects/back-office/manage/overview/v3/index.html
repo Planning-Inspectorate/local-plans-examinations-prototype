@@ -1,0 +1,562 @@
+{% extends "layouts/back-office.html" %}
+
+{% block pageTitle %}
+Plan overview – {{ serviceName }}
+{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+  text: "Back",
+  href: returnUrl or "javascript:window.history.back()"
+}) }}
+{% endblock %}
+
+{% block content %}
+
+{% set showContactOrganisation = lpas and lpas.length > 1 %}
+
+{# Accessibility note:
+   Keep one clear page heading (h1), then use h2 for major sections and h3 for subsections.
+#}
+
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    {% if protocolSuccessMessage %}
+        {{ govukNotificationBanner({
+          type: "success",
+          text: protocolSuccessMessage
+        }) }}
+      {% endif %}
+    {% include "includes/back-office/plan-header.njk" %}
+
+      {% set currentSection = "overview" %}
+        {% include "includes/back-office/secondary-nav.njk" %}
+
+      <h2 class="govuk-heading-l">Overview</h2>
+
+      {# Case Notes Section #}
+      <h3 class="govuk-heading-m govuk-!-margin-bottom-2">Case notes</h3>
+
+      {% set caseNotesHtml %}
+        <form method="POST" action="/projects/back-office/manage/overview/v3/index">
+          <input type="hidden" name="returnTo" value="/projects/back-office/manage/overview/v3/index">
+          <div class="govuk-grid-row">
+            <div class="govuk-grid-column-full">
+              {{ govukCharacterCount({
+                name: "comment",
+                id: "comment",
+                maxlength: 500,
+                rows: 5,
+                label: {
+                  text: "Case notes are only visible to Planning Inspectorate staff. They should be used to share informal progress updates. You cannot delete case notes."
+                  
+                }
+              }) }}
+            </div>
+          </div>
+          {{ govukButton({
+            text: "Save note",
+            classes: "govuk-button--secondary govuk-!-margin-bottom-1"
+          }) }}
+        </form>
+
+        {% if currentCase.caseNotes and currentCase.caseNotes.length > 0 %}
+          <div>
+            <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
+
+            {% for note in currentCase.caseNotes %}
+              {% if loop.index <= 4 %}
+                <section>
+                  <p class="govuk-body govuk-!-margin-bottom-1 govuk-!-text-break-word">
+                    {{ note.text }}
+                  </p>
+                  <p class="govuk-hint govuk-!-margin-bottom-6">
+                    {{ note.meta }}
+                  </p>
+                  <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
+                </section>
+              {% endif %}
+            {% endfor %}
+
+            {% if currentCase.caseNotes.length > 4 %}
+              <p class="govuk-body">
+                <a class="govuk-link govuk-link" href="/projects/back-office/manage/overview/v3/case-notes?ref={{ currentCase.reference }}">
+                  Show all {{ currentCase.caseNotes.length }} notes
+                </a>
+              </p>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endset %}
+
+      {% set noteCount = currentCase.caseNotes | length if currentCase.caseNotes else 0 %}
+
+      {{ govukDetails({
+        id: "case-notes-details",
+        summaryText: noteCount ~ " case notes",
+        html: caseNotesHtml
+      }) }}
+
+      <script>
+        (function () {
+          var detailsKey = 'caseNotesOpen-v3';
+          var draftKey = 'caseNotesDraft-v3';
+          var el = document.getElementById('case-notes-details');
+          var textarea = document.getElementById('comment');
+
+          // Restore details open state
+          if (el) {
+            if (localStorage.getItem(detailsKey) === 'true') el.setAttribute('open', '');
+            el.addEventListener('toggle', function () {
+              localStorage.setItem(detailsKey, el.open ? 'true' : 'false');
+            });
+          }
+
+          // Restore draft textarea content
+          if (textarea) {
+            var saved = localStorage.getItem(draftKey);
+            if (saved) textarea.value = saved;
+
+            // Save as user types
+            textarea.addEventListener('input', function () {
+              localStorage.setItem(draftKey, textarea.value);
+            });
+          }
+
+          // Clear draft when form is submitted
+          var form = textarea && textarea.closest('form');
+          if (form) {
+            form.addEventListener('submit', function () {
+              localStorage.removeItem(draftKey);
+            });
+          }
+        })();
+      </script>
+
+    </div>
+  </div>
+
+  <h3 class="govuk-heading-m">Plan details</h3>
+  <dl class="govuk-summary-list govuk-summary-list-timetable app-overview-plan-details">
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Title</dt>
+          <dd class="govuk-summary-list__value">{{ planTitle if planTitle and planTitle != '-' else 'Not provided' }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="/projects/back-office/manage/overview/v3/plan-title">{{ 'Change' if planTitle and planTitle != '-' else 'Add' }}<span class="govuk-visually-hidden"> {{ 'Change' if planTitle and planTitle != '-' else 'Add' }} the plan title</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Type</dt>
+          <dd class="govuk-summary-list__value">{% if planType and planType != '-' %}{% if planType == 'local-plan' or planType == 'Local Plan' %}Local plan{% else %}{{ planType }}{% endif %}{% else %}Not provided{% endif %}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="/projects/back-office/manage/overview/v3/plan-type">{{ 'Change' if planType and planType != '-' else 'Add' }}<span class="govuk-visually-hidden"> {{ 'Change' if planType and planType != '-' else 'Add' }} the plan type</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Band</dt>
+          <dd class="govuk-summary-list__value">{{ planBand if planBand and planBand != '-' else 'Not provided' }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="/projects/back-office/manage/overview/v3/plan-band">{{ 'Change' if planBand and planBand != '-' else 'Add' }}<span class="govuk-visually-hidden"> {{ 'Change' if planBand and planBand != '-' else 'Add' }} the plan band</span></a>
+          </dd>
+        </div>
+        {% if lpas and lpas.length > 0 %}
+          {% for lpa in lpas %}
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Planning authorities{% if lpas.length > 1 %} {{ loop.index }}{% endif %}</dt>
+          <dd class="govuk-summary-list__value">
+            {{ lpa }}
+          </dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="/projects/back-office/manage/overview/v3/check-lpa">Manage<span class="govuk-visually-hidden"> planning authorities</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Region {% if lpas.length > 1 %}{{ loop.index }}{% endif %}</dt>
+          <dd class="govuk-summary-list__value">
+            {{ lpaRegions[lpa] if lpaRegions[lpa] and lpaRegions[lpa] != '-' else 'Not provided' }}
+          </dd>
+          <dd class="govuk-summary-list__actions">
+           <!-- <a class="govuk-link" href="/projects/back-office/manage/overview/v1/LPA-region?index={{ loop.index0 }}">{{ 'Change' if lpaRegions[lpa] and lpaRegions[lpa] != '-' else 'Add' }}<span class="govuk-visually-hidden"> {{ 'Change' if lpaRegions[lpa] and lpaRegions[lpa] != '-' else 'Add' }} region for LPA {{ loop.index }}</span></a>-->
+          </dd>
+        </div>
+          {% endfor %}
+        {% else %}
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Planning authorities</dt>
+          <dd class="govuk-summary-list__value">Not provided</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="/projects/back-office/manage/overview/v3/check-lpa">Manage<span class="govuk-visually-hidden"> planning authorities</span></a>
+          </dd>
+        </div>
+        {% endif %}
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Case officer</dt>
+          <dd class="govuk-summary-list__value">{{ caseOfficer if caseOfficer and caseOfficer != '-' else 'Not provided' }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="/projects/back-office/manage/overview/v3/case-officer-name">{{ 'Change' if caseOfficer and caseOfficer != '-' else 'Add' }}<span class="govuk-visually-hidden"> {{ 'Change' if caseOfficer and caseOfficer != '-' else 'Add' }} the case officer</span></a>
+          </dd>
+        </div>
+      <!-- <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Examination website</dt>
+          <dd class="govuk-summary-list__value">
+          {% if examinationWebsite and examinationWebsite != '-' %}
+            {% if examinationWebsiteHref %}
+              <a class="govuk-link" href="{{ examinationWebsiteHref }}" target="_blank" rel="noopener noreferrer">{{ examinationWebsite }}<span class="govuk-visually-hidden"> (opens in a new tab)</span></a>
+            {% else %}
+              {{ examinationWebsite }}
+            {% endif %}
+          {% else %}
+            Not provided
+          {% endif %}
+          </dd>
+          <dd class="govuk-summary-list__actions">
+            <ul class="govuk-summary-list__actions-list">
+              <li class="govuk-summary-list__actions-list-item">
+                <a class="govuk-link" href="/projects/back-office/manage/GW3/v5/examination-website?returnUrl=/projects/back-office/manage/overview/v3/index">{{ 'Change' if examinationWebsite and examinationWebsite != '-' and examinationWebsite != 'Not provided' else 'Add' }}<span class="govuk-visually-hidden"> examination website</span></a>
+              </li>
+            </ul>
+          </dd>
+        </div>
+         </dl>
+      </dl>
+
+
+      <h3 class="govuk-heading-m">Planning authority contacts</h3>
+      <dl class="govuk-summary-list app-overview-plan-details">-->
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Contacts</dt>
+          <dd class="govuk-summary-list__value">
+            {% if planningAuthorityContacts.length %}
+              <ul class="govuk-list govuk-list--bullet">
+                {% for contact in planningAuthorityContacts %}
+                  <li>
+                    {{ contact.fullName }}<br>
+                    {% if contact.email %}{{ contact.email }}<br>{% endif %}
+                    {% if contact.phone %}{{ contact.phone }}<br>{% endif %}
+                    {% if showContactOrganisation and contact.organisation %}{{ contact.organisation }}{% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              No contacts added
+            {% endif %}
+          </dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="/projects/back-office/manage/overview/v3/contacts">Manage<span class="govuk-visually-hidden"> planning authority contacts</span></a>
+          </dd>
+        </div>
+        {% set poFirstName = (programmeOfficerContact.firstName or '') | trim %}
+        {% set poLastName = (programmeOfficerContact.lastName or '') | trim %}
+        {% set poEmail = (programmeOfficerContact.email or '') | trim %}
+        {% set poPhone = (programmeOfficerContact.phone or '') | trim %}
+        {% set hasProgrammeOfficer = (poFirstName and poFirstName != '-') or (poLastName and poLastName != '-') or (poEmail and poEmail != '-') or (poPhone and poPhone != '-') %}
+        <!--<div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Programme officer</dt>
+          <dd class="govuk-summary-list__value">
+          {% if hasProgrammeOfficer %}
+            {% if (poFirstName and poFirstName != '-') or (poLastName and poLastName != '-') %}{{ poFirstName if poFirstName != '-' }} {{ poLastName if poLastName != '-' }}<br>{% endif %}
+            {% if poEmail and poEmail != '-' %}{{ poEmail }}<br>{% endif %}
+            {% if poPhone and poPhone != '-' %}{{ poPhone }}{% endif %}
+          {% else %}
+            Not provided
+          {% endif %}
+          </dd>
+          <dd class="govuk-summary-list__actions">
+            <ul class="govuk-summary-list__actions-list">
+              <li class="govuk-summary-list__actions-list-item">
+                <a class="govuk-link" href="{{ programmeOfficerEditUrl }}?returnUrl=/projects/back-office/manage/overview/v3/index">{{ 'Change' if hasProgrammeOfficer else 'Add' }}<span class="govuk-visually-hidden"> programme officer</span></a>
+              </li>
+            </ul>
+          </dd>
+        </div>-->
+      </dl>
+<!-- Assessors and inspectors section 
+      <h3 class="govuk-heading-m">Assessors and inspectors</h3>
+      <dl class="govuk-summary-list app-overview-plan-details">
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">GW2 assessors</dt>
+          <dd class="govuk-summary-list__value">
+            {% if gateway2AssessorEntries.length %}
+              <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+                {% for assessor in gateway2AssessorEntries %}
+                  <li>{{ assessor.displayName }}</li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              Not provided
+            {% endif %}
+          </dd>
+          <dd class="govuk-summary-list__actions">
+            {% if gateway2AssessorEntries.length %}
+              <a class="govuk-link" href="/projects/back-office/manage/GW2/v5/gateway-2#assessors">View<span class="govuk-visually-hidden"> GW2 assessors</span></a>
+            {% endif %}
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">GW3 assessors</dt>
+          <dd class="govuk-summary-list__value">
+            {% if gateway3AssessorEntries.length %}
+              <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+                {% for assessor in gateway3AssessorEntries %}
+                  <li>{{ assessor.displayName }}</li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              Not provided
+            {% endif %}
+          </dd>
+          <dd class="govuk-summary-list__actions">
+            {% if gateway3AssessorEntries.length %}
+              <a class="govuk-link" href="/projects/back-office/manage/GW3/v5/gateway-3#assessors">View<span class="govuk-visually-hidden"> GW3 assessors</span></a>
+            {% endif %}
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Inspectors</dt>
+          <dd class="govuk-summary-list__value">
+            {% if examinationInspectorEntries.length %}
+              <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+                {% for inspector in examinationInspectorEntries %}
+                  <li>{{ inspector.displayName }}</li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              Not provided
+            {% endif %}
+          </dd>
+          <dd class="govuk-summary-list__actions">
+            {% if examinationInspectorEntries.length %}
+              <a class="govuk-link" href="/projects/back-office/manage/examination/v6/examination#inspectors">View<span class="govuk-visually-hidden"> inspectors</span></a>
+            {% endif %}
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">QA inspectors</dt>
+          <dd class="govuk-summary-list__value">
+            {% if qaInspectorEntries.length %}
+              <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+                {% for inspector in qaInspectorEntries %}
+                  <li>{{ inspector.displayName }}</li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              Not provided
+            {% endif %}
+          </dd>
+          <dd class="govuk-summary-list__actions">
+            {% if qaInspectorEntries.length %}
+              <a class="govuk-link" href="/projects/back-office/manage/examination/v6/examination#qa-inspectors">View<span class="govuk-visually-hidden"> QA inspectors</span></a>
+            {% endif %}
+          </dd>
+        </div>
+      </dl>
+      <!--<h2 class="govuk-heading-l">Protocol</h2>
+      <p class="govuk-body"><a class="govuk-link" href="/projects/back-office/manage/overview/v3/protocol?returnUrl=/projects/back-office/manage/overview/v3/index">{{ 'Add another protocol' if protocolRecords and protocolRecords.length else 'Add protocol details' }}</a></p>
+      {% if protocolRecords and protocolRecords.length %}
+      {% for protocol in protocolRecords %}
+      <h3 class="govuk-heading-s">Protocol {{ loop.index }}</h3>
+      <dl class="govuk-summary-list govuk-summary-list-timetable">
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Document</dt>
+          <dd class="govuk-summary-list__value">
+            {{ protocol.type | capitalize }}
+          </dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="/projects/back-office/manage/overview/v3/protocol?recordIndex={{ protocol.index }}&amp;returnUrl=/projects/back-office/manage/overview/v3/index">Change<span class="govuk-visually-hidden"> protocol {{ loop.index }} document</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Date sent</dt>
+          <dd class="govuk-summary-list__value">
+            {{ protocol.sentDateDisplay or 'Not provided' }}
+          </dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="/projects/back-office/manage/overview/v3/protocol-sent?recordIndex={{ protocol.index }}&amp;returnUrl=/projects/back-office/manage/overview/v3/index">{{ 'Change' if protocol.sentDate else 'Add' }}<span class="govuk-visually-hidden"> {{ 'Change' if protocol.sentDate else 'Add' }} protocol {{ loop.index }} sent date</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Date received</dt>
+          <dd class="govuk-summary-list__value">
+            {{ protocol.receivedDateDisplay or 'Not provided' }}
+          </dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="/projects/back-office/manage/overview/v3/protocol-received?recordIndex={{ protocol.index }}&amp;returnUrl=/projects/back-office/manage/overview/v3/index">{{ 'Change' if protocol.receivedDate else 'Add' }}<span class="govuk-visually-hidden"> {{ 'Change' if protocol.receivedDate else 'Add' }} protocol {{ loop.index }} received date</span></a>
+          </dd>
+        </div>
+        {% if protocol.totalDays != '' %}
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Total business days</dt>
+          <dd class="govuk-summary-list__value">
+            {{ protocol.totalDays }}
+          </dd>
+        </div>
+        {% endif %}
+      </dl>
+      <p class="govuk-body"><a class="govuk-link" href="/projects/back-office/manage/overview/v3/protocol/remove?recordIndex={{ protocol.index }}&amp;returnUrl=/projects/back-office/manage/overview/v3/index">Remove protocol {{ loop.index }}</a></p>
+      {% endfor %}
+      {% endif %}-->
+         
+     <!-- <h2 class="govuk-heading-l">Purchase order numbers</h2>
+      {% if purchaseOrders and purchaseOrders.length %}
+        <dl class="govuk-summary-list govuk-summary-list-timetable">
+          {% for purchaseOrder in purchaseOrders %}
+          <div class="govuk-summary-list__row">
+            <dt class="govuk-summary-list__key">{{ purchaseOrder.ponNumber }}</dt>
+            <dd class="govuk-summary-list__value">
+              {{ purchaseOrder.stageLabel or purchaseOrder.stage }}
+              {% if purchaseOrder.source == 'front-office' %}
+                <br>Submitted by LPA on {{ purchaseOrder.dateAdded or 'Date not recorded' }}
+              {% else %}
+                <br>Added by {{ purchaseOrder.sourceName or caseOfficer or 'Case officer' }} on {{ purchaseOrder.dateAdded or 'Date not recorded' }}
+              {% endif %}
+              {% if purchaseOrder.notes %}<br>{{ purchaseOrder.notes }}{% else %}<br>No note added{% endif %}
+              <br><a class="govuk-link" href="/projects/back-office/manage/overview/v3/pon-note?source={{ purchaseOrder.source }}&amp;index={{ purchaseOrder.index }}">{{ 'Change note' if purchaseOrder.notes else 'Add note' }}</a>
+            </dd>
+            <dd class="govuk-summary-list__actions">
+              <a class="govuk-link" href="/projects/back-office/manage/overview/v3/purchase-orders/remove?index={{ purchaseOrder.index }}&amp;returnUrl=/projects/back-office/manage/overview/v3/index">Remove<span class="govuk-visually-hidden"> purchase order {{ loop.index }}</span></a>
+              {% if purchaseOrder.source != 'front-office' %}
+                <a class="govuk-link" href="/projects/back-office/manage/overview/v3/pon?edit={{ purchaseOrder.index }}">Change<span class="govuk-visually-hidden"> purchase order {{ loop.index }}</span></a>
+              {% endif %}
+            </dd>
+          </div>
+          {% endfor %}
+        </dl>
+      {% endif %}
+
+      <h3 class="govuk-heading-m">Summary list layout</h3>
+      {% if purchaseOrders and purchaseOrders.length %}
+        {% for purchaseOrder in purchaseOrders %}
+          <dl class="govuk-summary-list">
+            <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key">PO number</dt>
+              <dd class="govuk-summary-list__value">{{ purchaseOrder.ponNumber }}</dd>
+              <dd class="govuk-summary-list__actions">
+                <a class="govuk-link" href="/projects/back-office/manage/overview/v3/purchase-orders/remove?index={{ purchaseOrder.index }}&amp;returnUrl=/projects/back-office/manage/overview/v3/index">Remove</a>
+                {% if purchaseOrder.source != 'front-office' %}
+                  <a class="govuk-link" href="/projects/back-office/manage/overview/v3/pon?edit={{ purchaseOrder.index }}">Change</a>
+                {% endif %}
+              </dd>
+            </div>
+            <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key">Stage</dt>
+              <dd class="govuk-summary-list__value">{{ purchaseOrder.stageLabel or purchaseOrder.stage }}</dd>
+            </div>
+            <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key">Source</dt>
+              <dd class="govuk-summary-list__value">{% if purchaseOrder.source == 'front-office' %}Front office{% else %}Back office{% endif %}</dd>
+            </div>
+            <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key">Date</dt>
+              <dd class="govuk-summary-list__value">{{ purchaseOrder.dateAdded or 'Date not recorded' }}</dd>
+            </div>
+            <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key">Note</dt>
+              <dd class="govuk-summary-list__value">{{ purchaseOrder.notes or 'No note added' }}</dd>
+              <dd class="govuk-summary-list__actions">
+                <a class="govuk-link" href="/projects/back-office/manage/overview/v3/pon-note?source={{ purchaseOrder.source }}&amp;index={{ purchaseOrder.index }}">{{ 'Change note' if purchaseOrder.notes else 'Add note' }}</a>
+              </dd>
+            </div>
+          </dl>
+        {% endfor %}
+      {% else %}
+        <p class="govuk-body">No purchase orders added yet.</p>
+      {% endif %}
+
+      <h3 class="govuk-heading-m">Summary card layout</h3>
+      {% if purchaseOrders and purchaseOrders.length %}
+        {% for purchaseOrder in purchaseOrders %}
+          <div class="govuk-summary-card">
+            <div class="govuk-summary-card__title-wrapper">
+              <h4 class="govuk-summary-card__title">{{ purchaseOrder.ponNumber }}</h4>
+              <ul class="govuk-summary-card__actions">
+                <li class="govuk-summary-card__action">
+                  <a class="govuk-link" href="/projects/back-office/manage/overview/v3/purchase-orders/remove?index={{ purchaseOrder.index }}&amp;returnUrl=/projects/back-office/manage/overview/v3/index">Remove</a>
+                </li>
+                {% if purchaseOrder.source != 'front-office' %}
+                  <li class="govuk-summary-card__action">
+                    <a class="govuk-link" href="/projects/back-office/manage/overview/v3/pon?edit={{ purchaseOrder.index }}">Change</a>
+                  </li>
+                {% endif %}
+              </ul>
+            </div>
+            <div class="govuk-summary-card__content">
+              <dl class="govuk-summary-list">
+                <div class="govuk-summary-list__row">
+                  <dt class="govuk-summary-list__key">Stage</dt>
+                  <dd class="govuk-summary-list__value">{{ purchaseOrder.stageLabel or purchaseOrder.stage }}</dd>
+                </div>
+                <div class="govuk-summary-list__row">
+                  <dt class="govuk-summary-list__key">Source</dt>
+                  <dd class="govuk-summary-list__value">{{ 'Front office' if purchaseOrder.source == 'front-office' else 'Back office' }}</dd>
+                </div>
+                <div class="govuk-summary-list__row">
+                  <dt class="govuk-summary-list__key">Date</dt>
+                  <dd class="govuk-summary-list__value">{{ purchaseOrder.dateAdded or 'Date not recorded' }}</dd>
+                </div>
+                <div class="govuk-summary-list__row">
+                  <dt class="govuk-summary-list__key">Note</dt>
+                  <dd class="govuk-summary-list__value">{{ purchaseOrder.notes or 'No note added' }}</dd>
+                  <dd class="govuk-summary-list__actions">
+                    <a class="govuk-link" href="/projects/back-office/manage/overview/v3/pon-note?source={{ purchaseOrder.source }}&amp;index={{ purchaseOrder.index }}">{{ 'Change note' if purchaseOrder.notes else 'Add note' }}</a>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="govuk-body">No purchase orders added yet.</p>
+      {% endif %}
+
+      <p><a class="govuk-link" href="/projects/back-office/manage/overview/v3/pon.html">Add purchase order number</a></p>
+      <p><a class="govuk-link" href="/projects/back-office/manage/overview/v3/purchase-orders">View all purchase order numbers</a></p>-->
+     <!--<h2 class="govuk-heading-l">Case management</h2>
+      <div class="govuk-button-group">
+       <form method="get" action="/projects/back-office/manage/examination/v4/withdrawn.html">
+          <button type="submit" class="govuk-button govuk-button--warning">
+            Withdraw case
+          </button>
+        </form>
+       </div>-->
+         {% if showAdoptionDate %}
+   <dl class="govuk-summary-list govuk-summary-list-timetable app-overview-plan-details">      
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Plan adopted</dt>
+          <dd class="govuk-summary-list__value">{{ adoptionDate if adoptionDate and adoptionDate != '-' else 'Not provided' }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="/projects/back-office/manage/overview/v3/adoption-date">{{ 'Change' if adoptionDate and adoptionDate != '-' else 'Add' }}<span class="govuk-visually-hidden"> plan adoption date</span></a>
+          </dd>
+        </div>
+        {% endif %}
+      </dl>
+       <p class="govuk-body"><a class="govuk-link" href="/projects/back-office/manage/delete-case/v2/delete-case-reason.html?caseRef={{ caseRef | urlencode }}">Delete case</a></p>
+     </div>
+   </div>
+ </div>
+   </div>
+ </div>
+{% endblock %}
+{% block footer %}
+ <!--{% block footerStart %}
+    {% from "govuk/components/feedback/macro.njk" import govukFeedback %}
+    {% call govukFeedback({
+      titleText: "Help us improve this service",
+      classes: "app-overview-feedback"
+    }) %}
+      <p class="govuk-body">
+        Tell us about your experience using this service.<br><a href="#" class="govuk-link">Give us your feedback</a>
+      </p>
+    {% endcall %}
+  {% endblock %}-->
+    
+
+  {% set footerLinks = [
+    { href: '/projects/back-office/manage/overview/v3/set-plan-sound', text: 'Plan found sound' },
+    { href: '/projects/back-office/manage/overview/v3/set-protocol-state?state=none', text: 'Protocol: no records' },
+    { href: '/projects/back-office/manage/overview/v3/set-protocol-state?state=sent', text: 'Protocol: sent' },
+    { href: '/projects/back-office/manage/overview/v3/set-protocol-state?state=received', text: 'Protocol: received' },
+    { href: '/projects/back-office/manage/clear-data.html', text: 'Clear prototype data' }
+  ] %}
+  {% include "includes/footer.njk" %}
+{% endblock %}

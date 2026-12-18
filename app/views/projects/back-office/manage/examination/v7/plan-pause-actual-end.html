@@ -1,0 +1,51 @@
+{% extends "layouts/back-office.html" %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+
+{% block pageTitle %}
+  {% if error %}Error: {% endif %}When did the examination restart? – {{ serviceName }}
+{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: (basePath + "/plan-pause-reason?returnUrl=" + (returnUrl or (basePath + "/examination.html")) + "&pauseFlow=true" + ("&newPause=true" if newPause else "")) if pauseFlow else (returnUrl or (basePath + "/examination.html"))
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if error %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: [{ text: error, href: "#plan-pause-actual-end-date-day" }] }) }}{% endif %}
+      {% include "includes/back-office/examination-reference-caption.njk" %}
+      <h1 class="govuk-heading-l">What is the examination restart date? (optional)</h1>
+      <form class="form" method="post" action="{{ basePath }}/plan-pause-actual-end">
+        <input type="hidden" name="pauseIndex" value="{{ pauseIndex }}">
+        <input type="hidden" name="pauseFlow" value="{{ 'true' if pauseFlow else 'false' }}">
+        <input type="hidden" name="newPause" value="{{ 'true' if newPause else 'false' }}">
+        <input type="hidden" name="returnUrl" value="{{ returnUrl }}">
+        {% set dateParts = planPauseActualEndDate.split('/') if planPauseActualEndDate else ['', '', ''] %}
+        <fieldset class="govuk-fieldset govuk-!-margin-bottom-6{% if error %} govuk-form-group--error{% endif %}" role="group"{% if error %} aria-describedby="plan-pause-actual-end-date-error"{% endif %}>
+          <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
+            <span class="govuk-visually-hidden">Examination restart date</span>
+          </legend>
+          {% if error %}<p class="govuk-error-message" id="plan-pause-actual-end-date-error"><span class="govuk-visually-hidden">Error:</span> {{ error }}</p>{% endif %}
+          <div class="govuk-date-input" id="plan-pause-actual-end-date">
+            <div class="govuk-date-input__item"><div class="govuk-form-group">
+              <label class="govuk-label govuk-date-input__label" for="plan-pause-actual-end-date-day">Day</label>
+              <input class="govuk-input govuk-date-input__input govuk-input--width-2{% if error %} govuk-input--error{% endif %}" id="plan-pause-actual-end-date-day" name="plan-pause-actual-end-date-day" type="text" inputmode="numeric" value="{{ dateParts[0] }}"{% if error %} aria-describedby="plan-pause-actual-end-date-error"{% endif %}>
+            </div></div>
+            <div class="govuk-date-input__item"><div class="govuk-form-group">
+              <label class="govuk-label govuk-date-input__label" for="plan-pause-actual-end-date-month">Month</label>
+              <input class="govuk-input govuk-date-input__input govuk-input--width-2{% if error %} govuk-input--error{% endif %}" id="plan-pause-actual-end-date-month" name="plan-pause-actual-end-date-month" type="text" inputmode="numeric" value="{{ dateParts[1] }}"{% if error %} aria-describedby="plan-pause-actual-end-date-error"{% endif %}>
+            </div></div>
+            <div class="govuk-date-input__item"><div class="govuk-form-group">
+              <label class="govuk-label govuk-date-input__label" for="plan-pause-actual-end-date-year">Year</label>
+              <input class="govuk-input govuk-date-input__input govuk-input--width-4{% if error %} govuk-input--error{% endif %}" id="plan-pause-actual-end-date-year" name="plan-pause-actual-end-date-year" type="text" inputmode="numeric" value="{{ dateParts[2] }}"{% if error %} aria-describedby="plan-pause-actual-end-date-error"{% endif %}>
+            </div></div>
+          </div>
+        </fieldset>
+        <button type="submit" class="govuk-button">Save and return</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}

@@ -8,7 +8,7 @@
   <h1 class="govuk-heading-l">Confirm QA inspector details</h1>
   <dl class="govuk-summary-list">
     <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">QA inspector</dt><dd class="govuk-summary-list__value">{{ inspector.name or 'Not provided' }}</dd><dd class="govuk-summary-list__actions"><a class="govuk-link" href="{{ basePath }}/qa-inspector?edit={{ index }}&amp;from=notification&amp;returnUrl={{ returnUrl | urlencode }}">Change<span class="govuk-visually-hidden"> QA inspector</span></a></dd></div>
-    <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Appointed</dt><dd class="govuk-summary-list__value">{{ inspector.dateAppointed or 'Not provided' }}</dd></div>
+    
   </dl>
    <p class="govuk-body">A notification will be sent to the inspector.</p>
   <form method="post" action="{{ basePath }}/qa-inspectors/check-answers"><input type="hidden" name="returnUrl" value="{{ returnUrl }}"><button class="govuk-button" type="submit">Save and continue</button></form>

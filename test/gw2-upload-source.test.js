@@ -46,6 +46,46 @@ function documentLabels(caseOfficer) {
   return context.managedDocuments.map(document => document.sourceLabel);
 }
 
+test('GW2 documents show and edit the evidence library link', () => {
+  const session = { data: {}, save(callback) { callback(); } };
+  const returnUrl = '/projects/back-office/manage/GW2/v5/gateway-2-documents';
+  function request(method, url, body = {}, query = {}) {
+    let result;
+    routeModule.exports.handle({ method, url, body, query, session }, {
+      locals: {},
+      render(view, values) { result = { view, values }; },
+      redirect(location) { result = { location }; }
+    }, error => {
+      if (error) throw error;
+      assert.fail(`No route handled ${method} ${url}`);
+    });
+    assert.ok(result);
+    return result;
+  }
+
+  const emptyDocuments = request('GET', '/gateway-2-documents').values;
+  assert.equal(emptyDocuments.examinationWebsite, '');
+  const editExample = request('GET', '/examination-website', {}, { returnUrl }).values;
+  assert.equal(editExample.returnUrl, returnUrl);
+  assert.equal(editExample.examinationWebsite, emptyDocuments.exampleEvidenceLibrary);
+  assert.equal(request('GET', '/examination-website').values.examinationWebsite, '');
+  assert.equal(request('POST', '/examination-website', {
+    'examination-website': 'example.gov.uk/evidence', returnUrl
+  }).location, returnUrl);
+  const documents = request('GET', '/gateway-2-documents').values;
+  assert.equal(documents.examinationWebsite, 'https://example.gov.uk/evidence');
+  assert.equal(documents.examinationWebsiteHref, 'https://example.gov.uk/evidence');
+  assert.equal(request('GET', '/examination-website', {}, { returnUrl }).values.examinationWebsite, documents.examinationWebsite);
+
+  session.examinationWebsite = 'javascript:alert(1)';
+  assert.equal(request('GET', '/gateway-2-documents').values.examinationWebsiteHref, null);
+  const template = fs.readFileSync(path.resolve(__dirname, '../app/views/projects/back-office/manage/GW2/v5/gateway-2-documents.html'), 'utf8');
+  assert.ok(template.indexOf('Evidence library link') > template.indexOf('for document in additionalDocumentRows'));
+  assert.ok(template.includes('/examination-website?returnUrl=/projects/back-office/manage/GW2/v5/gateway-2-documents'));
+  assert.ok(template.includes('<a class="govuk-link" href="#">{{ exampleEvidenceLibrary }}</a>'));
+  assert.match(template, /gateway-2-documents">Change<span class="govuk-visually-hidden"> evidence library link/);
+});
+
 test('back-office uploads show the case officer while submissions keep their label', () => {
   assert.deepEqual(Array.from(documentLabels('Alex Morgan')), ['GW2 submission', 'Alex Morgan']);
 });
@@ -162,8 +202,33 @@ test('adding documents from agenda management shows an upload confirmation there
     if (error) throw error;
     assert.fail('Expected the management route to handle the request');
   });
-  assert.equal(message, '1 agenda uploaded');
+  assert.equal(message, 'New agenda.pdf has been added to this plan.');
   assert.equal(session.gateway2DocumentsNotificationMessage, undefined);
+});
+
+test('agenda upload confirmations identify the current batch on the GW2 overview', () => {
+  for (const [files, expected] of [
+    [[{ id: 'one', name: 'Agenda.pdf' }], 'Agenda.pdf has been added to this plan.'],
+    [[{ id: 'one', name: 'Agenda.pdf' }, { id: 'two', name: 'Notes.pdf' }], 'Agenda.pdf, Notes.pdf have been added to this plan.']
+  ]) {
+    const session = {
+      data: { fileData: files },
+      gw2v3WorkshopDocuments: [{ filename: 'old', originalname: 'Old agenda.pdf' }],
+      save(callback) { callback(); }
+    };
+    let redirect;
+    routeModule.exports.handle({
+      method: 'POST', url: '/upload/v1/check-answers', body: { returnTo: 'gateway-2' }, session
+    }, {
+      locals: {},
+      redirect(url) { redirect = url; }
+    }, error => {
+      if (error) throw error;
+      assert.fail('Expected the upload route to handle the request');
+    });
+    assert.equal(redirect, '/projects/back-office/manage/GW2/v5/gateway-2');
+    assert.equal(session.notificationMessage, expected);
+  }
 });
 
 test('adding documents from document management reports singular and plural counts', () => {

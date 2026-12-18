@@ -17,14 +17,14 @@
 		<div class="govuk-grid-column-two-thirds">
 			{% if error %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: [{ text: error, href: "#" ~ dateErrorId }] }) }}{% endif %}
 			{% include "includes/back-office/examination-reference-caption.njk" %}
-			<h1 class="govuk-heading-l">When did the panel send its QA response to the Inspector?</h1>
+			<h1 class="govuk-heading-l">When was the response received from the QA inspectors?</h1>
 			<form class="form" method="post" action="{{ basePath }}/QA-panel-response-sent-date">
 				<input type="hidden" name="isEdit" value="{{ isEdit }}">
 				<input type="hidden" name="returnUrl" value="{{ returnUrl }}">
 				{% set dateParts = qaPanelResponseSentDate.split('/') if qaPanelResponseSentDate else ['', '', ''] %}
 				<fieldset class="govuk-fieldset govuk-!-margin-bottom-2{% if error %} govuk-form-group--error{% endif %}" role="group" aria-describedby="{% if error %}date-error{% else %}qa-panel-response-sent-date-hint{% endif %}">
 					<legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
-						<span class="govuk-visually-hidden">QA panel response sent date</span>
+						<span class="govuk-visually-hidden">Response received from the QA inspectors</span>
 					</legend>
 					{% if error %}<p class="govuk-error-message" id="date-error"><span class="govuk-visually-hidden">Error:</span> {{ error }}</p>{% endif %}
 					<div class="govuk-date-input" id="qa-panel-response-sent-date">

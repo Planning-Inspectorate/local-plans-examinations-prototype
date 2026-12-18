@@ -630,7 +630,7 @@ router.post('/projects/back-office/create-case/v6/remove-LPA', (req, res) => {
   const [removedLpa] = lpas.splice(index, 1);
   req.session.lpas = lpas;
   if (req.session.lpaRegions) delete req.session.lpaRegions[removedLpa];
-  req.session.createCaseV6LpaNotification = 'Planning authority removed';
+  req.session.createCaseV6LpaNotification = `${removedLpa} was removed from this plan.`;
   req.session.save(() => res.redirect(listUrl));
 });
 
@@ -734,7 +734,7 @@ router.post('/projects/back-office/create-case/v6/main-contact', (req, res) => {
     errorList.push({ text: errors.fullName, href: '#main-contact-full-name' });
   }
   if (!mainContact.email) {
-    errors.email = 'Enter an email address';
+    errors.email = 'Enter a valid email address';
     errorList.push({ text: errors.email, href: '#main-contact-email' });
   }
   if ((req.session.lpas || []).length > 1 && !mainContact.organisation) {

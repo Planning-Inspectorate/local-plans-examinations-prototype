@@ -1,0 +1,294 @@
+{% extends "layouts/back-office.html" %}
+
+{% block pageTitle %}
+Plan overview – {{ serviceName }}
+{% endblock %}
+{% block beforeContent %}
+  {{ govukBackLink({
+  text: "Back",
+  href: "javascript:window.history.back()"
+}) }}
+{% endblock %}
+
+{% block content %}
+
+
+
+<div class="govuk-grid-row">
+{% set showContactOrganisation = lpas and lpas.length > 1 %}
+  <div class="govuk-grid-column-full">
+    <div class="grey-box">
+   {% include "includes/back-office/plan-header.njk" %}
+    </div>
+  </div>
+</div> 
+ <div class="govuk-grid-row">
+  <div class="govuk-grid-column-one-quarter">
+    {% set currentSection = "overview" %}
+    {% include "includes/back-office/side-secondary-nav.njk" %}
+  </div>
+
+            {% if showContactOrganisation and mainContactOrg %}{{ mainContactOrg }}{% endif %}
+
+    <h2 class="govuk-heading-l">Overview</h2>
+  {# Case Notes Section #}
+      <h2 class="govuk-heading-s govuk-!-margin-bottom-2">Case note actions</h2>
+
+      {% set caseNotesHtml %}
+        <form method="POST" action="/projects/back-office/manage/overview/v3/index-side">
+          <input type="hidden" name="returnTo" value="/projects/back-office/manage/overview/v3/index-side">
+          <div class="govuk-grid-row">
+            <div class="govuk-grid-column-full">
+              {{ govukCharacterCount({
+                name: "comment",
+                id: "comment",
+                maxlength: 500,
+                rows: 5,
+            {% if showContactOrganisation and contactOne.organisation %}{{ contactOne.organisation }}{% endif %}
+                  text: "Add case note",
+                  classes: "govuk-visually-hidden"
+                }
+              }) }}
+            </div>
+          </div>
+          {{ govukButton({
+            text: "Add case note",
+            classes: "govuk-button--secondary govuk-!-margin-bottom-1"
+          }) }}
+        </form>
+
+        {% if currentCase.caseNotes and currentCase.caseNotes.length > 0 %}
+          <div>
+            <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
+            {% if showContactOrganisation and contactTwo.organisation %}{{ contactTwo.organisation }}{% endif %}
+            {% for note in currentCase.caseNotes %}
+              {% if loop.index <= 4 %}
+                <section>
+                  <p class="govuk-body govuk-!-margin-bottom-1 govuk-!-text-break-word">
+                    {{ note.text }}
+                  </p>
+                  <p class="govuk-hint govuk-!-margin-bottom-6">
+                    {{ note.meta }}
+                  </p>
+                  <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
+                </section>
+              {% endif %}
+            {% endfor %}
+
+            {% if currentCase.caseNotes.length > 4 %}
+            {% if showContactOrganisation and contactThree.organisation %}{{ contactThree.organisation }}{% endif %}
+                <a class="govuk-link govuk-link--no-visited-state" href="/projects/back-office/manage/overview/v3/case-notes?ref={{ currentCase.reference }}">
+                  Show all {{ currentCase.caseNotes.length }} notes
+                </a>
+              </p>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endset %}
+
+          {# Make the summary text dynamically count the notes! #}
+      {% set noteCount = currentCase.caseNotes | length if currentCase.caseNotes else 0 %}
+      
+      {{ govukDetails({
+        id: "case-notes-details",
+        summaryText: noteCount ~ " case notes",
+        html: caseNotesHtml
+      }) }}
+
+      <script>
+        (function () {
+          var detailsKey = 'caseNotesOpen-v3';
+          var draftKey = 'caseNotesDraft-v3';
+          var el = document.getElementById('case-notes-details');
+          var textarea = document.getElementById('comment');
+
+          // Restore details open state
+          if (el) {
+            if (localStorage.getItem(detailsKey) === 'true') el.setAttribute('open', '');
+            el.addEventListener('toggle', function () {
+              localStorage.setItem(detailsKey, el.open ? 'true' : 'false');
+            });
+          }
+
+          // Restore draft textarea content
+          if (textarea) {
+            var saved = localStorage.getItem(draftKey);
+            if (saved) textarea.value = saved;
+
+            // Save as user types
+            textarea.addEventListener('input', function () {
+              localStorage.setItem(draftKey, textarea.value);
+            });
+          }
+
+          // Clear draft when form is submitted
+          var form = textarea && textarea.closest('form');
+          if (form) {
+            form.addEventListener('submit', function () {
+              localStorage.removeItem(draftKey);
+            });
+          }
+        })();
+      </script>
+      
+      <dl class="govuk-summary-list">
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Plan title</dt>
+          <dd class="govuk-summary-list__value">{{ planTitle or '-' }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="#">Change<span class="govuk-visually-hidden"> Change the plan title</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Plan type</dt>
+          <dd class="govuk-summary-list__value">{% if planType == 'local-plan' %}Local Plan{% else %}{{ planType or '-' }}{% endif %}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="#">Change<span class="govuk-visually-hidden"> Change the plan type</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Local Planning Authority</dt>
+          <dd class="govuk-summary-list__value">{{ lpas[0] or '-' }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="#">Change<span class="govuk-visually-hidden"> Change LPA 1</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Region</dt>
+          <dd class="govuk-summary-list__value">{{ lpaRegions[lpas[0]] or '-' }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="#">Change<span class="govuk-visually-hidden"> Change region for LPA 1</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Case officer</dt>
+          <dd class="govuk-summary-list__value">{{ caseOfficer or '-' }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="#">Change<span class="govuk-visually-hidden"> Change the case officer</span></a>
+          </dd>
+        </div>
+      </dl>
+
+
+      <h2 class="govuk-heading-m">Contacts</h2>
+      {% set contactOne = contacts[0] or {} %}
+      {% set contactTwo = contacts[1] or {} %}
+      {% set contactThree = contacts[2] or {} %}
+      <dl class="govuk-summary-list">
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Main contact</dt>
+          <dd class="govuk-summary-list__value">
+            {{ mainContactName or '-' }}<br>
+            {{ mainContactEmail or '-' }}<br>
+            {{ mainContactPhone or '-' }}<br>
+            {{ mainContactOrg or '-' }}
+          </dd>
+          <dd class="govuk-summary-list__actions">
+            <ul class="govuk-summary-list__actions-list">
+              <li class="govuk-summary-list__actions-list-item">
+                <a class="govuk-link" href="#">Change<span class="govuk-visually-hidden"> main contact</span></a>
+              </li>
+            </ul>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Contact 2</dt>
+          <dd class="govuk-summary-list__value">
+            {{ contactOne.firstName or '' }} {{ contactOne.lastName or '' }}<br>
+            {{ contactOne.email or '-' }}<br>
+            {{ contactOne.phone or '-' }}<br>
+            {{ contactOne.organisation or '-' }}
+          </dd>
+          <dd class="govuk-summary-list__actions">
+            <ul class="govuk-summary-list__actions-list">
+              <li class="govuk-summary-list__actions-list-item">
+                <a class="govuk-link" href="#">Change<span class="govuk-visually-hidden"> contact 2</span></a>
+              </li>
+            </ul>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Contact 3</dt>
+          <dd class="govuk-summary-list__value">
+            {{ contactTwo.firstName or '' }} {{ contactTwo.lastName or '' }}<br>
+            {{ contactTwo.email or '-' }}<br>
+            {{ contactTwo.phone or '-' }}<br>
+            {{ contactTwo.organisation or '-' }}
+          </dd>
+          <dd class="govuk-summary-list__actions">
+            <ul class="govuk-summary-list__actions-list">
+              <li class="govuk-summary-list__actions-list-item">
+                <a class="govuk-link" href="#">Change<span class="govuk-visually-hidden"> contact 3</span></a>
+              </li>
+            </ul>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Contact 4</dt>
+          <dd class="govuk-summary-list__value">
+            {{ contactThree.firstName or '' }} {{ contactThree.lastName or '' }}<br>
+            {{ contactThree.email or '-' }}<br>
+            {{ contactThree.phone or '-' }}<br>
+            {{ contactThree.organisation or '-' }}
+          </dd>
+          <dd class="govuk-summary-list__actions">
+            <ul class="govuk-summary-list__actions-list">
+              <li class="govuk-summary-list__actions-list-item">
+                <a class="govuk-link" href="#">Change<span class="govuk-visually-hidden"> contact 4</span></a>
+              </li>
+            </ul>
+          </dd>
+        </div>
+      </dl>
+      <h2 class="govuk-heading-m">Key dates</h2>
+      <dl class="govuk-summary-list">
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Notice of Intention date</dt>
+          <dd class="govuk-summary-list__value">{{ noticeOfIntentionDate or '-' }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="#">Change<span class="govuk-visually-hidden"> Notice of Intention date</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Gateway 1 estimated date</dt>
+          <dd class="govuk-summary-list__value">{{ gateway1EstimatedDate or '-' }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="#">Change<span class="govuk-visually-hidden"> Gateway 1 Estimated Date</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Gateway 2 estimated date</dt>
+          <dd class="govuk-summary-list__value">{{ gateway2EstimatedDate or '-' }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="#">Change<span class="govuk-visually-hidden"> Gateway 2 Estimated Date</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Gateway 3 estimated date</dt>
+          <dd class="govuk-summary-list__value">{{ gateway3EstimatedDate or '-' }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="#">Change<span class="govuk-visually-hidden">Gateway 3 Estimated Date</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Submission for examination date</dt>
+          <dd class="govuk-summary-list__value">{{ submissionDate or '-' }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="#">Change<span class="govuk-visually-hidden">Submission for Examination date</span></a>
+          </dd>
+        </div>
+      </dl>
+      <div class="govuk-!-margin-top-6">
+        <form method="get" action="/projects/back-office/manage/delete-case-confirmation.html">
+          <input type="hidden" name="caseRef" value="{{ caseRef }}">
+          <button type="submit" class="govuk-button govuk-button--warning">
+            Delete case
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block footer %}
+  {% include "includes/footer.njk" %}
+{% endblock %}

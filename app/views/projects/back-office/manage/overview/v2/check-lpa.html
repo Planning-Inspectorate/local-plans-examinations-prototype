@@ -19,6 +19,9 @@
 </style>
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
+    {% if notificationMessage %}
+      {{ govukNotificationBanner({ type: "success", text: notificationMessage }) }}
+    {% endif %}
     {% include "includes/back-office/plan-reference-caption.njk" %}
     <h1 class="govuk-heading-l">Planning authorities</h1>
 

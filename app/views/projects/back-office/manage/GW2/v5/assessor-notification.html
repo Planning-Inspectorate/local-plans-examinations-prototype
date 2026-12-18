@@ -20,11 +20,7 @@
           <dd class="govuk-summary-list__value">{{ contact.fullName or 'Not provided' }}</dd>
           <dd class="govuk-summary-list__actions"><a class="govuk-link" href="/projects/back-office/manage/GW2/v5/additional-contact?from=notification{% if returnUrl %}&amp;returnUrl={{ returnUrl | urlencode }}{% endif %}">Change<span class="govuk-visually-hidden"> assessor</span></a></dd>
         </div>
-        <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">Date appointed</dt>
-          <dd class="govuk-summary-list__value">{{ contact.dateAppointedDisplay or 'Not provided' }}</dd>
-          </dd>
-        </div>
+        
       </dl>
  <p class="govuk-body">We'll let the assessor and the planning authority know that the assessor has been appointed.</p>
 

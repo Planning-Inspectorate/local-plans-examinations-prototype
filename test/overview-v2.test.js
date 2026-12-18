@@ -38,6 +38,32 @@ function contactRequest(session, method, url, body = {}, query = {}) {
   return result;
 }
 
+test('removing a planning authority shows a one-time success message', () => {
+  const session = {
+    data: {},
+    lpas: ['First Council', 'Second Council'],
+    lpaRegions: { 'First Council': 'North', 'Second Council': 'South' },
+    mainContact: { organisation: 'Second Council' },
+    contacts: [{ organisation: 'Second Council' }, { organisation: 'First Council' }],
+    save(callback) { callback(); }
+  };
+  const listUrl = '/projects/back-office/manage/overview/v2/check-lpa';
+  assert.equal(contactRequest(session, 'GET', '/remove-LPA', {}, { index: '1' }).values.lpa, 'Second Council');
+  assert.equal(contactRequest(session, 'GET', '/check-lpa').values.notificationMessage, '');
+  assert.equal(contactRequest(session, 'POST', '/remove-LPA', { index: '9' }).location, listUrl);
+  assert.equal(contactRequest(session, 'GET', '/check-lpa').values.notificationMessage, '');
+  assert.equal(contactRequest(session, 'POST', '/remove-LPA', { index: '1' }).location, listUrl);
+  assert.deepEqual(session.lpas, ['First Council']);
+  assert.deepEqual(session.lpaRegions, { 'First Council': 'North' });
+  assert.equal(session.mainContact.organisation, '');
+  assert.equal(session.contacts[0].organisation, '');
+  assert.equal(session.contacts[1].organisation, 'First Council');
+  assert.equal(contactRequest(session, 'GET', '/check-lpa').values.notificationMessage, 'Second Council was removed from this plan.');
+  assert.equal(contactRequest(session, 'GET', '/check-lpa.html').values.notificationMessage, '');
+  assert.equal(contactRequest(session, 'POST', '/remove-LPA', { index: '0' }).location, listUrl);
+  assert.equal(contactRequest(session, 'GET', '/check-lpa').values.notificationMessage, '');
+});
+
 test('overview contacts can be added, changed and removed for the current case', () => {
   const session = {
     data: {},

@@ -62,9 +62,21 @@ test('examination received and later states populate the simulated submission da
   assert.equal(session.examinationActualDate, '20/9/2026');
 });
 
-test('examination submission received dates have no manual change link', () => {
+test('submission received rows link to their date forms', () => {
+  for (const [relativePath, dateField, target] of [
+    ['../app/views/projects/back-office/manage/GW2/v5/partials/_gateway-summary.njk', 'gateway2ActualDate', '/gateway-2-date/actual'],
+    ['../app/views/projects/back-office/manage/GW3/v5/gateway-3.html', 'gateway3ActualDate', '/gateway-3-date/actual'],
+    ['../app/views/projects/back-office/manage/examination/v6/examination.html', 'examinationActualDate', '/examination-actual']
+  ]) {
+    const template = fs.readFileSync(path.resolve(__dirname, relativePath), 'utf8');
+    const row = template.match(new RegExp(`<div class="govuk-summary-list__row">(?:(?!<\\/div>)[\\s\\S])*?${dateField}(?:(?!<\\/div>)[\\s\\S])*?<\\/div>`));
+    assert.ok(row, relativePath);
+    assert.ok(row[0].includes(target), relativePath);
+  }
+});
+
+test('other examination submission date views remain unchanged', () => {
   for (const relativePath of [
-    '../app/views/projects/back-office/manage/examination/v6/examination.html',
     '../app/views/projects/back-office/manage/examination/v6/examination-hearings-flat.html',
     '../app/views/projects/back-office/manage/timetable/v2/timetable.html'
   ]) {

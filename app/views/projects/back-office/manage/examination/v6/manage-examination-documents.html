@@ -8,19 +8,30 @@
 {% endblock %}
 
 {% block content %}
+<style>
+  .app-examination-documents-table {
+    table-layout: fixed;
+  }
+  .app-examination-documents-table th,
+  .app-examination-documents-table td {
+    overflow-wrap: anywhere;
+  }
+</style>
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full">
     {% include "includes/back-office/examination-reference-caption.njk" %}
     <h1 class="govuk-heading-l">Examination documents</h1>
-    <table class="govuk-table">
+    {% for section in examinationDocumentSections %}
+    <h2 class="govuk-heading-m">{{ section.title }}</h2>
+    <table class="govuk-table app-examination-documents-table">
       <thead class="govuk-table__head">
         <tr class="govuk-table__row">
-          <th scope="col" class="govuk-table__header">Document</th>
+          <th scope="col" class="govuk-table__header govuk-!-width-one-half">Document</th>
           <th scope="col" class="govuk-table__header">Name</th>
         </tr>
       </thead>
       <tbody class="govuk-table__body">
-        {% for document in examinationDocuments %}
+        {% for document in section.documents %}
         <tr class="govuk-table__row">
           <th scope="row" class="govuk-table__header">{{ document.name }}</th>
           <td class="govuk-table__cell">
@@ -34,6 +45,7 @@
         {% endfor %}
       </tbody>
     </table>
+    {% endfor %}
   </div>
 </div>
 {% endblock %}

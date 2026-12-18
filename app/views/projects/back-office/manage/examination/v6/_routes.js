@@ -20,21 +20,27 @@ const EXAMINATION_STATUS_LABELS = {
 		'plan-adopted': 'Plan adopted'
 };
 
-const EXAMINATION_DOCUMENTS = [
-	{ name: 'Local plan submission for examination', filename: 'local-plan-submission.pdf' },
-	{ name: 'Map of proposed local plan policies', filename: 'policies-map.pdf' },
-	{ name: 'Gateway 3 completion statement', filename: 'gateway-3-completion-statement.pdf' },
-	{ name: 'Summary of consultation and engagement activities in preparing the proposed local plan', filename: 'consultation-engagement-summary.pdf' },
-	{ name: 'Summary of consultation on proposed local plan', filename: 'proposed-plan-consultation-summary.pdf' },
-	{ name: 'Representations on conformity with an operative spatial development strategy', filename: 'sds-conformity-representations.pdf' },
-	{ name: 'Statement of compliance', filename: 'statement-of-compliance.pdf' },
-	{ name: 'Statement of soundness', filename: 'statement-of-soundness.pdf' },
-	{ name: 'Environmental report', filename: 'environmental-report.pdf' },
-	{ name: 'Statement demonstrating that the proposed local plan is unlikely to have significant environmental effects', filename: 'environmental-effects-statement.pdf' },
-	{ name: 'Additional evidence documents', filename: 'further-evidence.pdf' },
-	{ name: 'Statement explaining changes made since Gateway 3 assessment and details of any additional consultation.', filename: 'changes-statement.pdf' },
-	{ name: 'Representations required in the Gateway 3 report', filename: 'gateway-3-representations.pdf' },
-	{ name: 'Examination website', href: 'https://www.example.gov.uk/examination-library' }
+const EXAMINATION_DOCUMENT_SECTIONS = [
+	{ title: 'Procedural documents', documents: [
+		{ name: 'Gateway 3 completion statement', filename: 'gateway-3-completion-statement.pdf' },
+		{ name: 'Summary of consultation on proposed local plan', filename: 'proposed-plan-consultation-summary.pdf' },
+		{ name: 'Statement of compliance', filename: 'statement-of-compliance.pdf' },
+		{ name: 'Statement of soundness', filename: 'statement-of-soundness.pdf' },
+		{ name: 'Statement explaining changes made since Gateway 3 assessment and details of any additional consultation.', filename: 'changes-statement.pdf' }
+	] },
+	{ title: 'Consultation documents', documents: [
+		{ name: 'Summary of consultation and engagement activities in preparing the proposed local plan', filename: 'consultation-engagement-summary.pdf' },
+		{ name: 'Representations on conformity with an operative spatial development strategy', filename: 'sds-conformity-representations.pdf' },
+		{ name: 'Representations required in the Gateway 3 report', filename: 'gateway-3-representations.pdf' }
+	] },
+	{ title: 'Plan content, evidence and background', documents: [
+		{ name: 'Local plan submission for examination', filename: 'local-plan-submission.pdf' },
+		{ name: 'Examination website', href: 'https://www.example.gov.uk/examination-library' },
+		{ name: 'Environmental report', filename: 'environmental-report.pdf' },
+		{ name: 'Statement demonstrating that the proposed local plan is unlikely to have significant environmental effects', filename: 'environmental-effects-statement.pdf' },
+		{ name: 'Additional evidence documents', filename: 'further-evidence.pdf' },
+		{ name: 'Map of proposed local plan policies', filename: 'policies-map.pdf' }
+	] }
 ];
 
 router.use((req, res, next) => {
@@ -82,7 +88,9 @@ function getExaminationStatusState(session) {
 }
 
 function getExaminationDocuments(req) {
-	return getExaminationStatusState(req.session) === 'submission-pending' ? [] : EXAMINATION_DOCUMENTS;
+	return getExaminationStatusState(req.session) === 'submission-pending'
+		? []
+		: EXAMINATION_DOCUMENT_SECTIONS.flatMap(section => section.documents);
 }
 
 function normalizePlanOutcome(value) {
@@ -188,9 +196,11 @@ router.use((req, res, next) => {
 });
 
 router.get('/manage-examination-documents', (req, res) => {
+	const examinationDocuments = getExaminationDocuments(req);
 	res.render('projects/back-office/manage/examination/v6/manage-examination-documents', {
 		caseRef: req.session.data?.currentCaseRef || req.session.currentCaseRef || '',
-		examinationDocuments: getExaminationDocuments(req)
+		examinationDocuments,
+		examinationDocumentSections: examinationDocuments.length ? EXAMINATION_DOCUMENT_SECTIONS : []
 	});
 });
 
@@ -393,20 +403,20 @@ function getQaInspectors(req) {
 
 const examinationDateFields = [
 	{ path: 'qa-date', template: 'QA-date', sessionKey: 'qaDate', input: 'qa-date', value: 'qaDate' },
-	{ path: 'qa-sent-to-panel-date', template: 'QA-sent-to-panel-date', sessionKey: 'qaReportSentDate', input: 'inspector-report-sent-to-qa-panel-date', value: 'inspectorReportSentToQAPanelDate' },
+	{ path: 'qa-sent-to-panel-date', template: 'QA-sent-to-panel-date', sessionKey: 'qaReportSentDate', input: 'inspector-report-expected-from-inspector-date', value: 'inspectorReportSentToQAPanelDate' },
 	{ path: 'qa-panel-response-sent-date', template: 'QA-panel-response-sent-date', sessionKey: 'qaPanelResponseDate', input: 'qa-panel-response-sent-date', value: 'qaPanelResponseSentDate' },
 	{ path: 'examination-estimated', sessionKey: 'examinationEstimatedDate', input: 'examination-estimated-date', value: 'examinationEstimatedDate' },
 	{ path: 'examination-actual', sessionKey: 'examinationActualDate', input: 'examination-actual-date', value: 'examinationActualDate' },
-	{ path: 'fact-check-received-from-inspector', sessionKey: 'factCheckReceivedDate', input: 'fact-check-received-back-from-inspector-date', value: 'factCheckReceivedFromInspectorDate', errorId: 'fact-check-received-from-inspector-date-day' },
-	{ path: 'fact-check-due-date', sessionKey: 'factCheckDueDate', input: 'fact-check-due-date', value: 'factCheckDueDate' },
-	{ path: 'fact-check-actual-date', sessionKey: 'factCheckActualDate', input: 'fact-check-actual-date', value: 'factCheckActualDate' },
+	{ path: 'fact-check-received-from-inspector', sessionKey: 'factCheckReceivedDate', input: 'fact-check-received-back-from-inspector-date', value: 'factCheckReceivedFromInspectorDate', errorId: 'fact-check-received-from-inspector-date-day', successMessage: 'Date the report was sent for fact-check has been updated.' },
+	{ path: 'fact-check-due-date', sessionKey: 'factCheckDueDate', input: 'fact-check-due-date', value: 'factCheckDueDate', successMessage: 'Date the fact-check response is expected has been updated.' },
+	{ path: 'fact-check-actual-date', sessionKey: 'factCheckActualDate', input: 'fact-check-actual-date', value: 'factCheckActualDate', successMessage: 'Date the fact-check response was received has been updated.' },
 	{ path: 'fact-check-received-back-from-lpa', sessionKey: 'factCheckReceivedFromLpaDate', input: 'fact-check-received-back-from-lpa-date', value: 'factCheckReceivedBackFromLpaDate' },
 	{ path: 'sound-unsound-date', sessionKey: 'soundUnsoundDate', input: 'sound-unsound-date', value: 'noticeOfIntentionDate' },
 	{ path: 'approved-for-CIL-date', sessionKey: 'approvedForCilDate', input: 'approved-for-cil-date', value: 'noticeOfIntentionDate' },
 	{ path: 'final-report-issue-date', sessionKey: 'finalReportIssueDate', input: 'final-report-issue-date', value: 'finalReportIssueDate' }
 ];
 
-examinationDateFields.forEach(({ path, template = path, sessionKey, input, value, errorId }) => {
+examinationDateFields.forEach(({ path, template = path, sessionKey, input, value, errorId, successMessage }) => {
 	router.get([`/${path}`, `/${path}.html`, `/${template}`, `/${template}.html`], (req, res) => {
 		const savedDate = req.session[sessionKey] || '';
 		const numericDate = DateTime.fromFormat(savedDate, 'd/M/yyyy');
@@ -437,12 +447,18 @@ examinationDateFields.forEach(({ path, template = path, sessionKey, input, value
 		const date = DateTime.fromObject({ day: Number(day), month: Number(month), year: Number(year) });
 		if (date.isValid) {
 			req.session[sessionKey] = date.toFormat('d/M/yyyy');
-			if (sessionKey === 'examinationActualDate') {
+			if (successMessage) req.session.notificationMessage = successMessage;
+			if (sessionKey === 'examinationActualDate' && (!req.session.examinationV3StatusState || req.session.examinationV3StatusState === 'submission-pending')) {
 				req.session.examinationV3StatusState = 'submission-received';
 				if (req.session.data) req.session.data.examinationV3StatusState = 'submission-received';
 			} else if (sessionKey === 'qaDate') {
 				req.session.examinationV3StatusState = 'qa';
 				if (req.session.data) req.session.data.examinationV3StatusState = 'qa';
+				req.session.notificationMessage = 'Date the report was sent for QA has been updated.';
+			} else if (sessionKey === 'qaReportSentDate') {
+				req.session.notificationMessage = 'Date the report is expected has been updated.';
+			} else if (sessionKey === 'qaPanelResponseDate') {
+				req.session.notificationMessage = 'Date the QA response was received has been updated.';
 			}
 		}
 		req.session.save(() => res.redirect(returnUrl));
@@ -582,8 +598,10 @@ router.get('/qa-inspectors/check-answers', (req, res) => {
 });
 
 router.post('/qa-inspectors/check-answers', (req, res) => {
-	if (Number.isInteger(req.session.pendingQaInspectorIndex) && getQaInspectors(req)[req.session.pendingQaInspectorIndex]) {
-		req.session.notificationMessage = 'QA inspector added';
+	const index = req.session.pendingQaInspectorIndex;
+	const inspector = Number.isInteger(index) ? getQaInspectors(req)[index] : null;
+	if (inspector) {
+		req.session.notificationMessage = `${inspector.name} added as a QA inspector for this plan.`;
 		delete req.session.pendingQaInspectorIndex;
 	}
 	res.redirect(req.body.returnUrl || `${req.baseUrl}/examination`);
@@ -642,11 +660,11 @@ router.post('/qa-inspector/:index/remove', (req, res) => {
 	const returnUrl = req.body.returnUrl || `${req.baseUrl}/examination`;
 	if (!Number.isInteger(index) || index < 0 || index >= inspectors.length) return res.redirect(returnUrl);
 
-	inspectors.splice(index, 1);
+	const [removedInspector] = inspectors.splice(index, 1);
 	req.session.qaInspectors = inspectors;
 	if (req.session.pendingQaInspectorIndex === index) delete req.session.pendingQaInspectorIndex;
 	else if (req.session.pendingQaInspectorIndex > index) req.session.pendingQaInspectorIndex--;
-	req.session.notificationMessage = 'QA inspector removed';
+	req.session.notificationMessage = `${removedInspector.name} removed as a QA inspector for this plan.`;
 	req.session.save(() => res.redirect(returnUrl));
 });
 

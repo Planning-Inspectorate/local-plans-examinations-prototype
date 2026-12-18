@@ -15,17 +15,17 @@
 	<div class="govuk-grid-row">
 		<div class="govuk-grid-column-two-thirds">
 			{% include "includes/back-office/examination-reference-caption.njk" %}
-			<h1 class="govuk-heading-l">Pause notes</h1>
+			<h1 class="govuk-heading-l">Why is the examination being paused?</h1>
 			<form class="form" method="post" action="{{ basePath }}/plan-pause-reason">
 				<input type="hidden" name="pauseIndex" value="{{ pauseIndex }}">
 				<input type="hidden" name="newPause" value="{{ 'true' if newPause else 'false' }}">
 				<input type="hidden" name="returnUrl" value="{{ returnUrl }}">
 
-				<label class="govuk-label" for="plan-pause-reason">Add any details about the pause</label>
+				<label class="govuk-label" for="plan-pause-reason">Add a short description of why the examination is being paused.</label>
 				<textarea class="govuk-textarea" id="plan-pause-reason" name="plan-pause-reason" rows="8">{{ planPauseReason }}</textarea>
 
 				<div class="govuk-button-group">
-					<button type="submit" class="govuk-button" data-module="govuk-button">Save and return</button>
+					<button type="submit" class="govuk-button" data-module="govuk-button">Continue</button>
 					<a href="{{ returnUrl or (basePath + '/examination.html') }}" class="govuk-link">Cancel</a>
 				</div>
 			</form>

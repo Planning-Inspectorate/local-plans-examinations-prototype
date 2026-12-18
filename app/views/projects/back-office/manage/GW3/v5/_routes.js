@@ -573,7 +573,7 @@ router.post('/gateway-3-po-details', (req, res) => {
   if (!contact.firstName) errors.firstName = 'Enter a first name';
   if (!contact.lastName) errors.lastName = 'Enter a last name';
   if (!contact.email) {
-    errors.email = 'Enter an email address';
+    errors.email = 'Enter a valid email address';
   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email)) {
     errors.email = 'Enter an email address in the correct format';
   }

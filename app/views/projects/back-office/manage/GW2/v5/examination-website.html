@@ -2,7 +2,7 @@
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
 {% block pageTitle %}
-  Examination website – {{ serviceName }}
+  Evidence library link – {{ serviceName }}
 {% endblock %}
 
 {% block beforeContent %}
@@ -22,7 +22,7 @@
       <form class="form" method="post" action="/projects/back-office/manage/GW2/v5/examination-website">
         <input type="hidden" name="returnUrl" value="{{ returnUrl }}">
         <div class="govuk-form-group{% if error %} govuk-form-group--error{% endif %}">
-          <label class="govuk-label govuk-label--l" for="examination-website">Add a link to the examination website</label>
+          <label class="govuk-label govuk-label--l" for="examination-website">What is the evidence library link?</label>
           {% if error %}<p class="govuk-error-message" id="examination-website-error"><span class="govuk-visually-hidden">Error:</span> {{ error }}</p>{% endif %}
           <input class="govuk-input govuk-input--width-30{% if error %} govuk-input--error{% endif %}" id="examination-website" name="examination-website" type="text" inputmode="url" autocomplete="url" value="{{ examinationWebsite }}"{% if error %} aria-describedby="examination-website-error"{% endif %}>
         </div>
